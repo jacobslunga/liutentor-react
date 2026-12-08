@@ -2,7 +2,6 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
   BookOpenCheckIcon,
-  Columns2Icon,
   DownloadIcon,
   EllipsisIcon,
   FileArchiveIcon,
@@ -11,7 +10,6 @@ import {
   MinimizeIcon,
   MonitorIcon,
   MoonIcon,
-  PanelRightOpenIcon,
   SettingsIcon,
   SunIcon,
   UploadIcon,
@@ -28,7 +26,6 @@ import type { Exam } from "@/types/exam";
 import { ExamPicker } from "./exam-picker";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/icon-button";
-import { ButtonGroup } from "@/components/ui/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -64,10 +61,11 @@ export const ExamHeader = memo(function ExamHeader({
   const navigate = useNavigate();
 
   return (
-    <div className="pointer-events-none relative isolate flex h-12 w-full items-center justify-between px-3">
-      <ButtonGroup className="pointer-events-auto">
+    <div className="relative isolate flex h-10 w-full items-center justify-between bg-background px-4">
+      <div className="pointer-events-auto flex flex-row items-center justify-center gap-2">
         <IconButton
-          variant="outline"
+          variant="ghost"
+          size="icon-sm"
           aria-label="Tillbaka till kursen"
           onClick={() =>
             void navigate({ to: "/search/$courseCode", params: { courseCode } })
@@ -75,12 +73,18 @@ export const ExamHeader = memo(function ExamHeader({
         >
           <ArrowLeftIcon />
         </IconButton>
-        <ExamPicker exams={exams} examId={examId} courseCode={courseCode}>
-          <span className="font-semibold">{examDate}</span>
+        <ExamPicker
+          exams={exams}
+          examId={examId}
+          courseCode={courseCode}
+          triggerSize="sm"
+          triggerClassName="border-transparent bg-transparent hover:bg-accent"
+        >
+          <span className="font-medium">{examDate}</span>
         </ExamPicker>
-      </ButtonGroup>
+      </div>
 
-      <div className="pointer-events-auto flex items-center gap-2">
+      <div className="pointer-events-auto flex items-center gap-1.5">
         <ChatToggle />
         <LayoutTabs />
         <ActionsMenu
@@ -98,16 +102,16 @@ function ChatToggle() {
   const isOpen = useChatStore((s) => s.isOpen);
   const toggle = useChatStore((s) => s.toggle);
 
-  return <Button onClick={toggle}>{isOpen ? "Stäng" : "Chatt"}</Button>;
+  return (
+    <Button size="sm" onClick={toggle}>
+      {isOpen ? "Stäng" : "Chatt"}
+    </Button>
+  );
 }
 
 const LAYOUT_TABS = [
-  {
-    value: "exam-with-facit",
-    icon: Columns2Icon,
-    label: "Visa tenta och facit",
-  },
-  { value: "exam-only", icon: PanelRightOpenIcon, label: "Visa endast tentan" },
+  { value: "exam-with-facit", label: "Tenta och facit" },
+  { value: "exam-only", label: "Endast tenta" },
 ] as const;
 
 function LayoutTabs() {
@@ -118,17 +122,13 @@ function LayoutTabs() {
   return (
     <SegmentedControl
       aria-label="Layout"
+      className="h-7 rounded-full [&_button]:rounded-full [&_button]:px-3 [&_button]:text-xs [&>span]:rounded-full"
       value={layoutMode}
       onValueChange={(value) => {
         setLayoutMode(value);
         closeChat();
       }}
-      options={LAYOUT_TABS.map(({ value, icon, label }) => ({
-        value,
-        icon,
-        label,
-        iconOnly: true,
-      }))}
+      options={[...LAYOUT_TABS]}
     />
   );
 }
@@ -163,7 +163,7 @@ function ActionsMenu({
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton aria-label="Fler åtgärder">
+          <IconButton size="icon-sm" aria-label="Fler åtgärder">
             <EllipsisIcon />
           </IconButton>
         </DropdownMenuTrigger>

@@ -18,7 +18,7 @@ export function ScrollToBottomButton({
       size="icon-lg"
       variant="outline"
       className={cn(
-        "group motion-reduce:transition-none0 absolute top-0 left-1/2 -translate-x-1/2 rounded-full transition-[opacity,scale] duration-250 ease-snap disabled:opacity-100",
+        "group motion-reduce:transition-none0 absolute top-0 left-1/2 -translate-x-1/2 rounded-full transition-[opacity,scale] duration-250 ease-out disabled:opacity-100",
         shown
           ? "pointer-events-auto scale-100 opacity-100"
           : "pointer-events-none scale-50 opacity-0",

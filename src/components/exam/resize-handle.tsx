@@ -57,19 +57,21 @@ export function ResizeHandle({
     >
       <div
         className={cn(
-          "absolute inset-y-0 w-px transition-colors duration-200 group-hover:w-0.5",
-          isResizing ? "bg-brand" : "bg-border group-hover:bg-brand/50",
+          "absolute inset-y-0 w-1.5 border-x border-border/40 transition-colors duration-200",
+          isResizing
+            ? "border-brand/30 bg-brand/20"
+            : "bg-muted/40 group-hover:border-brand/20 group-hover:bg-brand/10",
         )}
       />
       <div
         className={cn(
-          "relative flex h-8 w-4 items-center justify-center rounded-[6px] border bg-background shadow-md transition-colors duration-200 dark:bg-muted",
-          isResizing ? "scale-110 border-brand" : "group-hover:border-brand/50",
+          "relative flex h-9 w-3 items-center justify-center rounded-full border border-border/60 bg-background shadow-xs transition-colors duration-200",
+          isResizing ? "scale-110 border-brand" : "group-hover:border-brand/40",
         )}
       >
         <GripVerticalIcon
           className={cn(
-            "size-3.5",
+            "size-3",
             isResizing ? "text-brand" : "text-muted-foreground",
           )}
         />

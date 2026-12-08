@@ -91,7 +91,7 @@ export function InfoNavigation() {
               onAnimationComplete={() => {
                 if (!open) setPresent(false);
               }}
-              className="pointer-events-auto absolute top-[calc(3.5rem+env(safe-area-inset-top,0px))] right-0 bottom-0 flex w-full flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom,0px)] sm:max-w-lg sm:border-l sm:border-border sm:shadow-overlay"
+              className="pointer-events-auto absolute top-[calc(3.5rem+env(safe-area-inset-top,0px))] right-0 bottom-0 flex w-full flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom,0px)] sm:max-w-lg sm:border-l sm:border-border sm:shadow-md"
             >
               <nav
                 aria-label="Huvudmeny"

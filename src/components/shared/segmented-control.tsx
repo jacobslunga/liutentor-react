@@ -40,7 +40,7 @@ export function SegmentedControl<T extends string>({
     const track = trackRef.current;
     if (!track) return;
     const measure = () => {
-      const active = track.querySelector<HTMLElement>('[aria-checked="true"]');
+      const active = track.querySelector<HTMLElement>('[data-state="on"]');
       if (!active) return setPill(null);
       setPill({ left: active.offsetLeft, width: active.offsetWidth });
     };
@@ -70,9 +70,9 @@ export function SegmentedControl<T extends string>({
         <span
           aria-hidden
           className={cn(
-            "absolute inset-y-0.5 left-0 -z-10 rounded-sm bg-card shadow-raised inset-shadow-highlight dark:bg-input/60",
+            "absolute inset-y-0.5 left-0 -z-10 rounded-sm bg-card shadow-sm dark:bg-input/60",
             ready &&
-              "transition-[translate,width] duration-200 ease-snap motion-reduce:transition-none",
+              "transition-[translate,width] duration-200 ease-out motion-reduce:transition-none",
           )}
           style={{ width: pill.width, translate: `${pill.left}px 0` }}
         />
@@ -83,7 +83,7 @@ export function SegmentedControl<T extends string>({
             key={optionValue}
             value={optionValue}
             aria-label={iconOnly ? label : undefined}
-            className="inline-flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out-quick outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 aria-checked:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+            className="inline-flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=on]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
           >
             {Icon && <Icon />}
             {!iconOnly && label}
