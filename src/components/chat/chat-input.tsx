@@ -9,7 +9,6 @@ import {
   MessageSquareTextIcon,
   FileTextIcon,
   ImageIcon,
-  PlusIcon,
   XIcon,
 } from "lucide-react";
 import {
@@ -597,7 +596,14 @@ export function ChatInput({
                       hideTooltip
                       disabled={isLoading}
                     >
-                      <PlusIcon className="size-6" strokeWidth={1.75} />
+                      <svg
+                        className="size-6"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 4.125c.483 0 .875.392.875.875v6.125H19a.875.875 0 0 1 0 1.75h-6.125V19a.875.875 0 0 1-1.75 0v-6.125H5a.875.875 0 0 1 0-1.75h6.125V5c0-.483.392-.875.875-.875Z" />
+                      </svg>
                     </IconButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent

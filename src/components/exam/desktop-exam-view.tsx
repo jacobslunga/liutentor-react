@@ -299,7 +299,7 @@ export function DesktopExamView({
       className="relative flex h-dvh w-full flex-col overflow-hidden bg-background"
     >
       {isHeaderMounted && (
-        <div className="absolute inset-x-0 top-0 z-30 animate-in duration-200 fade-in-0 slide-in-from-top-2">
+        <div className="relative z-30 shrink-0">
           <ExamHeader
             exams={exams}
             examId={examId}
@@ -387,7 +387,8 @@ export function DesktopExamView({
       {chatHasBeenOpened && (
         <SideOverlay
           visible={chatOpen}
-          zIndex="z-40"
+          zIndex="z-50"
+          coverHeader
           overlayRef={registerOverlay}
           onResize={applyOverlayWidth}
           onResizeStart={() => (isOverlayResizing.current = true)}
@@ -412,6 +413,7 @@ export function DesktopExamView({
 function SideOverlay({
   visible,
   zIndex,
+  coverHeader = false,
   children,
   overlayRef,
   onResize,
@@ -420,12 +422,14 @@ function SideOverlay({
 }: {
   visible: boolean;
   zIndex: string;
+  coverHeader?: boolean;
   children: ReactNode;
   overlayRef: (el: HTMLElement | null) => (() => void) | undefined;
   onResize: (width: number) => void;
   onResizeStart: () => void;
   onResizeEnd: () => void;
 }) {
+  const isHeaderMounted = useExamViewStore((s) => s.isHeaderMounted);
   const [parked, setParked] = useState(!visible);
   if (visible && parked) setParked(false);
   const hidden = !visible && parked;
@@ -444,7 +448,8 @@ function SideOverlay({
           if (!visible) setParked(true);
         }}
         className={cn(
-          "fixed right-0 bottom-0 flex h-dvh border-l bg-background shadow-2xl will-change-transform dark:shadow-none",
+          "fixed right-0 bottom-0 flex border-l bg-background shadow-2xl will-change-transform dark:shadow-none",
+          isHeaderMounted && !coverHeader ? "top-10" : "top-0",
           zIndex,
         )}
       >
@@ -499,8 +504,8 @@ function SolutionPane({
       </Suspense>
       <div
         className={cn(
-          "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/30 backdrop-blur-sm transition-opacity duration-200",
-          blurred ? "opacity-100" : "opacity-0",
+          "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/30 backdrop-blur-sm",
+          !blurred && "hidden",
         )}
       >
         <p className="text-sm text-muted-foreground">

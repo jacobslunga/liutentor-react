@@ -5,14 +5,14 @@ import { Slot } from "radix-ui";
 
 const buttonVariants = cva(
   [
-    "group/button relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-reduce:transition-none motion-reduce:active:scale-100 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 keyboard-focus:border-ring keyboard-focus:ring-3 keyboard-focus:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    "group/button relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-reduce:transition-none dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 keyboard-focus:border-ring keyboard-focus:ring-3 keyboard-focus:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
-        default: `translate-opacity bg-primary text-primary-foreground duration-150 hover:opacity-90`,
+        default: `bg-primary text-primary-foreground transition-colors duration-150 hover:opacity-90`,
         outline: `border-border bg-background hover:bg-secondary`,
-        secondary: `bg-secondary text-secondary-foreground hover:to-foreground/[0.08] aria-expanded:to-foreground/[0.08] dark:from-white/[0.06] dark:to-transparent`,
+        secondary: `bg-secondary text-secondary-foreground hover:bg-secondary/80`,
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-accent dark:aria-expanded:bg-accent",
         destructive:
