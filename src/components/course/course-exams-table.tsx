@@ -143,7 +143,7 @@ const ExamRow = memo(function ExamRow({
       tabIndex={0}
       className={cn(
         GRID_COLS,
-        "group min-h-16 cursor-pointer border-b border-table-border py-3 transition-colors last:border-0 hover:bg-hover focus-visible:bg-hover focus-visible:outline-none",
+        "group min-h-16 cursor-pointer border-b border-table-border py-3 transition-colors last:border-0 hover:bg-muted focus-visible:bg-hover focus-visible:outline-none",
       )}
       onMouseEnter={prefetch}
       onFocus={prefetch}
