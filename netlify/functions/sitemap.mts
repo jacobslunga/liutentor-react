@@ -1,7 +1,7 @@
 const SITE_URL = "https://liutentor.se";
 const GO_API_URL =
   process.env.GO_API_URL ??
-  "https://liutentor-go-687405545415.europe-west1.run.app";
+  "https://liutentor-exam-backend-687405545415.europe-north2.run.app";
 
 type Course = { code?: string };
 

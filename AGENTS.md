@@ -55,7 +55,7 @@ course study material, and user accounts.
 ## Services and hosting
 
 - Supabase provides authentication and user data (`src/lib/supabase.ts`).
-- Exam/course data comes from the external Go API through `/api/go`
+- Exam/course data comes from the external Rust exam API through `/api/go`
   (`src/lib/api.ts`). Vite proxies this in development; Netlify rewrites it
   in production.
 - AI chat uses a separate service configured by `VITE_AI_API_URL`

@@ -1,5 +1,6 @@
 const SITE_URL = "https://liutentor.se";
-const GO_API_URL = "https://liutentor-go-687405545415.europe-west1.run.app";
+const GO_API_URL =
+  "https://liutentor-exam-backend-687405545415.europe-north2.run.app";
 const DEFAULT_DESCRIPTION =
   "Hitta och plugga på gamla tentor från Linköpings universitet";
 

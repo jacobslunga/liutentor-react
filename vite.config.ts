@@ -6,7 +6,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import { netlifyFunctionsDev } from "./netlify-functions-dev.ts";
 
 const DEFAULT_GO_API_URL =
-  "https://liutentor-go-687405545415.europe-west1.run.app";
+  "https://liutentor-exam-backend-687405545415.europe-north2.run.app";
 
 const PRELOAD_FONTS = [
   /basier-circle-(?:regular|semibold)-(?!italic-)[\w-]+\.woff2$/,

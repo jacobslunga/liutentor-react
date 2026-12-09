@@ -11,7 +11,7 @@
 
 [[redirects]]
   from = "/api/go/*"
-  to = "https://liutentor-go-687405545415.europe-west1.run.app/:splat"
+  to = "https://liutentor-exam-backend-687405545415.europe-north2.run.app/:splat"
   status = 200
   force = true
 
