@@ -1,7 +1,6 @@
 import { create } from "zustand";
 
 interface ExamViewState {
-  focusMode: boolean;
   isHeaderMounted: boolean;
 
   isFacitVisible: boolean;
@@ -12,7 +11,6 @@ interface ExamViewState {
 
   chatHasBeenOpened: boolean;
 
-  toggleFocusMode: () => void;
   setHeaderMounted: (value: boolean) => void;
   setFacitVisible: (visible: boolean, manual?: boolean) => void;
   setSolutionBlurred: (value: boolean) => void;
@@ -21,15 +19,12 @@ interface ExamViewState {
 }
 
 export const useExamViewStore = create<ExamViewState>((set) => ({
-  focusMode: false,
   isHeaderMounted: true,
   isFacitVisible: false,
   isFacitManual: false,
   solutionBlurred: true,
   chatHasBeenOpened: false,
 
-  toggleFocusMode: () =>
-    set((s) => ({ focusMode: !s.focusMode, isHeaderMounted: s.focusMode })),
   setHeaderMounted: (isHeaderMounted) => set({ isHeaderMounted }),
   setFacitVisible: (isFacitVisible, manual) =>
     set((s) => ({
@@ -40,7 +35,6 @@ export const useExamViewStore = create<ExamViewState>((set) => ({
   markChatOpened: () => set({ chatHasBeenOpened: true }),
   reset: (blurSolution) =>
     set({
-      focusMode: false,
       isHeaderMounted: true,
       isFacitVisible: false,
       isFacitManual: false,

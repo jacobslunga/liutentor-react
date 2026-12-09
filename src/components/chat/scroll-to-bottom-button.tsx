@@ -15,13 +15,13 @@ export function ScrollToBottomButton({
 
   return (
     <IconButton
-      size="icon-lg"
+      size="icon"
       variant="outline"
       className={cn(
-        "group motion-reduce:transition-none0 absolute top-0 left-1/2 -translate-x-1/2 rounded-full transition-[opacity,scale] duration-250 ease-out disabled:opacity-100",
+        "group absolute top-0 left-1/2 -translate-x-1/2 transform-gpu rounded-full transition-opacity duration-150 ease-out disabled:opacity-100 motion-reduce:transition-none",
         shown
-          ? "pointer-events-auto scale-100 opacity-100"
-          : "pointer-events-none scale-50 opacity-0",
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0",
       )}
       aria-label={generating ? "AI skriver ett svar" : "Scrolla längst ned"}
       aria-busy={generating}

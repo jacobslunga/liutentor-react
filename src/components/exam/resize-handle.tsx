@@ -65,7 +65,7 @@ export function ResizeHandle({
       />
       <div
         className={cn(
-          "relative flex h-9 w-3 items-center justify-center rounded-full border border-border/60 bg-background shadow-xs transition-colors duration-200",
+          "relative flex h-9 w-3 items-center justify-center rounded-lg border border-border/60 bg-background shadow-xs transition-colors duration-200",
           isResizing ? "scale-110 border-brand" : "group-hover:border-brand/40",
         )}
       >

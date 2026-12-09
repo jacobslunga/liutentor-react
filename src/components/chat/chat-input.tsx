@@ -2,10 +2,7 @@ import {
   BookOpenIcon,
   PaperclipIcon,
   ChevronDownIcon,
-  ChevronRightIcon,
-  ChevronLeftIcon,
-  CheckIcon,
-  ArrowUpIcon,
+  CornerDownLeftIcon,
   MessageSquareTextIcon,
   FileTextIcon,
   ImageIcon,
@@ -23,19 +20,19 @@ import {
   type Ref,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { AnimatePresence, m, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
-import {
-  RadioGroup as RadioGroupPrimitive,
-  Slider as SliderPrimitive,
-} from "radix-ui";
 import {
   acceptFiles,
   FILE_INPUT_ACCEPT,
   MAX_ATTACHMENTS,
   MAX_ATTACHMENTS_TOTAL_SIZE,
 } from "@/lib/chat-attachments";
-import { CHAT_EFFORTS, type ChatModelId } from "@/lib/chat-models";
+import {
+  CHAT_EFFORTS,
+  type ChatEffort,
+  type ChatModelId,
+} from "@/lib/chat-models";
 import {
   activeMentionQuery,
   findMentionRanges,
@@ -68,15 +65,13 @@ import {
   DropdownMenuContent,
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 
 const MAX_LENGTH = MAX_CHAT_MESSAGE_LENGTH;
 
@@ -147,9 +142,9 @@ export function ChatInput({
   const [hasInput, setHasInput] = useState(initialText.length > 0);
   const [longLength, setLongLength] = useState(0);
   const [textHeight, setTextHeight] = useState(24);
-  const [textExpanded, setTextExpanded] = useState(false);
   const [composerHeight, setComposerHeight] = useState<number>();
   const reducedMotion = useReducedMotion();
+  const [resizeReady, setResizeReady] = useState(false);
   const plusRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<HTMLDivElement>(null);
   const [mention, setMention] = useState<{
@@ -167,11 +162,17 @@ export function ChatInput({
     !!selectionContext ||
     attachments.length > 0 ||
     !!courseExamAnalysis?.enabled;
-  const expanded = hasHeader || textExpanded;
-  const layoutKey = `${expanded}-${hasHeader}-${attachments.length}-${!!courseExamAnalysis?.enabled}`;
-  const resizeTransition = reducedMotion
-    ? { duration: 0 }
-    : { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
+  const layoutKey = `${hasHeader}-${attachments.length}-${!!courseExamAnalysis?.enabled}`;
+  const resizeTransition =
+    reducedMotion || !resizeReady
+      ? { duration: 0 }
+      : { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
+
+  // Apply the initial measurements immediately; only animate later resizes.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setResizeReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const renderMentionPills = (value: string) => {
     const layer = mentionLayerRef.current;
@@ -203,28 +204,16 @@ export function ChatInput({
     const controls = controlsRef.current;
     if (!textarea || !measurement || !composer || !plus || !controls) return;
 
-    // Whether the text fits on one row is always decided at the compact
-    // width, so expanding never feeds back into the decision.
     const style = getComputedStyle(composer);
     const gutter =
       parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-    const contentWidth = composer.clientWidth - gutter;
-    const compactWidth =
-      contentWidth - plus.offsetWidth - controls.offsetWidth - 8;
-    const measureAt = (width: number) => {
-      measurement.value = textarea.value;
-      measurement.style.width = `${Math.max(1, width)}px`;
-      return measurement.scrollHeight;
-    };
-    const compactHeight = measureAt(compactWidth - 16);
+    measurement.value = textarea.value;
+    measurement.style.width = `${Math.max(1, composer.clientWidth - gutter - 62)}px`;
     const lineHeight = parseFloat(getComputedStyle(measurement).lineHeight);
-    const wraps = textarea.value.length > 0 && compactHeight > lineHeight + 1;
-    const wantExpanded = hasHeader || wraps;
-    const height = wantExpanded ? measureAt(contentWidth - 16) : compactHeight;
-
-    setTextExpanded(wraps);
-    setTextHeight(Math.min(192, Math.max(lineHeight, height)));
-  }, [hasHeader]);
+    setTextHeight(
+      Math.min(192, Math.max(lineHeight, measurement.scrollHeight)),
+    );
+  }, []);
 
   const setText = (value: string) => {
     if (textareaRef.current) textareaRef.current.value = value;
@@ -435,14 +424,14 @@ export function ChatInput({
   const sendButton = (
     <IconButton
       type="button"
-      variant={isLoading ? "secondary" : "default"}
-      className="size-9 rounded-full [&_svg:not([class*='size-'])]:size-4"
+      variant="ghost"
+      className="size-8 bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground [&_svg:not([class*='size-'])]:size-4"
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
       onClick={() => (isLoading ? onCancel() : submit())}
     >
-      {isLoading ? <StopIcon /> : <ArrowUpIcon />}
+      {isLoading ? <StopIcon /> : <CornerDownLeftIcon />}
     </IconButton>
   );
 
@@ -465,20 +454,14 @@ export function ChatInput({
           initial={false}
           animate={{
             height: composerHeight ?? "auto",
-            borderRadius: expanded ? 20 : 32,
           }}
           transition={resizeTransition}
-          className={cn(
-            "relative overflow-hidden border border-input bg-card shadow-[0_4px_4px_-8px_oklch(0_0_0/0.08),0_8px_28px_-8px_oklch(0_0_0/0.06)] dark:shadow-[0px_2px_20px_-100px_oklch(0_0_0/0.3),0_8px_28px_-8px_oklch(0_0_0/0.2)]",
-          )}
+          className="relative overflow-hidden"
         >
           {/* Keep the controls anchored while the shell reveals its new height. */}
-          <div
-            ref={composerRef}
-            className="absolute inset-x-0 bottom-0 px-2.5 py-1.5"
-          >
+          <div ref={composerRef} className="absolute inset-x-0 bottom-0">
             {hasHeader && (
-              <m.div className="-mx-2.5 -mt-1.5 overflow-hidden">
+              <m.div className="mb-2 overflow-hidden rounded-xl border bg-card">
                 <div className="mb-3 flex flex-col items-stretch gap-2 px-3 pt-3 pb-2">
                   {courseExamAnalysis?.enabled && (
                     <div className="flex items-center gap-2">
@@ -563,15 +546,11 @@ export function ChatInput({
             )}
 
             <div
-              className={cn(
-                "grid gap-x-1 gap-y-1",
-                expanded ? "items-end" : "items-center",
-              )}
+              className="grid items-center gap-x-1 gap-y-1"
               style={{
-                gridTemplateColumns: "auto minmax(0, 1fr) auto",
-                gridTemplateAreas: expanded
-                  ? '"text text text" "plus . controls"'
-                  : '"plus text controls"',
+                gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
+                gridTemplateAreas:
+                  '"text text text" "plus disclaimer controls"',
               }}
             >
               <input
@@ -585,13 +564,17 @@ export function ChatInput({
                   e.target.value = "";
                 }}
               />
-              <m.div ref={plusRef} style={{ gridArea: "plus" }}>
+              <m.div
+                ref={plusRef}
+                className="justify-self-start"
+                style={{ gridArea: "plus" }}
+              >
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <IconButton
                       type="button"
                       variant="ghost"
-                      className="size-10 rounded-full p-0"
+                      className="size-10 rounded-lg p-0"
                       aria-label="Lägg till i meddelandet"
                       hideTooltip
                       disabled={isLoading}
@@ -644,23 +627,23 @@ export function ChatInput({
                   </DropdownMenuContent>
                 </DropdownMenu>
               </m.div>
-              <m.div className="relative min-w-0" style={{ gridArea: "text" }}>
-                {!hasInput &&
-                  (welcome ? (
-                    <WelcomePlaceholder />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-2 top-1 truncate text-base leading-6 text-muted-foreground/60"
-                    >
-                      {placeholder}
-                    </span>
-                  ))}
+              <m.div
+                className="relative min-w-0 rounded-xl border border-input bg-secondary py-2 pr-10 pl-1"
+                style={{ gridArea: "text" }}
+              >
+                {!hasInput && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-3 right-11 left-3 truncate text-base leading-6 text-muted-foreground/60"
+                  >
+                    {placeholder}
+                  </span>
+                )}
                 {courseMentions && (
                   <div
                     ref={mentionLayerRef}
                     aria-hidden
-                    className="pointer-events-none absolute inset-0 overflow-hidden py-1 pr-2 pl-2 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
+                    className="pointer-events-none absolute inset-y-2 right-10 left-1 overflow-hidden py-1 pr-2 pl-2 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
                   />
                 )}
                 <textarea
@@ -708,10 +691,20 @@ export function ChatInput({
                   }}
                   onKeyDown={onKeyDown}
                 />
+                <div className="absolute right-2 bottom-2">{sendButton}</div>
               </m.div>
+
+              {showDisclaimer && (
+                <p
+                  className="text-center text-2xs text-muted-foreground"
+                  style={{ gridArea: "disclaimer" }}
+                >
+                  AI kan göra misstag. Kontrollera svar.
+                </p>
+              )}
               <m.div
                 ref={controlsRef}
-                className="flex shrink-0 items-center gap-1"
+                className="flex shrink-0 items-center gap-1 justify-self-end"
                 style={{ gridArea: "controls" }}
               >
                 {longLength > 0 && (
@@ -732,17 +725,10 @@ export function ChatInput({
                     <ModelPicker />
                   </div>
                 )}
-                {sendButton}
               </m.div>
             </div>
           </div>
         </m.div>
-
-        {showDisclaimer && (
-          <p className="mt-2 text-center text-2xs text-muted-foreground">
-            AI kan göra misstag. Kontrollera svar.
-          </p>
-        )}
 
         {mention && (
           <CourseMentionMenu
@@ -771,14 +757,6 @@ function StopIcon() {
 }
 
 function ModelPicker() {
-  const [effortPreview, setEffortPreview] = useState<number | null>(null);
-  const [draggingEffort, setDraggingEffort] = useState(false);
-  const [holdingEffort, setHoldingEffort] = useState(false);
-  const [animateEffort, setAnimateEffort] = useState(false);
-  const [showModels, setShowModels] = useState(false);
-  const effortButtonRef = useRef<HTMLButtonElement>(null);
-  const modelOptionsRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
   const { selectedModelId, selectedEffort, availableModels, availableEfforts } =
     useSelectedModel();
   const setSelectedModelId = useSettingsStore((s) => s.setSelectedModelId);
@@ -788,289 +766,45 @@ function ModelPicker() {
     availableModels[0]
   ).label;
   const effortLabel =
-    CHAT_EFFORTS.find((e) => e.id === selectedEffort)?.label ?? "";
-  const effortIndex = availableEfforts.findIndex(
-    (e) => e.id === selectedEffort,
-  );
-  const viewTransition = reducedMotion
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 420, damping: 36 };
-
-  useEffect(() => {
-    const target = showModels
-      ? modelOptionsRef.current?.querySelector<HTMLButtonElement>(
-          '[data-state="checked"]',
-        )
-      : effortButtonRef.current;
-    target?.focus({ preventScroll: true });
-  }, [showModels]);
-
-  const finishEffortDrag = () => {
-    setHoldingEffort(false);
-    setDraggingEffort(false);
-    setEffortPreview(null);
-  };
+    CHAT_EFFORTS.find((effort) => effort.id === selectedEffort)?.label ?? "";
 
   return (
-    <Popover
-      onOpenChange={(open) => {
-        finishEffortDrag();
-        setAnimateEffort(false);
-        if (!open) setShowModels(false);
-      }}
-    >
-      <PopoverTrigger asChild>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="h-9 gap-1 rounded-full px-2.5 text-xs text-foreground/80"
+          size="sm"
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >
-          <span className="text-foreground">{modelLabel}</span> {effortLabel}
+          {modelLabel} {effortLabel}
           <ChevronDownIcon />
         </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        side="top"
-        align="end"
-        sideOffset={12}
-        collisionPadding={12}
-        className="block w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[22px] p-0"
-      >
-        <m.div
-          animate={{ height: showModels ? 196 : 112 }}
-          initial={false}
-          transition={viewTransition}
-          className="relative"
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && showModels) {
-              event.preventDefault();
-              event.stopPropagation();
-              setShowModels(false);
-            }
-          }}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="end">
+        <DropdownMenuLabel>Modell</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={selectedModelId}
+          onValueChange={(value) => setSelectedModelId(value as ChatModelId)}
         >
-          <AnimatePresence initial={false} mode="popLayout">
-            {showModels ? (
-              <m.div
-                key="models"
-                initial={{ opacity: 0, x: reducedMotion ? 0 : 32 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: reducedMotion ? 0 : 32 }}
-                transition={viewTransition}
-                className="w-full p-3"
-              >
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="mx-auto mb-2 flex text-base"
-                  onClick={() => setShowModels(false)}
-                  aria-label="Tillbaka till tankenivå"
-                >
-                  <ChevronLeftIcon className="size-4 text-muted-foreground" />
-                  Modell
-                </Button>
-                <RadioGroupPrimitive.Root
-                  ref={modelOptionsRef}
-                  aria-label="Modell"
-                  value={selectedModelId}
-                  onValueChange={(value) => {
-                    setSelectedModelId(value as ChatModelId);
-                    setShowModels(false);
-                  }}
-                  className="space-y-1"
-                >
-                  {availableModels.map((model) => (
-                    <RadioGroupPrimitive.Item
-                      asChild
-                      key={model.id}
-                      value={model.id}
-                      onClick={() => setShowModels(false)}
-                    >
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className="h-10 w-full justify-between rounded-xl data-[state=checked]:bg-muted"
-                      >
-                        {model.label}
-                        <RadioGroupPrimitive.Indicator>
-                          <CheckIcon className="size-4" />
-                        </RadioGroupPrimitive.Indicator>
-                      </Button>
-                    </RadioGroupPrimitive.Item>
-                  ))}
-                </RadioGroupPrimitive.Root>
-              </m.div>
-            ) : (
-              <m.div
-                key="effort"
-                initial={{ opacity: 0, x: reducedMotion ? 0 : -32 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: reducedMotion ? 0 : -32 }}
-                transition={viewTransition}
-                className="w-full px-4 pt-3 pb-4"
-              >
-                <Button
-                  ref={effortButtonRef}
-                  type="button"
-                  variant="ghost"
-                  className="mx-auto mb-3 flex h-9 gap-1 text-lg"
-                  onClick={() => {
-                    setAnimateEffort(false);
-                    setShowModels(true);
-                  }}
-                  aria-label={`${effortLabel}, välj modell`}
-                >
-                  {effortLabel}
-                  <ChevronRightIcon className="size-4 text-muted-foreground" />
-                </Button>
-                <SliderPrimitive.Root
-                  className={cn(
-                    "relative flex h-8 w-full touch-none items-center select-none [&>span:has([role=slider])]:duration-250 [&>span:has([role=slider])]:ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:[&>span:has([role=slider])]:transition-none",
-                    animateEffort && !draggingEffort
-                      ? "[&>span:has([role=slider])]:transition-[left]"
-                      : "[&>span:has([role=slider])]:transition-none",
-                  )}
-                  min={0}
-                  max={availableEfforts.length - 1}
-                  step={0.001}
-                  value={[effortPreview ?? effortIndex]}
-                  onValueChange={([value]) => {
-                    setEffortPreview(value);
-                    const effort = availableEfforts[Math.round(value)];
-                    if (effort) setSelectedEffort(effort.id);
-                  }}
-                  onPointerDown={() => {
-                    setAnimateEffort(true);
-                    setHoldingEffort(true);
-                  }}
-                  onPointerMove={(event) => {
-                    if (event.buttons) setDraggingEffort(true);
-                  }}
-                  onPointerUp={finishEffortDrag}
-                  onPointerCancel={finishEffortDrag}
-                  onLostPointerCapture={finishEffortDrag}
-                  onKeyDown={(event) => {
-                    if (
-                      [
-                        "ArrowLeft",
-                        "ArrowRight",
-                        "ArrowUp",
-                        "ArrowDown",
-                        "Home",
-                        "End",
-                        "PageUp",
-                        "PageDown",
-                      ].includes(event.key)
-                    ) {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setAnimateEffort(true);
-                      const lastIndex = availableEfforts.length - 1;
-                      const nextIndex =
-                        event.key === "Home"
-                          ? 0
-                          : event.key === "End"
-                            ? lastIndex
-                            : effortIndex +
-                              (["ArrowRight", "ArrowUp", "PageUp"].includes(
-                                event.key,
-                              )
-                                ? 1
-                                : -1);
-                      setEffortPreview(null);
-                      setSelectedEffort(
-                        availableEfforts[
-                          Math.max(0, Math.min(lastIndex, nextIndex))
-                        ].id,
-                      );
-                    }
-                  }}
-                >
-                  <SliderPrimitive.Track className="relative h-7 w-full overflow-hidden rounded-full bg-foreground/15 ring-1 ring-foreground/15 ring-inset">
-                    <SliderPrimitive.Range
-                      className={cn(
-                        "absolute h-full rounded-full bg-primary duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
-                        animateEffort && !draggingEffort
-                          ? "transition-[right]"
-                          : "transition-none",
-                      )}
-                    />
-                  </SliderPrimitive.Track>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-4 flex items-center justify-between"
-                  >
-                    {availableEfforts.map((effort) => (
-                      <span
-                        key={effort.id}
-                        className="size-1 rounded-full bg-foreground/30"
-                      />
-                    ))}
-                  </div>
-                  <SliderPrimitive.Thumb
-                    asChild
-                    aria-label="Tankenivå"
-                    aria-valuetext={effortLabel}
-                  >
-                    <m.span
-                      initial={false}
-                      className="block size-8 rounded-full bg-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-popover"
-                      animate={{
-                        scale: holdingEffort && !reducedMotion ? 1.18 : 1,
-                      }}
-                      transition={
-                        reducedMotion
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 500, damping: 28 }
-                      }
-                    />
-                  </SliderPrimitive.Thumb>
-                </SliderPrimitive.Root>
-              </m.div>
-            )}
-          </AnimatePresence>
-        </m.div>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-const WELCOME_PLACEHOLDERS = [
-  "Fråga något, eller skriv @ för att välja kurs",
-  "Förklara ett begrepp jag fastnat på",
-  "Hjälp mig förstå en tentauppgift",
-  "Förhör mig inför nästa tenta",
-];
-
-function WelcomePlaceholder() {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    let timer: number | undefined;
-    const update = () => {
-      window.clearInterval(timer);
-      if (!reducedMotion.matches) {
-        timer = window.setInterval(() => {
-          setIndex((current) => (current + 1) % WELCOME_PLACEHOLDERS.length);
-        }, 5000);
-      }
-    };
-    update();
-    reducedMotion.addEventListener("change", update);
-    return () => {
-      window.clearInterval(timer);
-      reducedMotion.removeEventListener("change", update);
-    };
-  }, []);
-
-  return (
-    <span
-      key={index}
-      aria-hidden="true"
-      className="chat-welcome-placeholder pointer-events-none absolute inset-x-2 top-1 truncate text-left text-base leading-6 text-muted-foreground/70"
-    >
-      {WELCOME_PLACEHOLDERS[index]}
-    </span>
+          {availableModels.map((model) => (
+            <DropdownMenuRadioItem key={model.id} value={model.id}>
+              {model.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Tankenivå</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={selectedEffort}
+          onValueChange={(value) => setSelectedEffort(value as ChatEffort)}
+        >
+          {availableEfforts.map((effort) => (
+            <DropdownMenuRadioItem key={effort.id} value={effort.id}>
+              {effort.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

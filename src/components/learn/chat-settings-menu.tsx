@@ -26,29 +26,29 @@ export function ChatSettingsMenu() {
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <IconButton className="shrink-0" aria-label="Inställningar">
             <SettingsIcon />
           </IconButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="right" align="end" className="w-64">
-          <div className="max-h-88 overflow-x-hidden overflow-y-auto overscroll-contain">
-            <DropdownMenuLabel>Tema</DropdownMenuLabel>
-            <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
-              {THEMES.map(({ value, label, Icon }) => (
-                <DropdownMenuRadioItem
-                  key={value}
-                  value={value}
-                  onSelect={(e) => e.preventDefault()}
-                >
-                  <Icon />
-                  {label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
-            <DropdownMenuSeparator />
-          </div>
+        <DropdownMenuContent
+          side="right"
+          align="end"
+          className="w-64"
+          onCloseAutoFocus={(event) => {
+            if (dialogOpen) event.preventDefault();
+          }}
+        >
+          <DropdownMenuLabel>Tema</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+            {THEMES.map(({ value, label, Icon }) => (
+              <DropdownMenuRadioItem key={value} value={value}>
+                <Icon />
+                {label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setDialogOpen(true)}>
             <SettingsIcon />

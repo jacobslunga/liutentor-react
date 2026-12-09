@@ -63,7 +63,7 @@ export const useSettingsStore = create<SettingsState>()(
       avatarColor: randomAvatarColor(),
       quizDifficulty: DEFAULT_QUIZ_DIFFICULTY,
       chatSidebarOpen: true,
-      chatSidebarWidth: 256,
+      chatSidebarWidth: 304,
       setLayoutMode: (layoutMode) => set({ layoutMode }),
       setShowExplainPopover: (showExplainPopover) =>
         set({ showExplainPopover }),
@@ -84,7 +84,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "liutentor-settings",
-      version: 6,
+      version: 7,
       partialize: ({
         selectedModelId: _selectedModelId,
         selectedEffort: _selectedEffort,
@@ -110,7 +110,13 @@ export const useSettingsStore = create<SettingsState>()(
           uiFont?: unknown;
           setUiFont?: unknown;
         };
-        return settings;
+        return {
+          ...settings,
+          chatSidebarWidth:
+            settings.chatSidebarWidth === 256
+              ? 304
+              : (settings.chatSidebarWidth ?? 304),
+        };
       },
     },
   ),

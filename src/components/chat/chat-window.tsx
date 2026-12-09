@@ -13,7 +13,6 @@ import { ChatDropOverlay } from "./chat-drop-overlay";
 import { ChatHistoryDialog } from "./chat-history-dialog";
 import { ScrollToBottomButton } from "./scroll-to-bottom-button";
 import { ChatInput, type ChatInputApi } from "./chat-input";
-import { ChatMascot } from "./chat-mascot";
 import { ChatMessages, type ChatTranscriptApi } from "./chat-messages";
 import "./chat.css";
 import { IconButton } from "@/components/shared/icon-button";
@@ -300,15 +299,8 @@ export default function ChatWindow({
     >
       {isOverDrop && <ChatDropOverlay />}
 
-      <div
-        className={
-          mobile
-            ? "pointer-events-none absolute inset-x-0 top-0 z-20 border-b bg-background"
-            : "pointer-events-none absolute inset-x-0 top-0 z-20"
-        }
-      >
-        <div className="pointer-events-none relative isolate flex h-14 items-center justify-between gap-2 px-3">
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-18 bg-[linear-gradient(to_bottom,var(--background)_0,var(--background)_55%,transparent_100%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b bg-background">
+        <div className="pointer-events-none relative isolate flex h-12 items-center justify-between gap-2 px-3">
           <div className="flex min-w-0 items-center gap-1">
             {mobile ? (
               <p className="truncate text-sm font-normal">
@@ -366,7 +358,6 @@ export default function ChatWindow({
           />
         ) : (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-4 pb-28 text-center">
-            <ChatMascot className="size-14 shrink-0" />
             <div className="space-y-2">
               <h2 className="text-2xl font-semibold">
                 Vad kan jag hjälpa till med?

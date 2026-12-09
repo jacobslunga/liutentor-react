@@ -160,10 +160,10 @@ export function ExamPicker({
                   type="button"
                   data-current={current}
                   className={cn(
-                    "relative grid w-full grid-cols-[3.25rem_6.75rem_3.75rem_3.5rem_1rem] items-center gap-x-2 rounded-sm px-3 py-2 text-left transition-colors duration-150",
+                    "relative grid w-full grid-cols-[3.25rem_6.75rem_3.75rem_3.5rem_1rem] items-center gap-x-2 rounded-lg px-3 py-2 text-left text-foreground outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-ring",
                     current
-                      ? "bg-accent font-semibold before:absolute"
-                      : "text-foreground/90 hover:bg-muted hover:text-foreground",
+                      ? "bg-selected font-semibold hover:bg-selected-hover focus-visible:bg-selected-hover"
+                      : "",
                   )}
                   onClick={() => pick(exam)}
                 >

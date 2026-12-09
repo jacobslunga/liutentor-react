@@ -1,5 +1,5 @@
 import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui";
-import { useLayoutEffect, useRef, useState, type ElementType } from "react";
+import type { ElementType } from "react";
 import {
   Tooltip,
   TooltipContent,
@@ -29,34 +29,8 @@ export function SegmentedControl<T extends string>({
   "aria-label": string;
   className?: string;
 }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [pill, setPill] = useState<{ left: number; width: number } | null>(
-    null,
-  );
-
-  const [ready, setReady] = useState(false);
-
-  useLayoutEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const measure = () => {
-      const active = track.querySelector<HTMLElement>('[data-state="on"]');
-      if (!active) return setPill(null);
-      setPill({ left: active.offsetLeft, width: active.offsetWidth });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(track);
-    const frame = requestAnimationFrame(() => setReady(true));
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [value]);
-
   return (
     <ToggleGroupPrimitive.Root
-      ref={trackRef}
       type="single"
       aria-label={ariaLabel}
       value={value}
@@ -66,24 +40,13 @@ export function SegmentedControl<T extends string>({
         className,
       )}
     >
-      {pill && (
-        <span
-          aria-hidden
-          className={cn(
-            "absolute inset-y-0.5 left-0 -z-10 rounded-sm bg-card shadow-sm dark:bg-input/60",
-            ready &&
-              "transition-[translate,width] duration-200 ease-out motion-reduce:transition-none",
-          )}
-          style={{ width: pill.width, translate: `${pill.left}px 0` }}
-        />
-      )}
       {options.map(({ value: optionValue, label, icon: Icon, iconOnly }) => {
         const item = (
           <ToggleGroupPrimitive.Item
             key={optionValue}
             value={optionValue}
             aria-label={iconOnly ? label : undefined}
-            className="inline-flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground transition-colors duration-150 ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=on]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+            className="inline-flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=on]:bg-selected data-[state=on]:text-foreground data-[state=on]:shadow-sm data-[state=on]:ring-1 data-[state=on]:ring-selection-border data-[state=on]:ring-inset [&_svg]:size-4 [&_svg]:shrink-0"
           >
             {Icon && <Icon />}
             {!iconOnly && label}

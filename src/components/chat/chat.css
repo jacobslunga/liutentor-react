@@ -26,27 +26,6 @@
   max-width: 44rem;
 }
 
-.chat-welcome-placeholder {
-  animation: chat-placeholder-fade 5s ease-in-out both;
-}
-
-@keyframes chat-placeholder-fade {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  8%,
-  88% {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chat-welcome-placeholder {
-    animation: none;
-  }
-}
-
 .chat-prose.prose {
   font-size: 1rem;
   line-height: 1.7;

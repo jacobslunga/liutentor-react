@@ -1,3 +1,79 @@
+/* Default palette and all named palettes share the semantic roles below. */
+
+:root {
+  color-scheme: light;
+  --brand: oklch(0.6193 0.1154 172.06);
+  --brand-foreground: oklch(1 0 0);
+  --background: #fafafa;
+  --foreground: #262626;
+  --card: #ffffff;
+  --card-foreground: #262626;
+  --popover: #ffffff;
+  --popover-foreground: #262626;
+  --primary: var(--brand);
+  --primary-foreground: oklch(from var(--primary) 0.985 0.002 h);
+  --secondary: #f5f5f5;
+  --secondary-foreground: #262626;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --accent: #ededed;
+  --accent-foreground: #262626;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --ring: #a3a3a3;
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: #fafafa;
+  --sidebar-foreground: #262626;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #ededed;
+  --sidebar-accent-foreground: #262626;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #a3a3a3;
+}
+
+.dark {
+  color-scheme: dark;
+  --brand: oklch(0.8332 0.088 144.73);
+  --brand-foreground: oklch(from var(--primary) 0.183 0.004 h);
+  --background: #101010;
+  --foreground: #e5e5e5;
+  --card: #171717;
+  --card-foreground: #e5e5e5;
+  --popover: #1c1c1c;
+  --popover-foreground: #e5e5e5;
+  --primary: var(--brand);
+  --primary-foreground: oklch(from var(--primary) 0.205 0.004 h);
+  --secondary: #1d1d1d;
+  --secondary-foreground: #e5e5e5;
+  --muted: #1c1c1c;
+  --muted-foreground: #999999;
+  --accent: #262626;
+  --accent-foreground: #e5e5e5;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: #282828;
+  --input: #2b2b2b;
+  --ring: #737373;
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: #101010;
+  --sidebar-foreground: #e5e5e5;
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #1d1d1d;
+  --sidebar-accent-foreground: #e5e5e5;
+  --sidebar-border: #242424;
+  --sidebar-ring: #737373;
+}
+
 /* Adapted from the editor palettes distributed by Shiki 4.5.0.
  * Source: https://github.com/shikijs/textmate-grammars-themes/tree/main/packages/themes
  * Semantic surfaces are blended for the app rather than copied from editor UI roles.
@@ -334,4 +410,41 @@
 :root[data-palette="rose-pine"]:not([data-palette="default"]) {
   --border: color-mix(in srgb, var(--background), var(--foreground) 10%);
   --input: color-mix(in srgb, var(--background), var(--foreground) 16%);
+}
+
+/* Interaction roles derive from the active palette, never component colors.
+ * Mix from popover so menu hover remains distinct from raised surfaces. */
+:root {
+  --success: #059669;
+  --interaction-hover: color-mix(
+    in srgb,
+    var(--popover),
+    var(--foreground) 10%
+  );
+  --interaction-selected: color-mix(
+    in srgb,
+    var(--popover),
+    var(--foreground) 18%
+  );
+  --interaction-selected-hover: color-mix(
+    in srgb,
+    var(--popover),
+    var(--foreground) 25%
+  );
+  --interaction-selection-border: color-mix(
+    in srgb,
+    var(--popover),
+    var(--foreground) 35%
+  );
+}
+
+.dark {
+  --success: #34d399;
+}
+
+/* Quiet tabular surfaces stay close to the active page background. */
+:root {
+  --table-surface: color-mix(in srgb, var(--background), var(--foreground) 2%);
+  --table-header: color-mix(in srgb, var(--background), var(--foreground) 4%);
+  --table-border: color-mix(in srgb, var(--background), var(--foreground) 7%);
 }

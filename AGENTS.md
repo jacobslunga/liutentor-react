@@ -43,7 +43,9 @@ course study material, and user accounts.
   Use existing tokens and the `cn` helper in `src/lib/utils.ts`.
   Editor-inspired palettes live in `src/styles/palettes.css`, with picker metadata
   in `src/lib/theme-palettes.ts`. Palette selection persists in the settings store,
-  independently of light/dark/system mode. Keep the early palette allowlist in
+  independently of light/dark/system mode. Define palette colors in `src/styles/palettes.css`;
+  components use semantic tokens (`bg-hover`, `bg-selected`, `bg-selected-hover`)
+  for interactive states instead of raw colors or foreground opacity blends. Keep the early palette allowlist in
   `index.html` in sync when adding palettes.
 - **Imports/types/hooks:** `@/` resolves to `src/`. Shared domain types live in
   `src/types/`; reusable hooks live in `src/hooks/`.

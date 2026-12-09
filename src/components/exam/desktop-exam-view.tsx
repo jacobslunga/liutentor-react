@@ -42,9 +42,6 @@ const SPLIT_KEY_STEP = 2;
 const OVERLAY_MIN = 420;
 const OVERLAY_MAX_SHARE = 0.85;
 
-const HEADER_ACTIVE_Y = 96;
-const FOCUS_SUMMON_Y = 8;
-
 const clampSplit = (percent: number) =>
   Math.min(Math.max(percent, SPLIT_MIN), SPLIT_MAX);
 
@@ -171,13 +168,6 @@ export function DesktopExamView({
     function onMove(e: MouseEvent) {
       const view = useExamViewStore.getState();
 
-      if (view.focusMode) {
-        if (!view.isHeaderMounted && e.clientY < FOCUS_SUMMON_Y)
-          view.setHeaderMounted(true);
-        else if (view.isHeaderMounted && e.clientY > HEADER_ACTIVE_Y)
-          view.setHeaderMounted(false);
-      }
-
       const { isExamOnly, hasFacit } = latest.current;
       if (
         !isExamOnly ||
@@ -273,9 +263,6 @@ export function DesktopExamView({
       } else if (key === "c") {
         e.preventDefault();
         chat.open();
-      } else if (key === "f") {
-        e.preventDefault();
-        view.toggleFocusMode();
       } else if (key === "e") {
         e.preventDefault();
         if (isExamOnly) {
@@ -449,7 +436,7 @@ function SideOverlay({
         }}
         className={cn(
           "fixed right-0 bottom-0 flex border-l bg-background shadow-2xl will-change-transform dark:shadow-none",
-          isHeaderMounted && !coverHeader ? "top-10" : "top-0",
+          isHeaderMounted && !coverHeader ? "top-12" : "top-0",
           zIndex,
         )}
       >

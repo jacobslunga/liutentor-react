@@ -1,18 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { m, useTransform } from "framer-motion";
-import {
-  CalendarIcon,
-  FileTextIcon,
-  FolderIcon,
-  GraduationCapIcon,
-  LightbulbIcon,
-  PanelLeftIcon,
-  SquarePenIcon,
-} from "lucide-react";
+import { FolderIcon, PanelLeftIcon, SquarePenIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatDropOverlay } from "@/components/chat/chat-drop-overlay";
 import { ChatInput, type ChatInputApi } from "@/components/chat/chat-input";
-import { ChatMascot } from "@/components/chat/chat-mascot";
 import { ScrollToBottomButton } from "@/components/chat/scroll-to-bottom-button";
 import {
   ChatMessages,
@@ -38,7 +29,6 @@ import { Spinner } from "@/components/ui/spinner";
 
 const PENDING_REPLY_ID = "pending-reply";
 
-const MIN_LOAD_MS = 200;
 const REPLY_POLL_MS = 2500;
 const REPLY_POLL_ATTEMPTS = 60;
 
@@ -57,11 +47,12 @@ const pendingReply = (): Message => ({
   status: { step: "pending", message: "Svaret skrivs fortfarande..." },
 });
 
-const WELCOME_SUGGESTIONS = [
-  { icon: LightbulbIcon, text: "Förklara ett begrepp jag fastnat på" },
-  { icon: FileTextIcon, text: "Hjälp mig förstå en tentauppgift" },
-  { icon: GraduationCapIcon, text: "Förhör mig inför nästa tenta" },
-  { icon: CalendarIcon, text: "Skapa en studieplan inför tentan" },
+const WELCOME_HEADINGS = [
+  "Vad vill du lära dig idag?",
+  "Vad vill du förstå bättre?",
+  "Vad står på studieplanen idag?",
+  "Vilken fråga börjar vi med?",
+  "Redo att reda ut något klurigt?",
 ];
 
 export function LearnChat({
@@ -72,6 +63,9 @@ export function LearnChat({
 
   courseId?: string | null;
 }) {
+  const [welcomeHeading] = useState(
+    () => WELCOME_HEADINGS[Math.floor(Math.random() * WELCOME_HEADINGS.length)],
+  );
   const chatStore = useChatStoreApi();
   const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -82,11 +76,11 @@ export function LearnChat({
   const hasMessages = useChatStore((s) => s.messages.length > 0);
   const keepRowsMounted = useChatStore(
     (s) =>
-      s.messages.length <= 60 &&
+      s.messages.length <= 12 &&
       s.messages.reduce(
         (length, message) => length + message.content.length,
         0,
-      ) <= 100_000,
+      ) <= 20_000,
   );
   const currentId = useChatStore((s) => s.currentConversationId);
   const inCourse = useChatStore((s) => !!s.currentCourseId) || !!courseId;
@@ -186,11 +180,8 @@ export function LearnChat({
         }));
     };
 
-    Promise.all([
-      loadConversation(conversationId),
-      new Promise((r) => setTimeout(r, MIN_LOAD_MS)),
-    ])
-      .then(([conversation]) => {
+    loadConversation(conversationId)
+      .then((conversation) => {
         if (cancelled) return;
         if (!conversation) {
           setLoadFailure({ id: conversationId, reason: "missing" });
@@ -361,11 +352,7 @@ export function LearnChat({
     <ChatInput
       ref={inputRef}
       className="pointer-events-auto"
-      placeholder={
-        inCourse
-          ? "Fråga om kursen och dess material"
-          : "Fråga något, eller skriv @ för att välja kurs"
-      }
+      placeholder="Fråga vad som helst"
       welcome={!conversationId && !currentId && !hasMessages && !inCourse}
       courseMentions
       showDisclaimer={hasMessages}
@@ -413,30 +400,12 @@ export function LearnChat({
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto pb-[10vh]">
         <div className="w-full px-3 sm:px-4">
           <div className="chat-column chat-welcome-column mx-auto">
-            <ChatMascot className="size-14 shrink-0" />
-            <h1 className="mt-6 mb-6 text-2xl font-semibold sm:text-3xl">
-              Vad vill du lära dig idag?
+            <h1 className="mb-8 text-center text-2xl font-normal sm:text-3xl">
+              {welcomeHeading}
             </h1>
           </div>
         </div>
         <div className="w-full">{input}</div>
-        <ul className="chat-column chat-welcome-column mx-auto mt-4 w-full px-3 sm:px-4">
-          {WELCOME_SUGGESTIONS.map(({ icon: Icon, text }) => (
-            <li key={text}>
-              <button
-                type="button"
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[0.9375rem] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                onClick={() => {
-                  inputRef.current?.setText(text);
-                  inputRef.current?.focus();
-                }}
-              >
-                <Icon className="size-4 shrink-0" />
-                {text}
-              </button>
-            </li>
-          ))}
-        </ul>
       </div>
     );
   } else {
@@ -515,9 +484,9 @@ export function LearnChat({
       </div>
 
       <m.div
-        className="relative mx-auto flex min-h-0 flex-1 flex-col"
+        className="relative flex min-h-0 flex-1 flex-col"
         style={{
-          marginLeft: sidebar.inline ? bodyInset : undefined,
+          x: sidebar.inline ? bodyInset : 0,
           width: sidebar.inline ? bodyWidth : "100%",
         }}
       >

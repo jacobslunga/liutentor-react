@@ -93,7 +93,7 @@ export function ChatSidebar() {
 
 const MIN_WIDTH = 208;
 const MAX_WIDTH = 480;
-const DEFAULT_WIDTH = 256;
+const DEFAULT_WIDTH = 304;
 const KEY_STEP = 16;
 
 const clampWidth = (width: number) =>
@@ -124,7 +124,7 @@ function InlineSidebar({ open }: { open: boolean }) {
         !open && "pointer-events-none",
       )}
     >
-      <div className="h-full border-r bg-sidebar">
+      <div className="h-full border-r border-border/50 bg-background">
         <SidebarContent />
       </div>
       {open && (
@@ -311,7 +311,7 @@ function SidebarContent() {
         <RouterLinkButton
           to="/chatt"
           variant="ghost"
-          className="w-full justify-start"
+          className="h-10 w-full justify-start rounded-lg bg-muted/60"
           onClick={closeDrawer}
         >
           <SquarePenIcon />

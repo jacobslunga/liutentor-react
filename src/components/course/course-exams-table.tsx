@@ -93,9 +93,14 @@ export function CourseExamsTable({
         </div>
       )}
 
-      <div className="w-full overflow-x-auto rounded-xl border">
+      <div className="w-full overflow-x-auto rounded-xl border border-table-border bg-table-surface">
         <div className="w-max min-w-full overflow-hidden rounded-xl sm:w-full">
-          <div className={cn(GRID_COLS, "border-b bg-muted/30 py-3")}>
+          <div
+            className={cn(
+              GRID_COLS,
+              "border-b border-table-border bg-table-header py-3",
+            )}
+          >
             <div className="text-xs text-muted-foreground">Tentamen</div>
             <div className="text-xs text-muted-foreground">Typ</div>
             <div className="text-center text-xs text-muted-foreground">
@@ -138,7 +143,7 @@ const ExamRow = memo(function ExamRow({
       tabIndex={0}
       className={cn(
         GRID_COLS,
-        "group min-h-16 cursor-pointer border-b py-3 transition-colors last:border-0 hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:outline-none",
+        "group min-h-16 cursor-pointer border-b border-table-border py-3 transition-colors last:border-0 hover:bg-hover focus-visible:bg-hover focus-visible:outline-none",
       )}
       onMouseEnter={prefetch}
       onFocus={prefetch}
@@ -158,7 +163,7 @@ const ExamRow = memo(function ExamRow({
 
       <div>
         {prefix && (
-          <span className="rounded-md border bg-muted/40 px-2 py-0.5 font-mono text-2xs text-muted-foreground">
+          <span className="rounded-md border border-table-border bg-table-header px-2 py-0.5 font-mono text-2xs text-muted-foreground">
             {prefix}
           </span>
         )}
@@ -166,7 +171,7 @@ const ExamRow = memo(function ExamRow({
 
       <div className="flex justify-center">
         {exam.has_solution ? (
-          <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" />
+          <CheckIcon className="size-4 text-success" />
         ) : (
           <MinusIcon className="size-4 text-muted-foreground/30" />
         )}

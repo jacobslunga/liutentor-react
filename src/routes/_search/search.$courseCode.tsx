@@ -20,7 +20,7 @@ import { useRecentSearches } from "@/stores/recent-searches";
 import type { CourseExams } from "@/types/exam";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SegmentedControl } from "@/components/shared/segmented-control";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,7 +35,7 @@ const CourseQuizPanel = lazy(
   () => import("@/components/quiz/course-quiz-panel"),
 );
 
-type CourseTab = "exams" | "quiz";
+type CourseTab = "exams" | "stats" | "quiz";
 
 export const Route = createFileRoute("/_search/search/$courseCode")({
   params: {
@@ -43,8 +43,10 @@ export const Route = createFileRoute("/_search/search/$courseCode")({
     stringify: ({ courseCode }) => ({ courseCode }),
   },
 
-  validateSearch: (search: Record<string, unknown>): { tab?: "quiz" } =>
-    search.tab === "quiz" ? { tab: search.tab } : {},
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { tab?: "stats" | "quiz" } =>
+    search.tab === "quiz" || search.tab === "stats" ? { tab: search.tab } : {},
   component: CoursePage,
 });
 
@@ -133,7 +135,7 @@ function CoursePage() {
   }, [courseCode, addRecentSearch]);
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 pt-2 pb-8 md:px-8 md:py-8">
+    <div className="container mx-auto max-w-4xl px-4 pt-2 pb-8 md:px-8 md:py-8">
       {isMobile && (
         <div className="sticky top-0 z-30 mb-4 h-12 bg-background pt-2">
           <HeaderCourseSearch className="mx-auto w-full max-w-xl" />
@@ -157,7 +159,7 @@ function NoExams({ courseCode }: { courseCode: string }) {
   return (
     <div className="mx-auto flex min-h-[60vh] w-full max-w-2xl flex-col items-center justify-center gap-8 py-8">
       <div className="max-w-xl text-center">
-        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-muted">
+        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-lg bg-muted">
           <InboxIcon className="size-6 text-muted-foreground" />
         </div>
         <h1 className="text-2xl font-medium">
@@ -208,7 +210,7 @@ function CourseContent({
           </h1>
         </div>
 
-        <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground lg:hidden">
+        <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span>
             <span className="font-bold text-foreground">{exams.length}</span>{" "}
             tentor
@@ -234,66 +236,47 @@ function CourseContent({
         </p>
       </header>
 
-      <div className="grid gap-x-8 gap-y-10 pt-6 lg:grid-cols-[minmax(0,1fr)_18.5rem]">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-start **:[[role=tabpanel]]:col-span-2">
-          <Tabs
+      <div className="pt-6 md:pt-8">
+        <div
+          className={cn(
+            STICKY_BAR,
+            "mb-5 flex min-h-14 flex-wrap items-center justify-between gap-3 py-2",
+          )}
+        >
+          <SegmentedControl
+            aria-label="Kursvy"
+            className="h-9 rounded-lg [&_button]:rounded-lg [&_button]:px-4 [&>span]:rounded-lg"
             value={activeTab}
-            onValueChange={(value) => setTab(value as CourseTab)}
-            className="contents"
-          >
-            <div
-              className={cn(
-                STICKY_BAR,
-                "flex min-h-12 items-stretch shadow-[inset_0_-1px_var(--border)]",
-              )}
-            >
-              <TabsList
-                variant="line"
-                aria-label="Kursvy"
-                className="self-stretch p-0 group-data-horizontal/tabs:h-auto"
-              >
-                <TabsTrigger
-                  value="exams"
-                  className="h-full px-2 group-data-horizontal/tabs:after:bottom-0"
-                >
-                  Tentor
-                  <Badge variant="secondary">{exams.length}</Badge>
-                </TabsTrigger>
-                <TabsTrigger
-                  value="quiz"
-                  className="h-full px-2 group-data-horizontal/tabs:after:bottom-0"
-                >
-                  Quiz
-                </TabsTrigger>
-              </TabsList>
-            </div>
-            <TabsContent value="exams" className="pt-4">
-              <CourseExamsTable
-                courseCode={courseCode}
-                exams={exams}
-                sortBy={sort.sortBy}
-                sortDirection={sort.sortDirection}
-              />
-            </TabsContent>
-            <TabsContent value="quiz" className="pt-4">
-              {activeTab === "quiz" && (
-                <Suspense fallback={null}>
-                  <CourseQuizPanel courseCode={courseCode} exams={exams} />
-                </Suspense>
-              )}
-            </TabsContent>
-          </Tabs>
-          <div
-            className={cn(
-              STICKY_BAR,
-              "col-start-2 row-start-1 flex min-h-12 items-center shadow-[inset_0_-1px_var(--border)]",
-            )}
-          >
-            {activeTab === "exams" && <SortMenu {...sort} />}
-          </div>
+            onValueChange={setTab}
+            options={[
+              { value: "exams", label: "Tentor" },
+              { value: "stats", label: "Statistik" },
+              { value: "quiz", label: "Quiz" },
+            ]}
+          />
+          {activeTab === "exams" && <SortMenu {...sort} />}
         </div>
 
-        <CourseSidebar exams={exams} />
+        {activeTab === "exams" && (
+          <CourseExamsTable
+            courseCode={courseCode}
+            exams={exams}
+            sortBy={sort.sortBy}
+            sortDirection={sort.sortDirection}
+          />
+        )}
+        {activeTab === "stats" && <CourseSidebar exams={exams} />}
+        {activeTab === "quiz" && (
+          <Suspense
+            fallback={
+              <div className="flex min-h-40 items-center justify-center">
+                <LoaderCircleIcon className="size-6 animate-spin text-muted-foreground" />
+              </div>
+            }
+          >
+            <CourseQuizPanel courseCode={courseCode} exams={exams} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

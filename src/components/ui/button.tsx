@@ -5,19 +5,19 @@ import { Slot } from "radix-ui";
 
 const buttonVariants = cva(
   [
-    "group/button relative inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-reduce:transition-none dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 keyboard-focus:border-ring keyboard-focus:ring-3 keyboard-focus:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    "group/button relative inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-reduce:transition-none dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 keyboard-focus:border-ring keyboard-focus:ring-3 keyboard-focus:ring-ring/50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
         default: `bg-primary text-primary-foreground transition-colors duration-150 hover:opacity-90`,
-        outline: `border-border bg-background hover:bg-secondary`,
+        outline: `border-border bg-background hover:bg-hover`,
         secondary: `bg-secondary text-secondary-foreground hover:bg-secondary/80`,
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-accent dark:aria-expanded:bg-accent",
+          "hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 keyboard-focus:border-destructive/40 keyboard-focus:ring-destructive/20 dark:keyboard-focus:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-foreground underline-offset-4 hover:underline",
       },
       size: {
         default:
