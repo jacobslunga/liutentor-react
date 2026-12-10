@@ -93,7 +93,7 @@ export function CourseExamsTable({
         </div>
       )}
 
-      <div className="w-full overflow-x-auto rounded-xl border border-table-border bg-table-surface">
+      <div className="w-full overflow-x-auto rounded-xl border border-table-border bg-background">
         <div className="w-max min-w-full overflow-hidden rounded-xl sm:w-full">
           <div
             className={cn(

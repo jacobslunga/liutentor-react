@@ -673,7 +673,7 @@ const MessageRow = memo(function MessageRow({
         data-role="user"
         className="group/message chat-row flex min-w-0 scroll-mt-20 flex-col items-end pt-2"
       >
-        <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-2 rounded-2xl bg-brand/10 p-4 shadow-xs sm:max-w-[75%]">
+        <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-2 rounded-xl bg-primary/10 px-3 py-2 sm:max-w-[75%]">
           {message.selectionContext && (
             <div className="line-clamp-3 border-l-2 border-foreground/30 pl-3 font-chat text-sm text-muted-foreground">
               "<SelectionQuote text={message.selectionContext} />"
@@ -856,7 +856,7 @@ function CollapsibleUserText({ text }: { text: string }) {
       <p
         ref={textRef}
         className={cn(
-          "overflow-hidden text-sm leading-relaxed whitespace-pre-wrap text-foreground sm:text-[0.9375rem]",
+          "overflow-hidden text-sm leading-relaxed whitespace-pre-wrap text-inherit sm:text-[0.9375rem]",
           // Collapse after 6 rendered rows.
           !expanded && "line-clamp-6",
         )}
@@ -866,7 +866,7 @@ function CollapsibleUserText({ text }: { text: string }) {
       {collapsible && (
         <button
           type="button"
-          className="-ml-0.5 flex size-5 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+          className="-ml-0.5 flex size-5 items-center justify-center rounded-md text-inherit opacity-70 transition-opacity hover:opacity-100"
           aria-label={expanded ? "Visa mindre" : "Visa mer"}
           aria-expanded={expanded}
           onClick={() => {

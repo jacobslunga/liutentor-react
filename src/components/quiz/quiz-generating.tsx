@@ -1,4 +1,5 @@
-import { RotateCwIcon, XIcon } from "lucide-react";
+import { RotateCwIcon } from "lucide-react";
+import { CloseIcon as XIcon } from "@/components/shared/close-icon";
 import { cn } from "@/lib/utils";
 import { useQuizStore } from "@/stores/quiz";
 import { Button } from "@/components/ui/button";

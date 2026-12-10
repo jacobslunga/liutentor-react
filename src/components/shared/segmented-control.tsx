@@ -46,7 +46,7 @@ export function SegmentedControl<T extends string>({
             key={optionValue}
             value={optionValue}
             aria-label={iconOnly ? label : undefined}
-            className="inline-flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=on]:bg-selected data-[state=on]:text-foreground data-[state=on]:shadow-sm data-[state=on]:ring-1 data-[state=on]:ring-selection-border data-[state=on]:ring-inset [&_svg]:size-4 [&_svg]:shrink-0"
+            className="inline-flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=on]:bg-background data-[state=on]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
           >
             {Icon && <Icon />}
             {!iconOnly && label}

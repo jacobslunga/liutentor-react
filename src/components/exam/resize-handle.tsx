@@ -52,27 +52,27 @@ export function ResizeHandle({
 
   return (
     <div
-      className="group absolute inset-y-0 left-0 z-20 flex w-5 -translate-x-1/2 cursor-col-resize touch-none items-center justify-center outline-none select-none"
+      className="group absolute inset-y-0 left-0 z-40 flex w-5 -translate-x-1/2 cursor-col-resize touch-none items-center justify-center outline-none select-none"
       onMouseDown={start}
     >
       <div
         className={cn(
-          "absolute inset-y-0 w-1.5 border-x border-border/40 transition-colors duration-200",
-          isResizing
-            ? "border-brand/30 bg-brand/20"
-            : "bg-muted/40 group-hover:border-brand/20 group-hover:bg-brand/10",
+          "absolute inset-y-0 w-px transition-colors duration-200 group-hover:w-0.5",
+          isResizing ? "bg-blue-500" : "bg-border group-hover:bg-blue-500/50",
         )}
       />
       <div
         className={cn(
-          "relative flex h-9 w-3 items-center justify-center rounded-lg border border-border/60 bg-background shadow-xs transition-colors duration-200",
-          isResizing ? "scale-110 border-brand" : "group-hover:border-brand/40",
+          "relative flex h-8 w-4 items-center justify-center rounded-[6px] border bg-background shadow-md transition-colors duration-200 dark:bg-muted",
+          isResizing
+            ? "scale-110 border-blue-500"
+            : "group-hover:border-blue-500/50",
         )}
       >
         <GripVerticalIcon
           className={cn(
-            "size-3",
-            isResizing ? "text-brand" : "text-muted-foreground",
+            "size-3.5",
+            isResizing ? "text-blue-500" : "text-muted-foreground",
           )}
         />
       </div>

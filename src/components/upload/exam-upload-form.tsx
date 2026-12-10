@@ -1,11 +1,6 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
-import {
-  BookIcon,
-  FileTextIcon,
-  InfoIcon,
-  UploadIcon,
-  XIcon,
-} from "lucide-react";
+import { BookIcon, FileTextIcon, InfoIcon, UploadIcon } from "lucide-react";
+import { CloseIcon as XIcon } from "@/components/shared/close-icon";
 import { useRef, useState, type DragEvent } from "react";
 import { useTypingPlaceholder } from "@/hooks/use-typing-placeholder";
 import { uploadExams } from "@/lib/upload";

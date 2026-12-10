@@ -352,6 +352,7 @@ export function LearnChat({
     <ChatInput
       ref={inputRef}
       className="pointer-events-auto"
+      contained={!hasMessages && !!courseId}
       placeholder="Fråga vad som helst"
       welcome={!conversationId && !currentId && !hasMessages && !inCourse}
       courseMentions

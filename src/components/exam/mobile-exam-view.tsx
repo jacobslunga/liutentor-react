@@ -4,8 +4,8 @@ import {
   DownloadIcon,
   FileArchiveIcon,
   LoaderCircleIcon,
-  XIcon,
 } from "lucide-react";
+import { CloseIcon as XIcon } from "@/components/shared/close-icon";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { RouterLinkButton } from "@/components/shared/router-link";
 import { downloadBoth, downloadFile } from "@/lib/download";

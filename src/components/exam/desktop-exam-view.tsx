@@ -321,7 +321,7 @@ export function DesktopExamView({
 
         {!isExamOnly && (
           <>
-            <div className="relative z-20 w-0 shrink-0">
+            <div className="relative z-40 w-0 shrink-0">
               <ResizeHandle
                 onResizeStart={() => {
                   const rect = splitRowRef.current?.getBoundingClientRect();
@@ -440,7 +440,7 @@ function SideOverlay({
           zIndex,
         )}
       >
-        <div className="relative z-10 w-0 shrink-0">
+        <div className="relative z-40 w-0 shrink-0">
           <ResizeHandle
             constrainX={(x) => {
               const max = window.innerWidth * OVERLAY_MAX_SHARE;

@@ -6,8 +6,8 @@ import {
   MessageSquareTextIcon,
   FileTextIcon,
   ImageIcon,
-  XIcon,
 } from "lucide-react";
+import { CloseIcon as XIcon } from "@/components/shared/close-icon";
 import {
   useCallback,
   useEffect,
@@ -99,6 +99,7 @@ interface ChatInputProps {
   className?: string;
   placeholder?: string;
   welcome?: boolean;
+  contained?: boolean;
 
   courseMentions?: boolean;
 
@@ -120,6 +121,7 @@ export function ChatInput({
   className,
   placeholder = "Fråga vad som helst",
   welcome = false,
+  contained = false,
   courseMentions = false,
   showDisclaimer = true,
   courseExamAnalysis,
@@ -437,7 +439,7 @@ export function ChatInput({
 
   return (
     <form
-      className={cn("w-full px-3 sm:px-4", className)}
+      className={cn("w-full", contained ? "px-3" : "px-3 sm:px-4", className)}
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -446,8 +448,9 @@ export function ChatInput({
       <div
         ref={shellRef}
         className={cn(
-          "chat-column @container relative mx-auto",
-          welcome ? "chat-welcome-column" : "px-4 sm:px-5",
+          "@container relative mx-auto",
+          !contained && "chat-column",
+          !contained && (welcome ? "chat-welcome-column" : "px-4 sm:px-5"),
         )}
       >
         <m.div
@@ -628,7 +631,7 @@ export function ChatInput({
                 </DropdownMenu>
               </m.div>
               <m.div
-                className="relative min-w-0 rounded-xl border border-input bg-secondary py-2 pr-10 pl-1"
+                className="relative min-w-0 rounded-xl border border-input bg-card py-2 pr-10 pl-1 dark:bg-secondary"
                 style={{ gridArea: "text" }}
               >
                 {!hasInput && (

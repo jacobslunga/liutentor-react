@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon, HistoryIcon, PlusIcon, XIcon } from "lucide-react";
+import { ChevronRightIcon, HistoryIcon, PlusIcon } from "lucide-react";
+import { CloseIcon as XIcon } from "@/components/shared/close-icon";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useExamChat } from "@/hooks/use-chat";
 import { normalizeClipboardFile } from "@/lib/chat-attachments";

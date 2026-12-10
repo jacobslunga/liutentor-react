@@ -22,7 +22,7 @@ export function SelectionPopover({
     >
       <div className="animate-in duration-150 fade-in-0 zoom-in-95">
         <Button
-          className="h-9 gap-2 border-white/10 bg-foreground px-3 text-sm font-medium text-background shadow-[0_4px_12px_oklch(0_0_0/0.25)] hover:bg-foreground hover:opacity-90"
+          variant="outline"
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();

@@ -24,7 +24,7 @@ import {
 import { cn } from "@/lib/utils";
 import { studyCoursesKey, useStudyCourses } from "@/queries/study-courses";
 import { useConversationList } from "@/hooks/use-conversation-list";
-import { useChatStore } from "@/stores/chat";
+import { useChatStore, useChatStoreApi } from "@/stores/chat";
 import { CourseNameDialog } from "./course-name-dialog";
 import { IconButton } from "@/components/shared/icon-button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -44,6 +44,7 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
   const returnTo = useRouterState({ select: (s) => s.location.href });
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const chatStore = useChatStoreApi();
   const { courses, user, isPending, isError } = useStudyCourses();
   const routeCourseId = useParams({ strict: false }).courseId ?? null;
   const openChatCourseId = useChatStore((s) =>
@@ -100,6 +101,9 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
     try {
       await deleteStudyCourse(pendingDelete.id);
       updateCache((old) => old.filter((c) => c.id !== pendingDelete.id));
+
+      if (chatStore.getState().currentCourseId === pendingDelete.id)
+        chatStore.getState().clearChat();
 
       void queryClient.invalidateQueries({ queryKey: ["conversations"] });
       if (pendingDelete.id === activeId)
