@@ -10,7 +10,7 @@
 
 @theme inline {
   --font-mono:
-    "Noto Sans Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco,
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
   --font-serif: ui-serif, serif;
   --font-logo: "GT Super Text", var(--font-serif);
