@@ -3,9 +3,9 @@ import { DialogPresence } from "@/components/shared/dialog-presence";
 import { MAX_ATTACHMENTS } from "@/lib/chat-attachments";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-limits";
 import { Link } from "@tanstack/react-router";
-import { SettingsIcon } from "lucide-react";
+import { ChevronsUpDownIcon, SettingsIcon } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
 import type { ChatEffort, ChatModelId } from "@/lib/chat-models";
 import { useRecentSearches } from "@/stores/recent-searches";
@@ -128,24 +128,22 @@ function SettingsContent() {
           label="Läge"
           description="System följer inställningen i din enhet."
         >
-          <select
+          <SettingsSelect
             aria-label="Läge"
-            className="h-8 w-44 max-w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             value={theme}
             onChange={(event) => setTheme(event.target.value)}
           >
             <option value="light">Ljust</option>
             <option value="dark">Mörkt</option>
             <option value="system">System</option>
-          </select>
+          </SettingsSelect>
         </Row>
         <Row
           label="Färgtema"
           description="Kodeditorns färger, anpassade för LiU Tentor."
         >
-          <select
+          <SettingsSelect
             aria-label="Färgtema"
-            className="h-8 w-44 max-w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             value={themePalette}
             onChange={(event) => {
               if (isThemePalette(event.target.value))
@@ -157,7 +155,7 @@ function SettingsContent() {
                 {palette.label}
               </option>
             ))}
-          </select>
+          </SettingsSelect>
         </Row>
         <div
           aria-hidden="true"
@@ -184,9 +182,8 @@ function SettingsContent() {
           label="Standardvy"
           description="Hur en tenta öppnas. Du kan alltid byta i tentavyn."
         >
-          <select
+          <SettingsSelect
             aria-label="Standardvy"
-            className="h-8 w-44 max-w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             value={layoutMode}
             onChange={(event) =>
               setLayoutMode(event.target.value as LayoutMode)
@@ -194,7 +191,7 @@ function SettingsContent() {
           >
             <option value="exam-with-facit">Tenta och facit</option>
             <option value="exam-only">Endast tenta</option>
-          </select>
+          </SettingsSelect>
         </Row>
         <Row
           id="setting-blur-facit"
@@ -222,9 +219,8 @@ function SettingsContent() {
 
       <Section title="AI-assistenten">
         <Row label="Modell" description="Vilken AI som svarar i chatten.">
-          <select
+          <SettingsSelect
             aria-label="Modell"
-            className="h-8 w-44 max-w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             value={selectedModelId}
             onChange={(event) =>
               setSelectedModelId(event.target.value as ChatModelId)
@@ -235,15 +231,14 @@ function SettingsContent() {
                 {model.label}
               </option>
             ))}
-          </select>
+          </SettingsSelect>
         </Row>
         <Row
           label="Tankenivå"
           description="Hur mycket chatten tänker innan den svarar."
         >
-          <select
+          <SettingsSelect
             aria-label="Tankenivå"
-            className="h-8 w-44 max-w-full rounded-md border border-input bg-background px-2 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             value={selectedEffort}
             onChange={(event) =>
               setSelectedEffort(event.target.value as ChatEffort)
@@ -254,7 +249,7 @@ function SettingsContent() {
                 {effort.label}
               </option>
             ))}
-          </select>
+          </SettingsSelect>
         </Row>
         <p className="pt-3.5 text-xs leading-relaxed text-muted-foreground">
           AI kan göra misstag – se svaren som pedagogiska förslag, inte som
@@ -370,6 +365,21 @@ function Row({
         )}
       </div>
       <div className="shrink-0 pt-0.5">{children}</div>
+    </div>
+  );
+}
+
+function SettingsSelect(props: ComponentProps<"select">) {
+  return (
+    <div className="relative w-44 max-w-full">
+      <select
+        {...props}
+        className="block h-8 w-full appearance-none rounded-full border border-input bg-background pr-8 pl-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      />
+      <ChevronsUpDownIcon
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
+      />
     </div>
   );
 }

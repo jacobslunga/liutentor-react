@@ -26,6 +26,7 @@ import { studyCoursesKey, useStudyCourses } from "@/queries/study-courses";
 import { useConversationList } from "@/hooks/use-conversation-list";
 import { useChatStore, useChatStoreApi } from "@/stores/chat";
 import { CourseNameDialog } from "./course-name-dialog";
+import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/icon-button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
@@ -121,19 +122,16 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <section className="mb-4">
-      <div className="flex items-center justify-between pr-1 pb-1 pl-3">
-        <h3 className="text-xs text-muted-foreground/70">Kurser</h3>
-        {user && (
-          <IconButton
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Ny kurs"
-            onClick={() => setCreating(true)}
-          >
-            <PlusIcon />
-          </IconButton>
-        )}
-      </div>
+      {user && (
+        <Button
+          variant="ghost"
+          className="mb-5 h-10 w-full justify-start bg-background/80 hover:bg-hover"
+          onClick={() => setCreating(true)}
+        >
+          <PlusIcon />
+          Ny kurs
+        </Button>
+      )}
 
       {!user ? (
         <p className="px-3 py-1 text-xs leading-relaxed text-muted-foreground">
@@ -151,16 +149,11 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
           Kunde inte hämta kurser.
         </p>
       ) : !courses.length ? (
-        <button
-          type="button"
-          className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
-          onClick={() => setCreating(true)}
-        >
-          <PlusIcon className="size-4" />
-          Skapa din första kurs
-        </button>
+        <p className="px-3 py-2 text-sm text-muted-foreground">
+          Dina kurser hamnar här.
+        </p>
       ) : (
-        <ul className="space-y-px">
+        <ul className="space-y-2">
           {courses.map((course) => (
             <CourseHoverList
               key={course.id}
@@ -170,13 +163,15 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
               <li
                 className={cn(
                   "group relative flex items-center rounded-lg transition-colors",
-                  course.id === activeId ? "bg-accent" : "hover:bg-accent/60",
+                  course.id === activeId
+                    ? "bg-selected hover:bg-selected-hover"
+                    : "hover:bg-hover",
                 )}
               >
                 <Link
                   to="/chatt/kurs/$courseId"
                   params={{ courseId: course.id }}
-                  className="flex min-w-0 flex-1 items-center gap-2 py-1.5 pr-8 pl-3"
+                  className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pr-8 pl-3"
                   onClick={onNavigate}
                 >
                   <FolderIcon className="size-4 shrink-0 fill-brand text-brand" />
@@ -194,7 +189,10 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                       <EllipsisIcon />
                     </IconButton>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="min-w-48">
+                  <DropdownMenuContent
+                    align="start"
+                    className="min-w-48 shadow-none"
+                  >
                     <DropdownMenuItem onSelect={() => setRenaming(course)}>
                       <PencilIcon />
                       Byt namn
@@ -268,7 +266,7 @@ function CourseHoverList({
         align="start"
         sideOffset={10}
         collisionPadding={12}
-        className="z-50 flex max-h-[min(24rem,var(--radix-hover-card-content-available-height))] w-72 origin-(--radix-hover-card-content-transform-origin) flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-left-1"
+        className="z-50 flex max-h-[min(24rem,var(--radix-hover-card-content-available-height))] w-72 origin-(--radix-hover-card-content-transform-origin) flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-none ring-1 ring-foreground/10 duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-left-1"
       >
         {open && (
           <CourseChatList
@@ -302,7 +300,7 @@ function CourseChatList({
         <Link
           to="/chatt/kurs/$courseId"
           params={{ courseId: course.id }}
-          className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
           onClick={onNavigate}
         >
           <PlusIcon className="size-3" />
@@ -329,7 +327,7 @@ function CourseChatList({
                 <Link
                   to="/chatt/$conversationId"
                   params={{ conversationId: chat.id }}
-                  className="flex items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-accent"
+                  className="flex items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-hover"
                   onClick={onNavigate}
                 >
                   <span className="truncate text-sm">{chat.title}</span>

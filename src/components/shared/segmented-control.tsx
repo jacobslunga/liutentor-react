@@ -36,7 +36,7 @@ export function SegmentedControl<T extends string>({
       value={value}
       onValueChange={(next) => next && onValueChange(next as T)}
       className={cn(
-        "relative isolate inline-flex h-8 items-center rounded-md bg-accent p-0.5 dark:bg-muted",
+        "relative isolate inline-flex h-8 items-center rounded-full bg-accent p-0.5 dark:bg-muted",
         className,
       )}
     >
@@ -46,7 +46,7 @@ export function SegmentedControl<T extends string>({
             key={optionValue}
             value={optionValue}
             aria-label={iconOnly ? label : undefined}
-            className="inline-flex h-full items-center justify-center gap-1.5 rounded-sm px-2.5 text-sm font-medium text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=on]:bg-background data-[state=on]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
+            className="inline-flex h-full items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 data-[state=on]:bg-background data-[state=on]:text-foreground [&_svg]:size-4 [&_svg]:shrink-0"
           >
             {Icon && <Icon />}
             {!iconOnly && label}

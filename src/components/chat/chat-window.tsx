@@ -300,7 +300,7 @@ export default function ChatWindow({
     >
       {isOverDrop && <ChatDropOverlay />}
 
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 border-b bg-background">
+      <div className="viewer-header pointer-events-none absolute inset-x-0 top-0 z-20">
         <div className="pointer-events-none relative isolate flex h-12 items-center justify-between gap-2 px-3">
           <div className="flex min-w-0 items-center gap-1">
             {mobile ? (

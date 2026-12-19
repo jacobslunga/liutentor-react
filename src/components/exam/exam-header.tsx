@@ -2,6 +2,8 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
   BookOpenCheckIcon,
+  EllipsisIcon,
+  SettingsIcon,
   FileArchiveIcon,
   FileTextIcon,
 } from "lucide-react";
@@ -18,6 +20,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
@@ -44,7 +47,7 @@ export const ExamHeader = memo(function ExamHeader({
   const navigate = useNavigate();
 
   return (
-    <div className="relative isolate flex h-12 w-full items-center justify-between border-b bg-background px-4">
+    <div className="viewer-header exam-header relative isolate flex h-12 w-full items-center justify-between px-4">
       <div className="pointer-events-auto flex flex-row items-center justify-center gap-2">
         <IconButton
           variant="ghost"
@@ -65,17 +68,17 @@ export const ExamHeader = memo(function ExamHeader({
         >
           <span className="font-medium">{examDate}</span>
         </ExamPicker>
+      </div>
+
+      <div className="pointer-events-auto flex items-center gap-1.5">
+        <ChatToggle />
+        <LayoutTabs />
         <HeaderActions
           courseCode={courseCode}
           examDate={examDate}
           examPdfUrl={examPdfUrl}
           solutionPdfUrl={solutionPdfUrl}
         />
-      </div>
-
-      <div className="pointer-events-auto flex items-center gap-1.5">
-        <ChatToggle />
-        <LayoutTabs />
       </div>
     </div>
   );
@@ -105,7 +108,7 @@ function LayoutTabs() {
   return (
     <SegmentedControl
       aria-label="Layout"
-      className="h-8 rounded-lg [&_button]:rounded-lg [&_button]:px-3 [&_button]:text-sm [&>span]:rounded-lg"
+      className="h-8 [&_button]:px-3 [&_button]:text-sm"
       value={layoutMode}
       onValueChange={(value) => {
         setLayoutMode(value);
@@ -132,14 +135,19 @@ function HeaderActions({
   return (
     <>
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
-      <Button variant="link" onClick={() => setSettingsOpen(true)}>
-        Inställningar
-      </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="link">Ladda ned</Button>
+          <Button variant="ghost" size="icon" aria-label="Fler alternativ">
+            <EllipsisIcon />
+          </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
+            <SettingsIcon />
+            Inställningar
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel>Ladda ned</DropdownMenuLabel>
           <DropdownMenuItem
             onSelect={() =>
               void downloadFile(

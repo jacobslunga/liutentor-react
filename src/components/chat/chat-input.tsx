@@ -2,7 +2,7 @@ import {
   BookOpenIcon,
   PaperclipIcon,
   ChevronDownIcon,
-  CornerDownLeftIcon,
+  ArrowUpIcon,
   MessageSquareTextIcon,
   FileTextIcon,
   ImageIcon,
@@ -144,7 +144,12 @@ export function ChatInput({
   const [hasInput, setHasInput] = useState(initialText.length > 0);
   const [longLength, setLongLength] = useState(0);
   const [textHeight, setTextHeight] = useState(24);
-  const [composerHeight, setComposerHeight] = useState<number>();
+  const [expanded, setExpanded] = useState(false);
+  const [composerSize, setComposerSize] = useState<{
+    height: number;
+    expanded: boolean;
+    animate: boolean;
+  }>();
   const reducedMotion = useReducedMotion();
   const [resizeReady, setResizeReady] = useState(false);
   const plusRef = useRef<HTMLDivElement>(null);
@@ -166,7 +171,7 @@ export function ChatInput({
     !!courseExamAnalysis?.enabled;
   const layoutKey = `${hasHeader}-${attachments.length}-${!!courseExamAnalysis?.enabled}`;
   const resizeTransition =
-    reducedMotion || !resizeReady
+    reducedMotion || !resizeReady || !composerSize?.animate
       ? { duration: 0 }
       : { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
 
@@ -206,12 +211,23 @@ export function ChatInput({
     const controls = controlsRef.current;
     if (!textarea || !measurement || !composer || !plus || !controls) return;
 
-    const style = getComputedStyle(composer);
-    const gutter =
+    const style = getComputedStyle(textarea);
+    const padding =
       parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const grid = getComputedStyle(plus.parentElement!);
+    const fullWidth =
+      composer.clientWidth -
+      parseFloat(grid.paddingLeft) -
+      parseFloat(grid.paddingRight) -
+      padding;
+    const compactWidth = fullWidth - plus.offsetWidth - controls.offsetWidth;
+    const lineHeight = parseFloat(style.lineHeight);
+    // Always test the compact width first so expanding cannot undo the wrap.
     measurement.value = textarea.value;
-    measurement.style.width = `${Math.max(1, composer.clientWidth - gutter - 62)}px`;
-    const lineHeight = parseFloat(getComputedStyle(measurement).lineHeight);
+    measurement.style.width = `${Math.max(1, compactWidth)}px`;
+    const multiline = measurement.scrollHeight > lineHeight;
+    setExpanded(multiline);
+    if (multiline) measurement.style.width = `${Math.max(1, fullWidth)}px`;
     setTextHeight(
       Math.min(192, Math.max(lineHeight, measurement.scrollHeight)),
     );
@@ -327,13 +343,21 @@ export function ChatInput({
     // Include the shell's one-pixel border on both sides.
     const measure = () => {
       const height = composer.offsetHeight + 2;
-      setComposerHeight(height);
+      setComposerSize((previous) => {
+        if (previous?.height === height && previous.expanded === expanded)
+          return previous;
+        return {
+          height,
+          expanded,
+          animate: !expanded || previous?.expanded === false,
+        };
+      });
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(composer);
     return () => observer.disconnect();
-  }, [layoutKey, textHeight]);
+  }, [layoutKey, textHeight, expanded]);
 
   const addFiles = (files: File[]) => {
     if (chatStore.getState().isLoading) return;
@@ -426,14 +450,14 @@ export function ChatInput({
   const sendButton = (
     <IconButton
       type="button"
-      variant="ghost"
-      className="size-8 bg-transparent text-muted-foreground hover:bg-transparent hover:text-foreground [&_svg:not([class*='size-'])]:size-4"
+      variant="default"
+      className="size-9 [&_svg]:size-5"
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
       onClick={() => (isLoading ? onCancel() : submit())}
     >
-      {isLoading ? <StopIcon /> : <CornerDownLeftIcon />}
+      {isLoading ? <StopIcon /> : <ArrowUpIcon />}
     </IconButton>
   );
 
@@ -456,16 +480,16 @@ export function ChatInput({
         <m.div
           initial={false}
           animate={{
-            height: composerHeight ?? "auto",
+            height: composerSize?.height ?? "auto",
           }}
           transition={resizeTransition}
-          className="relative overflow-hidden"
+          className="relative overflow-hidden rounded-[27px] border border-input bg-card dark:bg-secondary"
         >
           {/* Keep the controls anchored while the shell reveals its new height. */}
           <div ref={composerRef} className="absolute inset-x-0 bottom-0">
             {hasHeader && (
-              <m.div className="mb-2 overflow-hidden rounded-xl border bg-card">
-                <div className="mb-3 flex flex-col items-stretch gap-2 px-3 pt-3 pb-2">
+              <m.div className="overflow-hidden">
+                <div className="flex flex-col items-stretch gap-2 px-3 pt-3 pb-2">
                   {courseExamAnalysis?.enabled && (
                     <div className="flex items-center gap-2">
                       <div className="flex min-w-0 items-center gap-2 rounded-lg bg-primary/10 py-1 pr-1 pl-2.5 text-xs text-primary">
@@ -549,11 +573,11 @@ export function ChatInput({
             )}
 
             <div
-              className="grid items-center gap-x-1 gap-y-1"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center p-2"
               style={{
-                gridTemplateColumns: "minmax(0, 1fr) auto minmax(0, 1fr)",
-                gridTemplateAreas:
-                  '"text text text" "plus disclaimer controls"',
+                gridTemplateAreas: expanded
+                  ? '"text text text" "plus . controls"'
+                  : '"plus text controls"',
               }}
             >
               <input
@@ -577,7 +601,7 @@ export function ChatInput({
                     <IconButton
                       type="button"
                       variant="ghost"
-                      className="size-10 rounded-lg p-0"
+                      className="size-9 p-0"
                       aria-label="Lägg till i meddelandet"
                       hideTooltip
                       disabled={isLoading}
@@ -630,14 +654,11 @@ export function ChatInput({
                   </DropdownMenuContent>
                 </DropdownMenu>
               </m.div>
-              <m.div
-                className="relative min-w-0 rounded-xl border border-input bg-card py-2 pr-10 pl-1 dark:bg-secondary"
-                style={{ gridArea: "text" }}
-              >
+              <m.div className="relative min-w-0" style={{ gridArea: "text" }}>
                 {!hasInput && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-3 right-11 left-3 truncate text-base leading-6 text-muted-foreground/60"
+                    className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground/60"
                   >
                     {placeholder}
                   </span>
@@ -646,7 +667,7 @@ export function ChatInput({
                   <div
                     ref={mentionLayerRef}
                     aria-hidden
-                    className="pointer-events-none absolute inset-y-2 right-10 left-1 overflow-hidden py-1 pr-2 pl-2 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
+                    className="pointer-events-none absolute inset-0 overflow-hidden py-1 pr-2 pl-2 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
                   />
                 )}
                 <textarea
@@ -694,17 +715,8 @@ export function ChatInput({
                   }}
                   onKeyDown={onKeyDown}
                 />
-                <div className="absolute right-2 bottom-2">{sendButton}</div>
               </m.div>
 
-              {showDisclaimer && (
-                <p
-                  className="text-center text-2xs text-muted-foreground"
-                  style={{ gridArea: "disclaimer" }}
-                >
-                  AI kan göra misstag. Kontrollera svar.
-                </p>
-              )}
               <m.div
                 ref={controlsRef}
                 className="flex shrink-0 items-center gap-1 justify-self-end"
@@ -728,10 +740,16 @@ export function ChatInput({
                     <ModelPicker />
                   </div>
                 )}
+                {sendButton}
               </m.div>
             </div>
           </div>
         </m.div>
+        {showDisclaimer && (
+          <p className="mt-2 text-center text-2xs text-muted-foreground">
+            AI kan göra misstag. Kontrollera svar.
+          </p>
+        )}
 
         {mention && (
           <CourseMentionMenu
@@ -748,7 +766,7 @@ export function ChatInput({
           aria-hidden="true"
           tabIndex={-1}
           rows={1}
-          className="pointer-events-none invisible absolute h-0 overflow-hidden border-0 p-0 text-base leading-6 whitespace-pre-wrap"
+          className="pointer-events-none invisible absolute h-0 overflow-hidden border-0 p-0 text-base leading-6 wrap-break-word whitespace-pre-wrap"
         />
       </div>
     </form>

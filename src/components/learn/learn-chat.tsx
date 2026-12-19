@@ -19,7 +19,7 @@ import { useStudyCourse } from "@/queries/study-courses";
 import {
   sidebarWidth,
   useLearnSidebar,
-  useSidebarProgress,
+  useVisibleSidebarWidth,
 } from "@/stores/learn-sidebar";
 import { CourseHome } from "./course-home";
 import { SIDEBAR_SHORTCUT } from "./sidebar-shortcut";
@@ -87,18 +87,15 @@ export function LearnChat({
   const { selectedModelId, selectedEffort } = useSelectedModel();
   const { send, cancelGeneration } = useLearnChat();
   const sidebar = useLearnSidebar();
-  const sidebarProgress = useSidebarProgress(sidebar.inline && sidebar.open);
-  const headerX = useTransform(
-    () => sidebarProgress.get() * sidebarWidth.get(),
-  );
+  const visibleWidth = useVisibleSidebarWidth(sidebar.open);
   const bodyInset = useTransform(
-    () => ((1 + sidebarProgress.get()) * sidebarWidth.get()) / 2,
+    () => (visibleWidth.get() + sidebarWidth.get()) / 2,
   );
   const bodyWidth = useTransform(() => `calc(100% - ${sidebarWidth.get()}px)`);
   // The body is narrowed and centered, so stretch scrollers over the space to
   // its right to keep their scrollbar at the window edge.
   const gutter = useTransform(
-    () => ((1 - sidebarProgress.get()) * sidebarWidth.get()) / 2,
+    () => (sidebarWidth.get() - visibleWidth.get()) / 2,
   );
   const negativeGutter = useTransform(() => -gutter.get());
   const scrollerStyle = sidebar.inline
@@ -449,7 +446,7 @@ export function LearnChat({
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
         <div className="pointer-events-none relative flex h-12 items-center justify-between gap-2 px-3">
           <m.div
-            style={{ x: headerX }}
+            style={{ x: sidebar.inline ? visibleWidth : 0 }}
             className="flex min-w-0 items-center gap-1"
           >
             {!sidebar.open && (

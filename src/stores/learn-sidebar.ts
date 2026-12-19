@@ -3,6 +3,7 @@ import {
   MotionConfigContext,
   motionValue,
   useMotionValue,
+  useTransform,
 } from "framer-motion";
 import { useContext, useEffect } from "react";
 import { create } from "zustand";
@@ -18,7 +19,9 @@ export const sidebarWidth = motionValue(
 );
 useSettingsStore.subscribe((s) => sidebarWidth.set(s.chatSidebarWidth));
 
-export function useSidebarProgress(open: boolean) {
+export const RAIL_WIDTH = 64;
+
+export function useVisibleSidebarWidth(open: boolean) {
   const { transition, skipAnimations } = useContext(MotionConfigContext);
   const progress = useMotionValue(open ? 1 : 0);
   useEffect(() => {
@@ -30,7 +33,9 @@ export function useSidebarProgress(open: boolean) {
     const controls = animate(progress, target, transition);
     return () => controls.stop();
   }, [open, progress, skipAnimations, transition]);
-  return progress;
+  return useTransform(
+    () => RAIL_WIDTH + progress.get() * (sidebarWidth.get() - RAIL_WIDTH),
+  );
 }
 
 export function useLearnSidebar() {

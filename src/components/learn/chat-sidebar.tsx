@@ -1,30 +1,29 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import {
   EllipsisIcon,
-  LogOutIcon,
+  MessagesSquareIcon,
+  FoldersIcon,
   PanelLeftIcon,
   SquarePenIcon,
   Trash2Icon,
-  UserIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AuthActions } from "@/components/auth/auth-actions";
-import { UserAvatar } from "@/components/auth/user-avatar";
 import { TypedTitle } from "@/components/chat/conversation-title";
-import { Logo } from "@/components/layout/logo";
+import { LogoIcon } from "@/components/layout/logo-icon";
 import { RouterLinkButton } from "@/components/shared/router-link";
 import { useConversationList } from "@/hooks/use-conversation-list";
-import { signOut } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import type { Conversation } from "@/queries/conversations";
-import { useProfile } from "@/queries/profile";
 import { useChatStore } from "@/stores/chat";
 import {
   isSidebarShortcut,
   sidebarWidth,
+  RAIL_WIDTH,
+  useVisibleSidebarWidth,
   useLearnSidebar,
 } from "@/stores/learn-sidebar";
 import { useSettingsStore } from "@/stores/settings";
@@ -37,7 +36,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -72,16 +70,16 @@ export function ChatSidebar() {
         initial={false}
         animate={{ opacity: open ? 1 : 0 }}
         className={cn(
-          "fixed inset-0 z-40 bg-black/40",
+          "fixed inset-0 z-40 bg-black/30 backdrop-blur-sm",
           !open && "pointer-events-none",
         )}
         onClick={() => setOpen(false)}
       />
       <m.aside
-        aria-label="Chattar"
+        aria-label="Chattar och kurser"
         aria-hidden={!open}
         inert={!open}
-        className="fixed inset-y-0 left-0 z-50 w-[min(18rem,85vw)] border-r bg-background shadow-lg"
+        className="fixed inset-y-0 left-0 z-50 w-[min(21rem,92vw)] bg-background"
         initial={false}
         animate={{ x: open ? "0%" : "-100%" }}
       >
@@ -100,6 +98,7 @@ const clampWidth = (width: number) =>
   Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width)));
 
 function InlineSidebar({ open }: { open: boolean }) {
+  const visibleWidth = useVisibleSidebarWidth(open);
   const storedWidth = useSettingsStore((s) => s.chatSidebarWidth);
   const setStoredWidth = useSettingsStore((s) => s.setChatSidebarWidth);
   const drag = useRef<{ startX: number; startWidth: number } | null>(null);
@@ -113,20 +112,13 @@ function InlineSidebar({ open }: { open: boolean }) {
 
   return (
     <m.aside
-      aria-label="Chattar"
-      aria-hidden={!open}
-      inert={!open}
-      style={{ width: sidebarWidth }}
-      initial={false}
-      animate={{ x: open ? "0%" : "-100%" }}
-      className={cn(
-        "absolute inset-y-0 left-0 z-30 bg-background",
-        !open && "pointer-events-none",
-      )}
+      aria-label="Chattar och kurser"
+      style={{ width: visibleWidth }}
+      className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-muted"
     >
-      <div className="h-full border-r border-border/50 bg-background">
+      <m.div style={{ width: sidebarWidth }} className="h-full">
         <SidebarContent />
-      </div>
+      </m.div>
       {open && (
         <div
           role="separator"
@@ -177,9 +169,12 @@ function InlineSidebar({ open }: { open: boolean }) {
 }
 
 function SidebarContent() {
-  const { setOpen, closeDrawer } = useLearnSidebar();
+  const { open, setOpen, closeDrawer } = useLearnSidebar();
   const navigate = useNavigate();
-  const activeId = useParams({ strict: false }).conversationId ?? null;
+  const { conversationId, courseId } = useParams({ strict: false });
+  const activeId = conversationId ?? null;
+  const [courses, setCourses] = useState(Boolean(courseId));
+  const reducedMotion = useReducedMotion();
   const { conversations, groups, isPending, isError, isSignedIn, remove } =
     useConversationList("learn");
   const [pendingDelete, setPendingDelete] = useState<Conversation | null>(null);
@@ -225,22 +220,24 @@ function SidebarContent() {
       <div className="space-y-4">
         {groups.map((group) => (
           <section key={group.label}>
-            <h3 className="px-3 pb-1 text-xs text-muted-foreground/70">
+            <h3 className="px-3 pb-1 text-xs text-muted-foreground">
               {group.label}
             </h3>
-            <ul className="space-y-px">
+            <ul className="space-y-2">
               {group.items.map((item) => (
                 <li
                   key={item.id}
                   className={cn(
                     "group relative flex items-center rounded-lg transition-colors",
-                    item.id === activeId ? "bg-accent" : "hover:bg-accent/60",
+                    item.id === activeId
+                      ? "bg-selected hover:bg-selected-hover"
+                      : "hover:bg-hover",
                   )}
                 >
                   <Link
                     to="/chatt/$conversationId"
                     params={{ conversationId: item.id }}
-                    className="min-w-0 flex-1 py-1.5 pr-8 pl-3"
+                    className="min-w-0 flex-1 py-2.5 pr-8 pl-3"
                     onClick={closeDrawer}
                   >
                     <p
@@ -252,7 +249,7 @@ function SidebarContent() {
                       <RowTitle conversation={item} />
                     </p>
                     {item.meta && (
-                      <p className="truncate text-xs text-muted-foreground/70">
+                      <p className="truncate text-xs text-muted-foreground">
                         {item.meta}
                       </p>
                     )}
@@ -269,7 +266,10 @@ function SidebarContent() {
                         <EllipsisIcon />
                       </IconButton>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="min-w-48">
+                    <DropdownMenuContent
+                      align="start"
+                      className="min-w-48 shadow-none"
+                    >
                       <DropdownMenuItem
                         variant="destructive"
                         onSelect={() => setPendingDelete(item)}
@@ -288,62 +288,94 @@ function SidebarContent() {
     );
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex h-14 shrink-0 items-center justify-between gap-2 px-3">
-        <Link
-          to="/"
-          className="flex items-center gap-2 transition-opacity hover:opacity-80"
-          aria-label="LiU Tentor"
+    <div className="flex h-full flex-col bg-muted">
+      <div className="flex min-h-0 flex-1">
+        <div
+          style={{ width: RAIL_WIDTH }}
+          className="flex shrink-0 flex-col items-center gap-5 bg-accent pb-4"
         >
-          <Logo iconClassName="size-8" />
-        </Link>
-        <IconButton
-          variant="ghost"
-          aria-label="Stäng sidopanelen"
-          shortcut={SIDEBAR_SHORTCUT}
-          onClick={() => setOpen(false)}
-        >
-          <PanelLeftIcon />
-        </IconButton>
-      </div>
-
-      <div className="shrink-0 px-2 pb-3">
-        <RouterLinkButton
-          to="/chatt"
-          variant="ghost"
-          className="h-10 w-full justify-start rounded-lg bg-muted/60"
-          onClick={closeDrawer}
-        >
-          <SquarePenIcon />
-          Ny chatt
-        </RouterLinkButton>
-      </div>
-
-      <nav
-        aria-label="Tidigare chattar"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4"
-      >
-        <SidebarCourses onNavigate={closeDrawer} />
-        {body}
-      </nav>
-
-      <div className="shrink-0 border-t px-2 py-2">
-        {isSignedIn ? (
-          <AccountRow />
-        ) : (
-          <div className="space-y-2 px-1 py-1">
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Chattar sparas bara i den här webbläsaren. Logga in för att spara
-              dem på ditt konto.
-            </p>
-            <div className="flex items-center justify-between gap-2">
-              <AuthActions />
-              <ChatSettingsMenu />
-            </div>
+          <Link
+            to="/"
+            className="flex h-14 items-center"
+            aria-label="LiU Tentor"
+          >
+            <LogoIcon className="size-8" />
+          </Link>
+          {[
+            { label: "Chattar", icon: MessagesSquareIcon, isCourses: false },
+            { label: "Kurser", icon: FoldersIcon, isCourses: true },
+          ].map(({ label, icon: Icon, isCourses }) => (
+            <IconButton
+              key={label}
+              aria-label={label}
+              aria-pressed={open && courses === isCourses}
+              variant="ghost"
+              className="size-10 aria-pressed:bg-background [&_svg]:size-5"
+              onClick={() => {
+                setCourses(isCourses);
+                setOpen(!open || courses !== isCourses);
+              }}
+            >
+              <Icon />
+            </IconButton>
+          ))}
+          <div className="mt-auto">
+            {isSignedIn ? <AuthActions /> : <ChatSettingsMenu />}
           </div>
-        )}
+        </div>
+        <div
+          inert={!open}
+          className="flex min-w-0 flex-1 flex-col overflow-hidden"
+        >
+          <div className="flex h-14 shrink-0 items-center justify-between pr-2 pl-4">
+            <h2 className="font-semibold">{courses ? "Kurser" : "Chattar"}</h2>
+            <IconButton
+              variant="ghost"
+              aria-label="Stäng sidopanelen"
+              shortcut={SIDEBAR_SHORTCUT}
+              onClick={() => setOpen(false)}
+            >
+              <PanelLeftIcon />
+            </IconButton>
+          </div>
+          <m.nav
+            key={courses ? "courses" : "chats"}
+            aria-label={courses ? "Kurser" : "Tidigare chattar"}
+            initial={
+              reducedMotion ? false : { opacity: 0, x: courses ? 14 : -14 }
+            }
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4"
+          >
+            {courses ? (
+              <SidebarCourses onNavigate={closeDrawer} />
+            ) : (
+              <>
+                <RouterLinkButton
+                  to="/chatt"
+                  variant="ghost"
+                  className="mb-5 h-10 w-full justify-start bg-background/80 hover:bg-hover"
+                  onClick={closeDrawer}
+                >
+                  <SquarePenIcon />
+                  Ny chatt
+                </RouterLinkButton>
+                {body}
+              </>
+            )}
+            {!isSignedIn && (
+              <div className="mt-6 space-y-3 px-2 [&>div]:flex-wrap">
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Chattar sparas bara i den här webbläsaren. Logga in för att
+                  spara dem på ditt konto.
+                </p>
+                <AuthActions />
+              </div>
+            )}
+          </m.nav>
+        </div>
       </div>
-
       <DialogPresence>
         {pendingDelete && (
           <ConfirmDialog
@@ -372,54 +404,4 @@ function RowTitle({ conversation }: { conversation: Conversation }) {
   );
   if (!liveTitle) return conversation.title;
   return <TypedTitle title={liveTitle} startedAt={startedAt} />;
-}
-
-function AccountRow() {
-  const navigate = useNavigate();
-  const { user, displayName } = useProfile();
-  const name = displayName || user?.email;
-
-  return (
-    <div className="flex items-center gap-1 select-none">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors outline-none hover:bg-accent/60 focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-accent/60"
-            aria-label="Kontomeny"
-          >
-            <UserAvatar
-              className="size-7 shrink-0"
-              fallbackClassName="text-xs"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm text-foreground">
-                {name}
-              </span>
-              {displayName && (
-                <span className="block truncate text-xs text-muted-foreground">
-                  {user?.email}
-                </span>
-              )}
-            </span>
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" className="w-64">
-          <DropdownMenuItem onSelect={() => void navigate({ to: "/me" })}>
-            <UserIcon />
-            Profil
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            variant="destructive"
-            onSelect={() => void signOut()}
-          >
-            <LogOutIcon />
-            Logga ut
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <ChatSettingsMenu />
-    </div>
-  );
 }
