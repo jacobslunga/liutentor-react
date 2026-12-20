@@ -4,74 +4,74 @@
   color-scheme: light;
   --brand: oklch(0.6193 0.1154 172.06);
   --brand-foreground: oklch(1 0 0);
-  --background: #fafafa;
-  --foreground: #262626;
-  --card: #ffffff;
-  --card-foreground: #262626;
-  --popover: #ffffff;
-  --popover-foreground: #262626;
+  --background: var(--color-neutral-50);
+  --foreground: var(--color-neutral-950);
+  --card: var(--color-white);
+  --card-foreground: var(--foreground);
+  --popover: var(--color-white);
+  --popover-foreground: var(--foreground);
   --primary: var(--brand);
   --primary-foreground: oklch(from var(--primary) 0.985 0.002 h);
-  --secondary: #f5f5f5;
-  --secondary-foreground: #262626;
-  --muted: #f5f5f5;
-  --muted-foreground: #737373;
-  --accent: #ededed;
-  --accent-foreground: #262626;
+  --secondary: var(--color-neutral-100);
+  --secondary-foreground: var(--color-neutral-900);
+  --muted: var(--secondary);
+  --muted-foreground: var(--color-neutral-500);
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #e5e5e5;
-  --input: #d4d4d4;
-  --ring: #a3a3a3;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --border: var(--color-neutral-200);
+  --input: var(--border);
+  --ring: var(--color-neutral-400);
+  --chart-1: var(--color-neutral-300);
+  --chart-2: var(--color-neutral-500);
+  --chart-3: var(--color-neutral-600);
+  --chart-4: var(--color-neutral-700);
+  --chart-5: var(--color-neutral-800);
   --sidebar: var(--background);
-  --sidebar-foreground: #262626;
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #ededed;
-  --sidebar-accent-foreground: #262626;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #a3a3a3;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
   color-scheme: dark;
   --brand: oklch(0.8332 0.088 144.73);
   --brand-foreground: oklch(from var(--primary) 0.183 0.004 h);
-  --background: #101010;
-  --foreground: #e5e5e5;
-  --card: #171717;
-  --card-foreground: #e5e5e5;
-  --popover: #1c1c1c;
-  --popover-foreground: #e5e5e5;
+  --background: var(--color-black);
+  --foreground: var(--color-neutral-50);
+  --card: var(--color-neutral-900);
+  --card-foreground: var(--foreground);
+  --popover: var(--color-neutral-900);
+  --popover-foreground: var(--foreground);
   --primary: var(--brand);
   --primary-foreground: oklch(from var(--primary) 0.205 0.004 h);
-  --secondary: #1d1d1d;
-  --secondary-foreground: #e5e5e5;
-  --muted: #1c1c1c;
-  --muted-foreground: #999999;
-  --accent: #262626;
-  --accent-foreground: #e5e5e5;
+  --secondary: var(--color-neutral-800);
+  --secondary-foreground: var(--color-neutral-50);
+  --muted: var(--secondary);
+  --muted-foreground: var(--color-neutral-400);
+  --accent: var(--secondary);
+  --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #282828;
-  --input: #2b2b2b;
-  --ring: #737373;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: #101010;
-  --sidebar-foreground: #e5e5e5;
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: var(--color-neutral-500);
+  --chart-1: var(--color-neutral-300);
+  --chart-2: var(--color-neutral-500);
+  --chart-3: var(--color-neutral-600);
+  --chart-4: var(--color-neutral-700);
+  --chart-5: var(--color-neutral-800);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #1d1d1d;
-  --sidebar-accent-foreground: #e5e5e5;
-  --sidebar-border: #242424;
-  --sidebar-ring: #737373;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 /* Adapted from the editor palettes distributed by Shiki 4.5.0.
@@ -412,39 +412,59 @@
   --input: color-mix(in srgb, var(--background), var(--foreground) 16%);
 }
 
-/* Interaction roles derive from the active palette, never component colors.
- * Mix from popover so menu hover remains distinct from raised surfaces. */
+/* App-specific roles follow the active theme. */
 :root {
-  --success: #059669;
-  --interaction-hover: color-mix(
-    in srgb,
-    var(--popover),
-    var(--foreground) 10%
-  );
+  --overlay: var(--color-black);
+  --avatar-foreground: var(--color-white);
+  --success: var(--color-emerald-600);
+  --warning: var(--color-amber-600);
+  --tab-active: var(--background);
+  --interaction-hover: var(--accent);
   --interaction-selected: color-mix(
-    in srgb,
-    var(--popover),
-    var(--foreground) 18%
+    in oklab,
+    var(--primary) 15%,
+    var(--background)
   );
   --interaction-selected-hover: color-mix(
-    in srgb,
-    var(--popover),
-    var(--foreground) 25%
+    in oklab,
+    var(--primary) 20%,
+    var(--background)
   );
-  --interaction-selection-border: color-mix(
-    in srgb,
-    var(--popover),
-    var(--foreground) 35%
-  );
+  --interaction-selection-border: var(--ring);
 }
 
 .dark {
-  --success: #34d399;
+  --tab-active: color-mix(in srgb, var(--muted), var(--foreground) 12%);
+  --success: var(--color-emerald-400);
+  --warning: var(--color-amber-400);
 }
 
-/* Quiet tabular surfaces stay close to the active page background. */
+/* Course statistics */
 :root {
-  --table-surface: color-mix(in srgb, var(--background), var(--foreground) 2%);
-  --table-header: color-mix(in srgb, var(--background), var(--foreground) 4%);
-  --table-border: color-mix(in srgb, var(--background), var(--foreground) 7%);
+  --grade-low: oklch(from var(--brand) 0.755 0.155 h);
+  --grade-mid: oklch(from var(--brand) 0.6 0.145 h);
+  --grade-high: oklch(from var(--brand) 0.46 0.11 h);
+  --grade-fail: var(--destructive);
+
+  --rate-1: oklch(from var(--brand) 0.911 0.0453 h);
+  --rate-2: oklch(from var(--brand) 0.8072 0.1109 h);
+  --rate-3: oklch(from var(--brand) 0.7521 0.1557 h);
+  --rate-4: oklch(from var(--brand) 0.6506 0.138 h);
+  --rate-5: oklch(from var(--brand) 0.5382 0.1159 h);
+
+  --chart-point: var(--muted-foreground);
+}
+
+.dark {
+  --grade-low: oklch(from var(--brand) 0.55 0.12 h);
+  --grade-mid: oklch(from var(--brand) 0.68 0.145 h);
+  --grade-high: oklch(from var(--brand) 0.83 0.13 h);
+
+  --rate-1: oklch(from var(--brand) 0.42 0.05 h);
+  --rate-2: oklch(from var(--brand) 0.53 0.07 h);
+  --rate-3: oklch(from var(--brand) 0.65 0.085 h);
+  --rate-4: oklch(from var(--brand) 0.75 0.09 h);
+  --rate-5: oklch(from var(--brand) 0.86 0.085 h);
+
+  --chart-point: oklch(from var(--brand) 0.6 0.005 h);
 }

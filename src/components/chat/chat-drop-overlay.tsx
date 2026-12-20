@@ -13,22 +13,24 @@ export function ChatDropOverlay() {
           aria-hidden
         >
           <div
-            className="absolute top-3 left-4 flex size-14 -rotate-12 items-center justify-center rounded-2xl text-primary-foreground shadow-lg"
+            className="absolute top-3 left-4 flex size-14 -rotate-12 items-center justify-center rounded-2xl text-primary-foreground shadow"
             style={{
-              backgroundColor: "color-mix(in oklab, var(--primary) 68%, white)",
+              backgroundColor:
+                "color-mix(in oklab, var(--primary) 68%, var(--color-white))",
             }}
           >
             <ImageIcon className="size-7" />
           </div>
           <div
-            className="absolute top-1 right-4 flex size-14 rotate-12 items-center justify-center rounded-2xl text-primary-foreground shadow-lg"
+            className="absolute top-1 right-4 flex size-14 rotate-12 items-center justify-center rounded-2xl text-primary-foreground shadow"
             style={{
-              backgroundColor: "color-mix(in oklab, var(--primary) 84%, white)",
+              backgroundColor:
+                "color-mix(in oklab, var(--primary) 84%, var(--color-white))",
             }}
           >
             <FileTextIcon className="size-7" />
           </div>
-          <div className="absolute bottom-0 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-xl">
+          <div className="absolute bottom-0 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow">
             <ImageIcon className="size-7" />
           </div>
         </div>

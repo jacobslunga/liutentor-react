@@ -18,9 +18,9 @@ import {
 } from "@/stores/exam-sort";
 import { useRecentSearches } from "@/stores/recent-searches";
 import type { CourseExams } from "@/types/exam";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/shared/segmented-control";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -193,7 +193,8 @@ function CourseContent({
     overallPassRate === undefined ? null : Math.round(overallPassRate);
   const examsWithSolutions = exams.filter((e) => e.has_solution).length;
 
-  function setTab(value: CourseTab) {
+  function setTab(value: string) {
+    if (value !== "exams" && value !== "stats" && value !== "quiz") return;
     void navigate({
       search: value === "exams" ? {} : { tab: value },
       replace: true,
@@ -202,22 +203,26 @@ function CourseContent({
 
   return (
     <div className="flex w-full flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex min-w-0 flex-col flex-wrap items-start gap-y-2">
-          <Badge variant="secondary">{courseCode}</Badge>
-          <h1 className="text-2xl leading-tight font-semibold wrap-break-word md:text-4xl">
+      <header className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h1 className="text-2xl leading-tight font-semibold wrap-break-word md:text-3xl">
             {course.courseName}
           </h1>
+          <span className="font-mono text-sm text-muted-foreground">
+            {courseCode}
+          </span>
         </div>
 
         <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span>
-            <span className="font-bold text-foreground">{exams.length}</span>{" "}
+            <span className="font-semibold text-foreground">
+              {exams.length}
+            </span>{" "}
             tentor
           </span>
           <Dot />
           <span>
-            <span className="font-bold text-foreground">
+            <span className="font-semibold text-foreground">
               {examsWithSolutions}
             </span>{" "}
             med facit
@@ -226,7 +231,9 @@ function CourseContent({
             <>
               <Dot />
               <span>
-                <span className={cn("font-bold", passRateClass(avgPassRate))}>
+                <span
+                  className={cn("font-semibold", passRateClass(avgPassRate))}
+                >
                   {avgPassRate}%
                 </span>{" "}
                 godkända i snitt
@@ -236,37 +243,33 @@ function CourseContent({
         </p>
       </header>
 
-      <div className="pt-6 md:pt-8">
+      <Tabs value={activeTab} onValueChange={setTab} className="pt-4 md:pt-5">
         <div
           className={cn(
             STICKY_BAR,
-            "mb-5 flex min-h-14 flex-wrap items-center justify-between gap-3 py-2",
+            "flex min-h-12 flex-wrap items-center justify-between gap-2 py-2",
           )}
         >
-          <SegmentedControl
-            aria-label="Kursvy"
-            className="h-9 rounded-lg [&_button]:rounded-lg [&_button]:px-4 [&>span]:rounded-lg"
-            value={activeTab}
-            onValueChange={setTab}
-            options={[
-              { value: "exams", label: "Tentor" },
-              { value: "stats", label: "Statistik" },
-              { value: "quiz", label: "Quiz" },
-            ]}
-          />
+          <TabsList aria-label="Kursvy">
+            <TabsTrigger value="exams">Tentor</TabsTrigger>
+            <TabsTrigger value="stats">Statistik</TabsTrigger>
+            <TabsTrigger value="quiz">Quiz</TabsTrigger>
+          </TabsList>
           {activeTab === "exams" && <SortMenu {...sort} />}
         </div>
 
-        {activeTab === "exams" && (
+        <TabsContent value="exams">
           <CourseExamsTable
             courseCode={courseCode}
             exams={exams}
             sortBy={sort.sortBy}
             sortDirection={sort.sortDirection}
           />
-        )}
-        {activeTab === "stats" && <CourseSidebar exams={exams} />}
-        {activeTab === "quiz" && (
+        </TabsContent>
+        <TabsContent value="stats">
+          <CourseSidebar exams={exams} />
+        </TabsContent>
+        <TabsContent value="quiz">
           <Suspense
             fallback={
               <div className="flex min-h-40 items-center justify-center">
@@ -276,8 +279,8 @@ function CourseContent({
           >
             <CourseQuizPanel courseCode={courseCode} exams={exams} />
           </Suspense>
-        )}
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
@@ -286,7 +289,7 @@ const STICKY_BAR = "sticky top-12 z-20 bg-background md:top-0";
 
 function Dot() {
   return (
-    <span aria-hidden className="font-bold">
+    <span aria-hidden className="font-semibold">
       ·
     </span>
   );

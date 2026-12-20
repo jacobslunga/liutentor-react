@@ -17,10 +17,15 @@ function FaviconSync() {
 }
 
 function PaletteSync() {
+  const { resolvedTheme } = useTheme();
   const palette = useSettingsStore((s) => s.themePalette);
   useEffect(() => {
     document.documentElement.dataset.palette = palette;
-  }, [palette]);
+    const meta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    );
+    if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
+  }, [palette, resolvedTheme]);
   return null;
 }
 

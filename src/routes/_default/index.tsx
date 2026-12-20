@@ -21,13 +21,18 @@ function HomePage() {
       <HeaderActions className="absolute top-5 right-5" />
 
       <div className="mb-20 flex w-full max-w-150 flex-col items-center gap-6">
-        <h1>
-          <Logo
-            className="justify-center"
-            iconClassName="h-12 w-12 md:h-14 md:w-14 lg:h-24 lg:w-24"
-            textClassName="text-4xl lg:text-5xl"
-          />
-        </h1>
+        <div className="space-y-1 text-center">
+          <h1>
+            <Logo
+              className="justify-center"
+              iconClassName="h-12 w-12 md:h-14 md:w-14 lg:h-24 lg:w-24"
+              textClassName="text-4xl lg:text-5xl"
+            />
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Lycka till på dina tentor och god jul!
+          </p>
+        </div>
 
         <HeroCourseSearch />
 

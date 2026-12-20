@@ -435,7 +435,7 @@ function SideOverlay({
           if (!visible) setParked(true);
         }}
         className={cn(
-          "fixed right-0 bottom-0 flex border-l bg-background shadow-2xl will-change-transform dark:shadow-none",
+          "fixed right-0 bottom-0 flex border-l bg-background shadow will-change-transform dark:shadow-none",
           isHeaderMounted && !coverHeader ? "top-12" : "top-0",
           zIndex,
         )}

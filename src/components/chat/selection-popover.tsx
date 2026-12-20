@@ -20,9 +20,10 @@ export function SelectionPopover({
         transform: "translate(-50%, 8px)",
       }}
     >
-      <div className="animate-in duration-150 fade-in-0 zoom-in-95">
+      <div className="duration-75 fade-in-0 motion-safe:animate-in">
         <Button
           variant="outline"
+          className="bg-popover text-popover-foreground shadow dark:bg-popover dark:hover:bg-muted"
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();

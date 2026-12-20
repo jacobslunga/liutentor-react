@@ -19,8 +19,6 @@ export const sidebarWidth = motionValue(
 );
 useSettingsStore.subscribe((s) => sidebarWidth.set(s.chatSidebarWidth));
 
-export const RAIL_WIDTH = 64;
-
 export function useVisibleSidebarWidth(open: boolean) {
   const { transition, skipAnimations } = useContext(MotionConfigContext);
   const progress = useMotionValue(open ? 1 : 0);
@@ -33,9 +31,7 @@ export function useVisibleSidebarWidth(open: boolean) {
     const controls = animate(progress, target, transition);
     return () => controls.stop();
   }, [open, progress, skipAnimations, transition]);
-  return useTransform(
-    () => RAIL_WIDTH + progress.get() * (sidebarWidth.get() - RAIL_WIDTH),
-  );
+  return useTransform(() => progress.get() * sidebarWidth.get());
 }
 
 export function useLearnSidebar() {

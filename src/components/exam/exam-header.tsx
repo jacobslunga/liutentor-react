@@ -64,7 +64,6 @@ export const ExamHeader = memo(function ExamHeader({
           examId={examId}
           courseCode={courseCode}
           triggerSize="default"
-          triggerClassName="border-transparent bg-transparent hover:bg-accent"
         >
           <span className="font-medium">{examDate}</span>
         </ExamPicker>
@@ -108,7 +107,6 @@ function LayoutTabs() {
   return (
     <SegmentedControl
       aria-label="Layout"
-      className="h-8 [&_button]:px-3 [&_button]:text-sm"
       value={layoutMode}
       onValueChange={(value) => {
         setLayoutMode(value);

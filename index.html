@@ -6,6 +6,59 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" />
+    <link
+      id="favicon"
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon-light.svg"
+    />
+    <script>
+      (function () {
+        var pref = "system";
+        try {
+          var settings = JSON.parse(
+            localStorage.getItem("liutentor-settings") || "{}",
+          );
+          var palette = settings.state && settings.state.themePalette;
+          if (
+            [
+              "catppuccin",
+              "claude",
+              "tokyo-night",
+              "everforest",
+              "github",
+              "gruvbox",
+              "one",
+              "rose-pine",
+              "solarized",
+              "vscode",
+            ].includes(palette)
+          ) {
+            document.documentElement.dataset.palette = palette;
+          }
+        } catch (e) {}
+        try {
+          pref = localStorage.getItem("color-mode") || "system";
+          if (pref === "dim") {
+            pref = "dark";
+            localStorage.setItem("color-mode", pref);
+          }
+        } catch (e) {}
+        var dark =
+          pref === "dark" ||
+          (pref === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        document.getElementById("favicon").href = dark
+          ? "/favicon-dark.svg"
+          : "/favicon-light.svg";
+      })();
+    </script>
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -36,64 +89,6 @@
       content="Hitta och plugga på gamla tentor från Linköpings universitet"
     />
     <link rel="canonical" href="https://liutentor.se/" />
-    <meta
-      name="theme-color"
-      content="#fafafa"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#141414"
-      media="(prefers-color-scheme: dark)"
-    />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link
-      id="favicon"
-      rel="icon"
-      type="image/svg+xml"
-      href="/favicon-light.svg"
-    />
-    <script>
-      (function () {
-        try {
-          try {
-            var settings = JSON.parse(
-              localStorage.getItem("liutentor-settings") || "{}",
-            );
-            var palette = settings.state && settings.state.themePalette;
-            if (
-              [
-                "catppuccin",
-                "claude",
-                "tokyo-night",
-                "everforest",
-                "github",
-                "gruvbox",
-                "one",
-                "rose-pine",
-                "solarized",
-                "vscode",
-              ].includes(palette)
-            ) {
-              document.documentElement.dataset.palette = palette;
-            }
-          } catch (e) {}
-          var pref = localStorage.getItem("color-mode") || "system";
-          if (pref === "dim") {
-            pref = "dark";
-            localStorage.setItem("color-mode", pref);
-          }
-          var dark =
-            pref === "dark" ||
-            (pref === "system" &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          if (dark) document.documentElement.classList.add("dark");
-          document.getElementById("favicon").href = dark
-            ? "/favicon-dark.svg"
-            : "/favicon-light.svg";
-        } catch (e) {}
-      })();
-    </script>
   </head>
   <body>
     <div id="root"></div>

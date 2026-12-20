@@ -6,7 +6,7 @@ import { QuizMarkdown } from "./quiz-markdown";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-const CORRECT = "border-emerald-500/30 bg-emerald-500/10";
+const CORRECT = "border-success/30 bg-success/10";
 const WRONG = "border-destructive/30 bg-destructive/10";
 
 export function QuizResults({

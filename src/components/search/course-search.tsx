@@ -92,7 +92,7 @@ function CourseSearchBase({
       })}
       {open && (
         <div
-          className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-lg border bg-popover shadow-lg"
+          className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-lg border bg-popover shadow"
 
           onMouseDown={(e) => e.preventDefault()}
         >

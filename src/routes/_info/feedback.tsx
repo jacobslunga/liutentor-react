@@ -83,10 +83,8 @@ function FeedbackPage() {
           <div className="max-w-xl">
             {status === "success" ? (
               <Result
-                icon={
-                  <CheckIcon className="size-5 text-emerald-600 dark:text-emerald-400" />
-                }
-                iconClassName="bg-emerald-500/10"
+                icon={<CheckIcon className="size-5 text-success" />}
+                iconClassName="bg-success/10"
                 title="Tack!"
                 body="Vi har tagit emot din feedback och återkommer om det behövs."
                 action={

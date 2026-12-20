@@ -130,7 +130,7 @@ export function computeCourseStats(exams: Exam[]): CourseStats {
 }
 
 export function passRateClass(rate: number) {
-  if (rate >= 50) return "text-emerald-600 dark:text-emerald-400";
-  if (rate >= 30) return "text-amber-600 dark:text-amber-400";
+  if (rate >= 50) return "text-success";
+  if (rate >= 30) return "text-warning";
   return "text-destructive";
 }

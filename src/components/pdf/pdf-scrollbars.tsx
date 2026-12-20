@@ -160,7 +160,7 @@ export function PdfScrollbars() {
       aria-valuemin={0}
       aria-valuemax={Math.round(maximum)}
       aria-valuenow={Math.round(m.scrollLeft)}
-      className="absolute inset-x-4 bottom-[env(safe-area-inset-bottom,0px)] z-40 h-4 touch-none rounded-full border bg-muted shadow-sm select-none focus-visible:outline-2 focus-visible:outline-ring"
+      className="absolute inset-x-4 bottom-[env(safe-area-inset-bottom,0px)] z-40 h-4 touch-none rounded-full border bg-muted shadow select-none focus-visible:outline-2 focus-visible:outline-ring"
       onPointerDown={startDrag}
       onPointerMove={moveDrag}
       onPointerUp={endDrag}

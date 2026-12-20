@@ -47,13 +47,12 @@ export function PdfPageControls({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex items-center gap-0.5 rounded-lg border bg-background/80 p-0.5 opacity-20 shadow-sm backdrop-blur-sm transition-opacity duration-200 group-hover/pdf:opacity-70 hover:opacity-100 has-focus-visible:opacity-100",
+        "pointer-events-auto flex items-center gap-0.5 rounded-lg border bg-background/80 p-0.5 opacity-20 shadow backdrop-blur-sm transition-opacity duration-200 group-hover/pdf:opacity-70 hover:opacity-100 has-focus-visible:opacity-100",
         className,
       )}
     >
       <IconButton
         variant="ghost"
-        className="rounded-lg"
         aria-label="Zooma ut"
         disabled={!canZoomOut}
         onClick={() => zoom?.zoomOut()}
@@ -86,7 +85,6 @@ export function PdfPageControls({
 
       <IconButton
         variant="ghost"
-        className="rounded-lg"
         aria-label="Zooma in"
         disabled={!canZoomIn}
         onClick={() => zoom?.zoomIn()}
@@ -98,7 +96,6 @@ export function PdfPageControls({
 
       <IconButton
         variant="ghost"
-        className="rounded-lg"
         aria-label="Rotera medurs"
         onClick={() => rotate?.rotateForward()}
       >
@@ -123,14 +120,14 @@ export function PdfZoomControls({
   return (
     <div
       className={cn(
-        "flex h-9 items-center overflow-hidden rounded-lg border bg-background/95 shadow-sm backdrop-blur-sm",
+        "flex h-9 items-center overflow-hidden rounded-lg border bg-background/95 shadow backdrop-blur-sm",
         className,
       )}
     >
       <IconButton
         variant="ghost"
         size="icon-lg"
-        className="h-full rounded-lg"
+        className="h-full"
         aria-label="Zooma in"
         disabled={currentZoom >= MAX_ZOOM - EPSILON}
         onClick={() => zoom?.zoomIn()}
@@ -141,7 +138,7 @@ export function PdfZoomControls({
       <IconButton
         variant="ghost"
         size="icon-lg"
-        className="h-full rounded-lg"
+        className="h-full"
         aria-label="Zooma ut"
         disabled={currentZoom <= MIN_ZOOM + EPSILON}
         onClick={() => zoom?.zoomOut()}
@@ -152,7 +149,7 @@ export function PdfZoomControls({
       <IconButton
         variant="ghost"
         size="icon-lg"
-        className="h-full rounded-lg"
+        className="h-full"
         aria-label="Rotera medurs"
         disabled={!rotate}
         onClick={() => rotate?.rotateForward()}

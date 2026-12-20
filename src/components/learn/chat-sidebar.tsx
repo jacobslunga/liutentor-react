@@ -1,10 +1,10 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { m, useReducedMotion } from "framer-motion";
+import { m } from "framer-motion";
 import {
   EllipsisIcon,
-  MessagesSquareIcon,
-  FoldersIcon,
+  SearchIcon,
+  XIcon,
   PanelLeftIcon,
   SquarePenIcon,
   Trash2Icon,
@@ -13,7 +13,9 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AuthActions } from "@/components/auth/auth-actions";
 import { TypedTitle } from "@/components/chat/conversation-title";
-import { LogoIcon } from "@/components/layout/logo-icon";
+import { Logo } from "@/components/layout/logo";
+import { UserDropdown } from "@/components/auth/user-dropdown";
+import { Input } from "@/components/ui/input";
 import { RouterLinkButton } from "@/components/shared/router-link";
 import { useConversationList } from "@/hooks/use-conversation-list";
 import { cn } from "@/lib/utils";
@@ -22,11 +24,13 @@ import { useChatStore } from "@/stores/chat";
 import {
   isSidebarShortcut,
   sidebarWidth,
-  RAIL_WIDTH,
   useVisibleSidebarWidth,
   useLearnSidebar,
 } from "@/stores/learn-sidebar";
-import { useSettingsStore } from "@/stores/settings";
+import {
+  DEFAULT_CHAT_SIDEBAR_WIDTH,
+  useSettingsStore,
+} from "@/stores/settings";
 import { ChatSettingsMenu } from "./chat-settings-menu";
 import { SidebarCourses } from "./sidebar-courses";
 import { SIDEBAR_SHORTCUT } from "./sidebar-shortcut";
@@ -70,7 +74,7 @@ export function ChatSidebar() {
         initial={false}
         animate={{ opacity: open ? 1 : 0 }}
         className={cn(
-          "fixed inset-0 z-40 bg-black/30 backdrop-blur-sm",
+          "fixed inset-0 z-40 bg-overlay/30 backdrop-blur-sm",
           !open && "pointer-events-none",
         )}
         onClick={() => setOpen(false)}
@@ -91,7 +95,6 @@ export function ChatSidebar() {
 
 const MIN_WIDTH = 208;
 const MAX_WIDTH = 480;
-const DEFAULT_WIDTH = 304;
 const KEY_STEP = 16;
 
 const clampWidth = (width: number) =>
@@ -114,7 +117,8 @@ function InlineSidebar({ open }: { open: boolean }) {
     <m.aside
       aria-label="Chattar och kurser"
       style={{ width: visibleWidth }}
-      className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-muted"
+      inert={!open}
+      className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-background"
     >
       <m.div style={{ width: sidebarWidth }} className="h-full">
         <SidebarContent />
@@ -150,7 +154,7 @@ function InlineSidebar({ open }: { open: boolean }) {
           }}
           onPointerUp={endDrag}
           onLostPointerCapture={endDrag}
-          onDoubleClick={() => setStoredWidth(DEFAULT_WIDTH)}
+          onDoubleClick={() => setStoredWidth(DEFAULT_CHAT_SIDEBAR_WIDTH)}
           onKeyDown={(e) => {
             const delta =
               e.key === "ArrowLeft"
@@ -169,13 +173,12 @@ function InlineSidebar({ open }: { open: boolean }) {
 }
 
 function SidebarContent() {
-  const { open, setOpen, closeDrawer } = useLearnSidebar();
+  const { setOpen, closeDrawer } = useLearnSidebar();
   const navigate = useNavigate();
   const { conversationId, courseId } = useParams({ strict: false });
   const activeId = conversationId ?? null;
-  const [courses, setCourses] = useState(Boolean(courseId));
-  const reducedMotion = useReducedMotion();
-  const { conversations, groups, isPending, isError, isSignedIn, remove } =
+  const [search, setSearch] = useState<string | null>(null);
+  const { conversations, isPending, isError, isSignedIn, remove } =
     useConversationList("learn");
   const [pendingDelete, setPendingDelete] = useState<Conversation | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -196,6 +199,14 @@ function SidebarContent() {
     }
   }
 
+  const query = search?.trim().toLocaleLowerCase("sv");
+  const matches = query
+    ? conversations.filter((item) =>
+        [item.title, item.meta].some((value) =>
+          value?.toLocaleLowerCase("sv").includes(query),
+        ),
+      )
+    : conversations;
   let body;
   if (isPending)
     body = (
@@ -209,173 +220,142 @@ function SidebarContent() {
         Kunde inte hämta chattar.
       </p>
     );
-  else if (!conversations.length)
+  else if (!matches.length)
     body = (
       <p className="px-3 py-2 text-sm text-muted-foreground">
-        Dina chattar hamnar här.
+        {query ? "Inga chattar hittades." : "Dina chattar hamnar här."}
       </p>
     );
   else
     body = (
-      <div className="space-y-4">
-        {groups.map((group) => (
-          <section key={group.label}>
-            <h3 className="px-3 pb-1 text-xs text-muted-foreground">
-              {group.label}
-            </h3>
-            <ul className="space-y-2">
-              {group.items.map((item) => (
-                <li
-                  key={item.id}
-                  className={cn(
-                    "group relative flex items-center rounded-lg transition-colors",
-                    item.id === activeId
-                      ? "bg-selected hover:bg-selected-hover"
-                      : "hover:bg-hover",
-                  )}
+      <ul>
+        {matches.map((item) => (
+          <li
+            key={item.id}
+            className={cn(
+              "group relative flex items-center rounded-lg transition-colors",
+              item.id === activeId ? "bg-muted" : "hover:bg-muted",
+            )}
+          >
+            <Link
+              to="/chatt/$conversationId"
+              params={{ conversationId: item.id }}
+              className="min-w-0 flex-1 py-2 pr-8 pl-2.5"
+              title={[item.title, item.meta].filter(Boolean).join(" · ")}
+              onClick={closeDrawer}
+            >
+              <p
+                className={cn(
+                  "truncate text-sm text-foreground/80",
+                  item.id === activeId && "text-foreground",
+                )}
+              >
+                <RowTitle conversation={item} />
+              </p>
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <IconButton
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Alternativ för ${item.title}`}
+                  hideTooltip
+                  className="absolute right-1 opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 md:opacity-0"
                 >
-                  <Link
-                    to="/chatt/$conversationId"
-                    params={{ conversationId: item.id }}
-                    className="min-w-0 flex-1 py-2.5 pr-8 pl-3"
-                    onClick={closeDrawer}
-                  >
-                    <p
-                      className={cn(
-                        "truncate text-sm text-foreground/90",
-                        item.id === activeId && "text-foreground",
-                      )}
-                    >
-                      <RowTitle conversation={item} />
-                    </p>
-                    {item.meta && (
-                      <p className="truncate text-xs text-muted-foreground">
-                        {item.meta}
-                      </p>
-                    )}
-                  </Link>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <IconButton
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Alternativ för ${item.title}`}
-                        hideTooltip
-                        className="absolute right-1 opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 md:opacity-0"
-                      >
-                        <EllipsisIcon />
-                      </IconButton>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="start"
-                      className="min-w-48 shadow-none"
-                    >
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onSelect={() => setPendingDelete(item)}
-                      >
-                        <Trash2Icon />
-                        Ta bort
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </li>
-              ))}
-            </ul>
-          </section>
+                  <EllipsisIcon />
+                </IconButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="min-w-48">
+                <DropdownMenuItem
+                  variant="destructive"
+                  onSelect={() => setPendingDelete(item)}
+                >
+                  <Trash2Icon />
+                  Ta bort
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </li>
         ))}
-      </div>
+      </ul>
     );
 
   return (
-    <div className="flex h-full flex-col bg-muted">
-      <div className="flex min-h-0 flex-1">
-        <div
-          style={{ width: RAIL_WIDTH }}
-          className="flex shrink-0 flex-col items-center gap-5 bg-accent pb-4"
+    <div className="flex h-full flex-col border-r border-border/50 bg-background">
+      <header className="flex h-14 shrink-0 items-center gap-1 px-3">
+        <Link to="/" className="mr-auto min-w-0 px-1">
+          <Logo textClassName="truncate" />
+        </Link>
+        <IconButton
+          aria-label={search === null ? "Sök bland chattar" : "Stäng sökning"}
+          onClick={() => setSearch(search === null ? "" : null)}
         >
-          <Link
-            to="/"
-            className="flex h-14 items-center"
-            aria-label="LiU Tentor"
-          >
-            <LogoIcon className="size-8" />
-          </Link>
-          {[
-            { label: "Chattar", icon: MessagesSquareIcon, isCourses: false },
-            { label: "Kurser", icon: FoldersIcon, isCourses: true },
-          ].map(({ label, icon: Icon, isCourses }) => (
-            <IconButton
-              key={label}
-              aria-label={label}
-              aria-pressed={open && courses === isCourses}
-              variant="ghost"
-              className="size-10 aria-pressed:bg-background [&_svg]:size-5"
-              onClick={() => {
-                setCourses(isCourses);
-                setOpen(!open || courses !== isCourses);
-              }}
-            >
-              <Icon />
-            </IconButton>
-          ))}
-          <div className="mt-auto">
-            {isSignedIn ? <AuthActions /> : <ChatSettingsMenu />}
-          </div>
-        </div>
-        <div
-          inert={!open}
-          className="flex min-w-0 flex-1 flex-col overflow-hidden"
+          {search === null ? <SearchIcon /> : <XIcon />}
+        </IconButton>
+        <IconButton
+          aria-label="Stäng sidopanelen"
+          shortcut={SIDEBAR_SHORTCUT}
+          onClick={() => setOpen(false)}
         >
-          <div className="flex h-14 shrink-0 items-center justify-between pr-2 pl-4">
-            <h2 className="font-semibold">{courses ? "Kurser" : "Chattar"}</h2>
-            <IconButton
+          <PanelLeftIcon />
+        </IconButton>
+      </header>
+      <nav
+        aria-label="Chattar och kurser"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-4"
+      >
+        {search !== null ? (
+          <Input
+            autoFocus
+            type="search"
+            aria-label="Sök bland chattar"
+            placeholder="Sök bland chattar"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") {
+                event.stopPropagation();
+                setSearch(null);
+              }
+            }}
+          />
+        ) : (
+          <>
+            <RouterLinkButton
+              to="/chatt"
               variant="ghost"
-              aria-label="Stäng sidopanelen"
-              shortcut={SIDEBAR_SHORTCUT}
-              onClick={() => setOpen(false)}
+              className={cn(
+                "h-9 w-full justify-start gap-2 font-normal",
+                !activeId && !courseId && "bg-muted",
+              )}
+              onClick={closeDrawer}
             >
-              <PanelLeftIcon />
-            </IconButton>
-          </div>
-          <m.nav
-            key={courses ? "courses" : "chats"}
-            aria-label={courses ? "Kurser" : "Tidigare chattar"}
-            initial={
-              reducedMotion ? false : { opacity: 0, x: courses ? 14 : -14 }
-            }
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4"
-          >
-            {courses ? (
-              <SidebarCourses onNavigate={closeDrawer} />
-            ) : (
-              <>
-                <RouterLinkButton
-                  to="/chatt"
-                  variant="ghost"
-                  className="mb-5 h-10 w-full justify-start bg-background/80 hover:bg-hover"
-                  onClick={closeDrawer}
-                >
-                  <SquarePenIcon />
-                  Ny chatt
-                </RouterLinkButton>
-                {body}
-              </>
-            )}
-            {!isSignedIn && (
-              <div className="mt-6 space-y-3 px-2 [&>div]:flex-wrap">
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  Chattar sparas bara i den här webbläsaren. Logga in för att
-                  spara dem på ditt konto.
-                </p>
-                <AuthActions />
-              </div>
-            )}
-          </m.nav>
-        </div>
-      </div>
+              <SquarePenIcon />
+              Ny chatt
+            </RouterLinkButton>
+            <SidebarCourses onNavigate={closeDrawer} />
+          </>
+        )}
+        <h3 className="mt-5 px-2.5 py-2 text-sm font-medium text-muted-foreground">
+          {query ? "Sökresultat" : "Senaste"}
+        </h3>
+        {body}
+      </nav>
+      <footer className="shrink-0 p-1.5">
+        {isSignedIn ? (
+          <UserDropdown sidebar />
+        ) : (
+          <>
+            <p className="px-2.5 py-1 text-xs text-muted-foreground">
+              Logga in för att spara chattar på ditt konto.
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-1 px-1 py-2">
+              <AuthActions />
+              <ChatSettingsMenu />
+            </div>
+          </>
+        )}
+      </footer>
       <DialogPresence>
         {pendingDelete && (
           <ConfirmDialog

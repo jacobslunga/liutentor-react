@@ -21,6 +21,8 @@ import {
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useUser } from "@/stores/auth";
 
+export const DEFAULT_CHAT_SIDEBAR_WIDTH = 330;
+
 export type LayoutMode = "exam-with-facit" | "exam-only";
 
 interface SettingsState {
@@ -63,7 +65,7 @@ export const useSettingsStore = create<SettingsState>()(
       avatarColor: randomAvatarColor(),
       quizDifficulty: DEFAULT_QUIZ_DIFFICULTY,
       chatSidebarOpen: true,
-      chatSidebarWidth: 304,
+      chatSidebarWidth: DEFAULT_CHAT_SIDEBAR_WIDTH,
       setLayoutMode: (layoutMode) => set({ layoutMode }),
       setShowExplainPopover: (showExplainPopover) =>
         set({ showExplainPopover }),
@@ -114,8 +116,8 @@ export const useSettingsStore = create<SettingsState>()(
           ...settings,
           chatSidebarWidth:
             settings.chatSidebarWidth === 256
-              ? 304
-              : (settings.chatSidebarWidth ?? 304),
+              ? DEFAULT_CHAT_SIDEBAR_WIDTH
+              : (settings.chatSidebarWidth ?? DEFAULT_CHAT_SIDEBAR_WIDTH),
         };
       },
     },

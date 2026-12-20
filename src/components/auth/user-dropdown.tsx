@@ -37,7 +37,7 @@ const THEMES = [
   { value: "system", label: "System", Icon: MonitorIcon },
 ] as const;
 
-export function UserDropdown() {
+export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
   const navigate = useNavigate();
   const { user, displayName, isError, isFetching, retry } = useProfile();
   const { theme = "system", setTheme } = useTheme();
@@ -50,13 +50,20 @@ export function UserDropdown() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="rounded-full transition-opacity hover:opacity-80"
+            className={
+              sidebar
+                ? "flex h-12 w-full items-center gap-3 rounded-lg px-2.5 text-sm hover:bg-hover aria-expanded:bg-hover"
+                : "rounded-full transition-opacity hover:opacity-80"
+            }
             aria-label="Kontomeny"
           >
-            <UserAvatar className="size-10" />
+            <UserAvatar className={sidebar ? "size-6" : "size-10"} />
+            {sidebar && (
+              <span className="truncate">{displayName || user?.email}</span>
+            )}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuContent align={sidebar ? "start" : "end"} className="w-64">
           <div className="flex items-center gap-3 px-4 pt-4 pb-2">
             <UserAvatar className="size-10 shrink-0" />
             <div className="min-w-0">

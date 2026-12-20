@@ -121,18 +121,23 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
   }
 
   return (
-    <section className="mb-4">
-      {user && (
-        <Button
-          variant="ghost"
-          className="mb-5 h-10 w-full justify-start bg-background/80 hover:bg-hover"
-          onClick={() => setCreating(true)}
-        >
-          <PlusIcon />
-          Ny kurs
-        </Button>
-      )}
-
+    <section className="mt-5">
+      <div className="flex items-center justify-between px-2.5">
+        <h3 className="py-2 text-sm font-medium text-muted-foreground">
+          Kurser
+        </h3>
+        {user && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Ny kurs"
+            title="Ny kurs"
+            onClick={() => setCreating(true)}
+          >
+            <PlusIcon />
+          </Button>
+        )}
+      </div>
       {!user ? (
         <p className="px-3 py-1 text-xs leading-relaxed text-muted-foreground">
           <Link
@@ -153,7 +158,7 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
           Dina kurser hamnar här.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul>
           {courses.map((course) => (
             <CourseHoverList
               key={course.id}
@@ -163,15 +168,13 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
               <li
                 className={cn(
                   "group relative flex items-center rounded-lg transition-colors",
-                  course.id === activeId
-                    ? "bg-selected hover:bg-selected-hover"
-                    : "hover:bg-hover",
+                  course.id === activeId ? "bg-muted" : "hover:bg-hover",
                 )}
               >
                 <Link
                   to="/chatt/kurs/$courseId"
                   params={{ courseId: course.id }}
-                  className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pr-8 pl-3"
+                  className="flex min-w-0 flex-1 items-center gap-2 py-2 pr-8 pl-2.5"
                   onClick={onNavigate}
                 >
                   <FolderIcon className="size-4 shrink-0 fill-brand text-brand" />
@@ -189,10 +192,7 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                       <EllipsisIcon />
                     </IconButton>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="start"
-                    className="min-w-48 shadow-none"
-                  >
+                  <DropdownMenuContent align="start" className="min-w-48">
                     <DropdownMenuItem onSelect={() => setRenaming(course)}>
                       <PencilIcon />
                       Byt namn
@@ -266,7 +266,7 @@ function CourseHoverList({
         align="start"
         sideOffset={10}
         collisionPadding={12}
-        className="z-50 flex max-h-[min(24rem,var(--radix-hover-card-content-available-height))] w-72 origin-(--radix-hover-card-content-transform-origin) flex-col overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-none ring-1 ring-foreground/10 duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-left-1"
+        className="z-50 flex max-h-[min(24rem,var(--radix-hover-card-content-available-height))] w-72 origin-(--radix-hover-card-content-transform-origin) flex-col overflow-hidden bg-popover text-popover-foreground ring-1 ring-foreground/10 duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-left-1"
       >
         {open && (
           <CourseChatList

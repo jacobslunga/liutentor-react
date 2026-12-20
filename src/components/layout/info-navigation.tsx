@@ -51,7 +51,7 @@ export function InfoNavigation() {
         <DialogPortal forceMount>
           <DialogOverlay
             asChild
-            className="bg-black/15 backdrop-blur-md dark:bg-black/35"
+            className="bg-overlay/15 backdrop-blur-md dark:bg-overlay/35"
           >
             <motion.div
               initial={{ opacity: 0 }}
@@ -76,7 +76,7 @@ export function InfoNavigation() {
               onAnimationComplete={() => {
                 if (!open) setPresent(false);
               }}
-              className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] shadow-xl outline-none sm:inset-y-3 sm:right-3 sm:max-w-sm sm:rounded-3xl sm:border"
+              className="fixed inset-y-0 right-0 z-50 flex w-full flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] shadow outline-none sm:inset-y-3 sm:right-3 sm:max-w-sm sm:rounded-3xl sm:border"
             >
               <div className="flex items-center justify-between py-4 pr-4 pl-7">
                 <DialogTitle className="text-lg font-semibold">
@@ -99,7 +99,7 @@ export function InfoNavigation() {
               >
                 {siteLinks.map((section) => (
                   <div key={section.title}>
-                    <p className="mb-2 px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    <p className="mb-2 px-3 text-xs font-medium text-muted-foreground uppercase">
                       {section.title}
                     </p>
                     <ul>

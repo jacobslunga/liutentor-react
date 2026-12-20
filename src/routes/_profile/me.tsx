@@ -213,7 +213,7 @@ function AvatarUpload() {
         ) : (
           <div
             className={cn(
-              "relative flex size-30 items-center justify-center rounded-full border-4 text-5xl font-medium text-white sm:size-36",
+              "relative flex size-30 items-center justify-center rounded-full border-4 text-5xl font-medium text-avatar-foreground sm:size-36",
               uploading
                 ? "opacity-40"
                 : "transition-opacity group-hover:opacity-85",
@@ -226,7 +226,7 @@ function AvatarUpload() {
         )}
         {uploading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center">
-            <LoaderCircleIcon className="size-7 animate-spin text-white" />
+            <LoaderCircleIcon className="size-7 animate-spin text-avatar-foreground" />
           </div>
         )}
         <div className="absolute right-1 bottom-1 z-10 flex size-8 items-center justify-center rounded-full border bg-background">

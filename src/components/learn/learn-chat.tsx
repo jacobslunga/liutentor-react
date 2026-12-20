@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { m, useTransform } from "framer-motion";
+import { m } from "framer-motion";
 import { FolderIcon, PanelLeftIcon, SquarePenIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatDropOverlay } from "@/components/chat/chat-drop-overlay";
+import { useProfile } from "@/queries/profile";
 import { ChatInput, type ChatInputApi } from "@/components/chat/chat-input";
 import { ScrollToBottomButton } from "@/components/chat/scroll-to-bottom-button";
 import {
@@ -17,7 +18,6 @@ import { normalizeClipboardFile } from "@/lib/chat-attachments";
 import { useChatStore, useChatStoreApi, type Message } from "@/stores/chat";
 import { useStudyCourse } from "@/queries/study-courses";
 import {
-  sidebarWidth,
   useLearnSidebar,
   useVisibleSidebarWidth,
 } from "@/stores/learn-sidebar";
@@ -47,14 +47,6 @@ const pendingReply = (): Message => ({
   status: { step: "pending", message: "Svaret skrivs fortfarande..." },
 });
 
-const WELCOME_HEADINGS = [
-  "Vad vill du lära dig idag?",
-  "Vad vill du förstå bättre?",
-  "Vad står på studieplanen idag?",
-  "Vilken fråga börjar vi med?",
-  "Redo att reda ut något klurigt?",
-];
-
 export function LearnChat({
   conversationId,
   courseId = null,
@@ -63,9 +55,10 @@ export function LearnChat({
 
   courseId?: string | null;
 }) {
-  const [welcomeHeading] = useState(
-    () => WELCOME_HEADINGS[Math.floor(Math.random() * WELCOME_HEADINGS.length)],
-  );
+  const { firstName } = useProfile();
+  const welcomeHeading = firstName
+    ? `Kul att se dig, ${firstName}.`
+    : "Vad vill du lära dig idag?";
   const chatStore = useChatStoreApi();
   const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -88,20 +81,6 @@ export function LearnChat({
   const { send, cancelGeneration } = useLearnChat();
   const sidebar = useLearnSidebar();
   const visibleWidth = useVisibleSidebarWidth(sidebar.open);
-  const bodyInset = useTransform(
-    () => (visibleWidth.get() + sidebarWidth.get()) / 2,
-  );
-  const bodyWidth = useTransform(() => `calc(100% - ${sidebarWidth.get()}px)`);
-  // The body is narrowed and centered, so stretch scrollers over the space to
-  // its right to keep their scrollbar at the window edge.
-  const gutter = useTransform(
-    () => (sidebarWidth.get() - visibleWidth.get()) / 2,
-  );
-  const negativeGutter = useTransform(() => -gutter.get());
-  const scrollerStyle = sidebar.inline
-    ? { marginRight: negativeGutter, paddingRight: gutter }
-    : undefined;
-
   const [selection, setSelection] = useState({ id: conversationId, text: "" });
   const selectionContext = selection.id === currentId ? selection.text : "";
   const setSelectionContext = useCallback(
@@ -350,7 +329,7 @@ export function LearnChat({
       ref={inputRef}
       className="pointer-events-auto"
       contained={!hasMessages && !!courseId}
-      placeholder="Fråga vad som helst"
+      placeholder="Fråga LiU Tentor"
       welcome={!conversationId && !currentId && !hasMessages && !inCourse}
       courseMentions
       showDisclaimer={hasMessages}
@@ -386,19 +365,13 @@ export function LearnChat({
       </div>
     );
   } else if (!hasMessages && courseId) {
-    body = (
-      <CourseHome
-        courseId={courseId}
-        input={input}
-        scrollerStyle={scrollerStyle}
-      />
-    );
+    body = <CourseHome courseId={courseId} input={input} />;
   } else if (!hasMessages) {
     body = (
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto pb-[10vh]">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto pb-[7dvh]">
         <div className="w-full px-3 sm:px-4">
           <div className="chat-column chat-welcome-column mx-auto">
-            <h1 className="mb-8 text-center text-2xl font-normal sm:text-3xl">
+            <h1 className="mb-8 text-center text-2xl font-normal">
               {welcomeHeading}
             </h1>
           </div>
@@ -413,7 +386,6 @@ export function LearnChat({
           key={transcriptKey}
           ref={scrollRef}
           className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain"
-          style={scrollerStyle}
           onScroll={onScroll}
         >
           <ChatMessages
@@ -484,8 +456,7 @@ export function LearnChat({
       <m.div
         className="relative flex min-h-0 flex-1 flex-col"
         style={{
-          x: sidebar.inline ? bodyInset : 0,
-          width: sidebar.inline ? bodyWidth : "100%",
+          marginLeft: sidebar.inline ? visibleWidth : 0,
         }}
       >
         {body}

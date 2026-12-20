@@ -73,7 +73,7 @@ export function CourseMentionMenu({
       role="listbox"
       aria-label="Kurser"
       className={cn(
-        "absolute inset-x-0 bottom-full z-30 mb-2 animate-in overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg duration-150 fade-in-0 slide-in-from-bottom-1",
+        "absolute inset-x-0 bottom-full z-30 mb-2 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow duration-75 fade-in-0 motion-safe:animate-in",
         className,
       )}
     >

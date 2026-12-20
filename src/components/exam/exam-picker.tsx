@@ -38,7 +38,6 @@ interface ExamPickerProps {
   courseCode: string;
 
   children: React.ReactNode;
-  triggerClassName?: string;
   triggerSize?: "sm" | "default";
   align?: "start" | "center" | "end";
 }
@@ -48,7 +47,6 @@ export function ExamPicker({
   examId,
   courseCode,
   children,
-  triggerClassName,
   triggerSize = "default",
   align = "start",
 }: ExamPickerProps) {
@@ -85,12 +83,7 @@ export function ExamPicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size={triggerSize}
-          aria-label="Byt tenta"
-          className={triggerClassName}
-        >
+        <Button variant="outline" size={triggerSize} aria-label="Byt tenta">
           {children}
           <ChevronDownIcon
             className={cn(

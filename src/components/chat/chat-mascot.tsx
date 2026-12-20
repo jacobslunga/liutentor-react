@@ -92,7 +92,9 @@ export function ChatMascot({ className }: { className?: string }) {
             height="16"
             rx="1.5"
             className="origin-center transition-transform duration-150 [transform-box:fill-box] group-[.is-blinking]/mascot:scale-y-[0.12] motion-reduce:transition-none"
-            style={{ fill: "color-mix(in oklch, var(--brand) 45%, #000)" }}
+            style={{
+              fill: "color-mix(in oklch, var(--brand) 45%, var(--color-black))",
+            }}
           />
         ))}
       </g>

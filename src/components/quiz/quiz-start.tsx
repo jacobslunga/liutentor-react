@@ -72,7 +72,7 @@ export function QuizStart({
                   <ToggleGroupItem
                     key={level}
                     value={level}
-                    className="h-auto flex-col items-start gap-1.5 rounded-lg border bg-background px-3 py-3 text-left whitespace-normal transition-[border-color,background-color,box-shadow] hover:bg-muted/30 data-[state=on]:border-brand data-[state=on]:bg-brand/5 data-[state=on]:shadow-none"
+                    className="h-auto flex-col items-start gap-1.5 border bg-background px-3 py-3 text-left whitespace-normal transition-[border-color,background-color,box-shadow] hover:bg-muted/30 data-[state=on]:border-brand data-[state=on]:bg-brand/5 data-[state=on]:shadow-none"
                   >
                     <span className="flex items-center gap-2 text-sm font-medium">
                       <Icon className="size-4 text-muted-foreground group-data-[state=on]/toggle:text-brand" />

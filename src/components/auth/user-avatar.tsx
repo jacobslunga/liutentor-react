@@ -19,7 +19,7 @@ export function UserAvatar({
       )}
       <AvatarFallback
         className={cn(
-          "text-sm font-medium text-white",
+          "text-sm font-medium text-avatar-foreground",
           AVATAR_BG[avatarColor],
           fallbackClassName,
         )}

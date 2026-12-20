@@ -297,7 +297,7 @@ function PassRateTooltip({
   if (!active || !point) return null;
 
   return (
-    <div className="min-w-40 rounded-lg border bg-background px-3 py-2.5 text-xs shadow-xl">
+    <div className="min-w-40 rounded-lg border bg-background px-3 py-2.5 text-xs shadow">
       <div className="text-[10px] font-semibold text-muted-foreground uppercase">
         {dateFormatter.format(new Date(point.timestamp))}
       </div>

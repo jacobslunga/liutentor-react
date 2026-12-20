@@ -451,7 +451,7 @@ export function ChatInput({
     <IconButton
       type="button"
       variant="default"
-      className="size-9 [&_svg]:size-5"
+      className="size-9 rounded-full [&_svg]:size-5"
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
@@ -483,7 +483,7 @@ export function ChatInput({
             height: composerSize?.height ?? "auto",
           }}
           transition={resizeTransition}
-          className="relative overflow-hidden rounded-[27px] border border-input bg-card dark:bg-secondary"
+          className="relative overflow-hidden rounded-[27px] border border-border/60 bg-card shadow"
         >
           {/* Keep the controls anchored while the shell reveals its new height. */}
           <div ref={composerRef} className="absolute inset-x-0 bottom-0">
@@ -500,6 +500,7 @@ export function ChatInput({
                         <IconButton
                           type="button"
                           size="icon-xs"
+                          className="rounded-full"
                           aria-label="Ta bort kursanalys"
                           disabled={isLoading}
                           onClick={() => courseExamAnalysis.onChange(false)}
@@ -524,7 +525,7 @@ export function ChatInput({
                         type="button"
                         variant="ghost"
                         size="icon-xs"
-                        className="absolute top-1 right-1"
+                        className="absolute top-1 right-1 rounded-full"
                         aria-label="Ta bort citatet"
                         onClick={onClearSelectionContext}
                       >
@@ -559,6 +560,7 @@ export function ChatInput({
                           <IconButton
                             variant="ghost"
                             size="icon-sm"
+                            className="rounded-full"
                             aria-label={`Ta bort ${a.name}`}
                             onClick={() => removeAttachment(a.id)}
                           >
@@ -601,7 +603,7 @@ export function ChatInput({
                     <IconButton
                       type="button"
                       variant="ghost"
-                      className="size-9 p-0"
+                      className="size-9 rounded-full p-0"
                       aria-label="Lägg till i meddelandet"
                       hideTooltip
                       disabled={isLoading}
@@ -621,10 +623,10 @@ export function ChatInput({
                     align="start"
                     sideOffset={12}
                     collisionPadding={12}
-                    className="w-72 max-w-[calc(100vw-1.5rem)] rounded-xl p-1.5"
+                    className="w-72 max-w-[calc(100vw-1.5rem)] p-1.5"
                   >
                     <DropdownMenuItem
-                      className="gap-2.5 rounded-lg px-2.5 py-2.5"
+                      className="gap-2.5 px-2.5 py-2.5"
                       disabled={capacityReached}
                       onSelect={() => fileInputRef.current?.click()}
                     >
@@ -639,7 +641,7 @@ export function ChatInput({
                           onCheckedChange={(checked) =>
                             courseExamAnalysis.onChange(checked === true)
                           }
-                          className="items-start gap-2.5 rounded-lg py-2.5 pl-2.5"
+                          className="items-start gap-2.5 py-2.5 pl-2.5"
                         >
                           <BookOpenIcon className="mt-0.5" />
                           <span className="flex min-w-0 flex-col gap-0.5">
@@ -658,7 +660,7 @@ export function ChatInput({
                 {!hasInput && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground/60"
+                    className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground"
                   >
                     {placeholder}
                   </span>
@@ -737,7 +739,7 @@ export function ChatInput({
                 )}
                 {!mobile && (
                   <div className="hidden @min-[440px]:block">
-                    <ModelPicker />
+                    <ModelPicker welcome={welcome} />
                   </div>
                 )}
                 {sendButton}
@@ -777,7 +779,7 @@ function StopIcon() {
   return <span className="size-2.5 rounded-xs bg-current" aria-hidden />;
 }
 
-function ModelPicker() {
+function ModelPicker({ welcome }: { welcome: boolean }) {
   const { selectedModelId, selectedEffort, availableModels, availableEfforts } =
     useSelectedModel();
   const setSelectedModelId = useSettingsStore((s) => s.setSelectedModelId);
@@ -795,10 +797,11 @@ function ModelPicker() {
         <Button
           variant="ghost"
           size="sm"
+          className={cn("rounded-full", welcome && "text-base font-normal")}
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >
           {modelLabel} {effortLabel}
-          <ChevronDownIcon />
+          {!welcome && <ChevronDownIcon />}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end">
