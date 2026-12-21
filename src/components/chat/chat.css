@@ -60,6 +60,7 @@
 }
 
 .chat-prose .katex-display > .katex {
+  font-size: 1.3em;
   width: max-content;
   min-width: 100%;
   max-width: none;
@@ -147,7 +148,7 @@
   margin: 1.25rem 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-3xl);
-  background-color: color-mix(in srgb, var(--muted) 60%, var(--background));
+  background-color: var(--secondary);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -230,10 +231,6 @@
 .chat-prose .code-block pre.shiki,
 .chat-prose .code-block pre.shiki span {
   color: var(--shiki-light, var(--foreground));
-}
-
-.dark .chat-prose .code-block pre.shiki {
-  background-color: transparent !important;
 }
 
 .dark .chat-prose .code-block pre.shiki,

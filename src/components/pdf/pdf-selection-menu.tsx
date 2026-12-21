@@ -37,10 +37,10 @@ export function PdfSelectionMenu({
 
   return (
     <Button
-      variant="outline"
+      variant="secondary"
       disabled={isResolving}
       className={cn(
-        "pointer-events-auto absolute left-1/2 h-8 -translate-x-1/2 animate-in border-border/70 bg-popover px-2.5 text-sm font-normal whitespace-nowrap text-popover-foreground shadow duration-150 fade-in-0 select-none hover:bg-accent",
+        "pointer-events-auto absolute left-1/2 h-8 -translate-x-1/2 border-border/70 bg-popover px-2.5 text-sm font-normal whitespace-nowrap text-popover-foreground shadow select-none hover:bg-hover disabled:opacity-100",
         above ? "bottom-full mb-2" : "top-full mt-2",
       )}
       onPointerDown={(e) => e.stopPropagation()}

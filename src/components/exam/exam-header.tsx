@@ -47,7 +47,7 @@ export const ExamHeader = memo(function ExamHeader({
   const navigate = useNavigate();
 
   return (
-    <div className="viewer-header exam-header relative isolate flex h-12 w-full items-center justify-between px-4">
+    <div className="viewer-header relative isolate flex h-12 w-full items-center justify-between px-4">
       <div className="pointer-events-auto flex flex-row items-center justify-center gap-2">
         <IconButton
           variant="ghost"

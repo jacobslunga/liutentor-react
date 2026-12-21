@@ -286,7 +286,7 @@ export function DesktopExamView({
       className="relative flex h-dvh w-full flex-col overflow-hidden bg-background"
     >
       {isHeaderMounted && (
-        <div className="relative z-30 shrink-0">
+        <div className="absolute inset-x-0 top-0 z-30">
           <ExamHeader
             exams={exams}
             examId={examId}
@@ -300,7 +300,7 @@ export function DesktopExamView({
 
       <div
         ref={splitRowRef}
-        className="relative flex h-full min-h-0 flex-1 flex-row overflow-hidden"
+        className="relative isolate flex h-full min-h-0 flex-1 flex-row overflow-hidden"
       >
         <div
           className="relative isolate h-full min-w-0 overflow-hidden bg-background"
@@ -375,7 +375,6 @@ export function DesktopExamView({
         <SideOverlay
           visible={chatOpen}
           zIndex="z-50"
-          coverHeader
           overlayRef={registerOverlay}
           onResize={applyOverlayWidth}
           onResizeStart={() => (isOverlayResizing.current = true)}
@@ -400,7 +399,6 @@ export function DesktopExamView({
 function SideOverlay({
   visible,
   zIndex,
-  coverHeader = false,
   children,
   overlayRef,
   onResize,
@@ -409,14 +407,12 @@ function SideOverlay({
 }: {
   visible: boolean;
   zIndex: string;
-  coverHeader?: boolean;
   children: ReactNode;
   overlayRef: (el: HTMLElement | null) => (() => void) | undefined;
   onResize: (width: number) => void;
   onResizeStart: () => void;
   onResizeEnd: () => void;
 }) {
-  const isHeaderMounted = useExamViewStore((s) => s.isHeaderMounted);
   const [parked, setParked] = useState(!visible);
   if (visible && parked) setParked(false);
   const hidden = !visible && parked;
@@ -435,8 +431,7 @@ function SideOverlay({
           if (!visible) setParked(true);
         }}
         className={cn(
-          "fixed right-0 bottom-0 flex border-l bg-background shadow will-change-transform dark:shadow-none",
-          isHeaderMounted && !coverHeader ? "top-12" : "top-0",
+          "fixed inset-y-0 right-0 flex border-l bg-background shadow will-change-transform dark:shadow-none",
           zIndex,
         )}
       >
