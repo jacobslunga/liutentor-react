@@ -83,7 +83,12 @@ export function ExamPicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size={triggerSize} aria-label="Byt tenta">
+        <Button
+          variant="outline"
+          size={triggerSize}
+          className="dark:border-muted-foreground/35"
+          aria-label="Byt tenta"
+        >
           {children}
           <ChevronDownIcon
             className={cn(
@@ -93,13 +98,21 @@ export function ExamPicker({
           />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-auto gap-0 p-0">
+      <PopoverContent
+        align={align}
+        className="w-auto gap-0 p-0 dark:ring-muted-foreground/35 dark:ring-inset"
+      >
         <div className="flex items-center justify-between gap-3 border-b px-3 py-2">
           <span className="text-xs font-semibold">Alla tentor</span>
           <div className="flex items-center gap-1.5">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" aria-label="Sortera tentor">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="dark:border-muted-foreground/35"
+                  aria-label="Sortera tentor"
+                >
                   <DirectionIcon />
                   {sortBy === "date" ? "Datum" : "Godkänd"}
                 </Button>
@@ -152,6 +165,7 @@ export function ExamPicker({
                   key={exam.id}
                   type="button"
                   data-current={current}
+                  aria-current={current ? "page" : undefined}
                   className={cn(
                     "relative grid w-full grid-cols-[3.25rem_6.75rem_3.75rem_3.5rem_1rem] items-center gap-x-2 rounded-lg px-3 py-2 text-left text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     current

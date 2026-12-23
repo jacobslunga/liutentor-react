@@ -354,7 +354,7 @@ export default function ChatWindow({
             ref={transcriptRef}
             keepRowsMounted
             scrollRef={scrollRef}
-            className="pt-20 pb-6"
+            className="pt-20"
             onReplyToSelection={replyToSelection}
             onScrollDistanceChange={updateScrollDistance}
           />

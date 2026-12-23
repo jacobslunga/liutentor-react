@@ -120,7 +120,10 @@ function InlineSidebar({ open }: { open: boolean }) {
       inert={!open}
       className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-sidebar"
     >
-      <m.div style={{ width: sidebarWidth }} className="h-full">
+      <m.div
+        style={{ width: sidebarWidth }}
+        className="h-full border-r border-sidebar-border/50"
+      >
         <SidebarContent />
       </m.div>
       {open && (
@@ -173,7 +176,7 @@ function InlineSidebar({ open }: { open: boolean }) {
 }
 
 function SidebarContent() {
-  const { setOpen, closeDrawer, inline } = useLearnSidebar();
+  const { setOpen, closeDrawer } = useLearnSidebar();
   const navigate = useNavigate();
   const { conversationId } = useParams({ strict: false });
   const activeId = conversationId ?? null;
@@ -326,7 +329,7 @@ function SidebarContent() {
             <RouterLinkButton
               to="/chatt"
               variant="ghost"
-              className="h-9 w-full rounded-lg bg-primary/10 text-sm font-medium hover:bg-selected"
+              className="h-9 w-full justify-start rounded-lg bg-secondary px-2.5 text-sm font-normal hover:bg-hover"
               onClick={closeDrawer}
             >
               <SquarePenIcon />
@@ -350,7 +353,7 @@ function SidebarContent() {
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1 px-1 py-2">
               <AuthActions />
-              {!inline && <ChatSettingsMenu />}
+              <ChatSettingsMenu />
             </div>
           </>
         )}

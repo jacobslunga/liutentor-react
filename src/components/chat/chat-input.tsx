@@ -20,7 +20,7 @@ import {
   type Ref,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
-
+import { m, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import {
   acceptFiles,
@@ -98,6 +98,8 @@ interface ChatInputProps {
   selectionContext?: string;
   className?: string;
   placeholder?: string;
+  welcome?: boolean;
+  contained?: boolean;
 
   courseMentions?: boolean;
 
@@ -117,7 +119,8 @@ export function ChatInput({
   selectionContext,
   className,
   placeholder = "Fråga vad som helst",
-
+  welcome = false,
+  contained = false,
   courseMentions = false,
   courseExamAnalysis,
   onSend,
@@ -127,7 +130,8 @@ export function ChatInput({
   const chatStore = useChatStoreApi();
   const mobile = useMediaQuery(MOBILE_QUERY);
   const isLoading = useChatStore((s) => s.isLoading);
-
+  const shellRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const measurementRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -138,6 +142,16 @@ export function ChatInput({
   const [hasInput, setHasInput] = useState(initialText.length > 0);
   const [longLength, setLongLength] = useState(0);
   const [textHeight, setTextHeight] = useState(24);
+  const [expanded, setExpanded] = useState(false);
+  const [composerSize, setComposerSize] = useState<{
+    height: number;
+    expanded: boolean;
+    animate: boolean;
+  }>();
+  const reducedMotion = useReducedMotion();
+  const [resizeReady, setResizeReady] = useState(false);
+  const plusRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
   const [mention, setMention] = useState<{
     start: number;
     query: string;
@@ -153,6 +167,18 @@ export function ChatInput({
     !!selectionContext ||
     attachments.length > 0 ||
     !!courseExamAnalysis?.enabled;
+  const layoutKey = `${hasHeader}-${attachments.length}-${!!courseExamAnalysis?.enabled}`;
+  const resizeTransition =
+    reducedMotion || !resizeReady || !composerSize?.animate
+      ? { duration: 0 }
+      : { duration: 0.22, ease: [0.22, 1, 0.36, 1] as const };
+
+  // Apply the initial measurements immediately; only animate later resizes.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setResizeReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const renderMentionPills = (value: string) => {
     const layer = mentionLayerRef.current;
     if (!layer) return;
@@ -178,13 +204,28 @@ export function ChatInput({
   const measurePrompt = useCallback(() => {
     const textarea = textareaRef.current;
     const measurement = measurementRef.current;
-    if (!textarea || !measurement) return;
+    const composer = composerRef.current;
+    const plus = plusRef.current;
+    const controls = controlsRef.current;
+    if (!textarea || !measurement || !composer || !plus || !controls) return;
+
     const style = getComputedStyle(textarea);
     const padding =
       parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const grid = getComputedStyle(plus.parentElement!);
+    const fullWidth =
+      composer.clientWidth -
+      parseFloat(grid.paddingLeft) -
+      parseFloat(grid.paddingRight) -
+      padding;
+    const compactWidth = fullWidth - plus.offsetWidth - controls.offsetWidth;
     const lineHeight = parseFloat(style.lineHeight);
+    // Always test the compact width first so expanding cannot undo the wrap.
     measurement.value = textarea.value;
-    measurement.style.width = `${Math.max(1, textarea.clientWidth - padding)}px`;
+    measurement.style.width = `${Math.max(1, compactWidth)}px`;
+    const multiline = measurement.scrollHeight > lineHeight;
+    setExpanded(multiline);
+    if (multiline) measurement.style.width = `${Math.max(1, fullWidth)}px`;
     setTextHeight(
       Math.min(192, Math.max(lineHeight, measurement.scrollHeight)),
     );
@@ -284,13 +325,37 @@ export function ChatInput({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measurePrompt);
     });
-    if (textareaRef.current) observer.observe(textareaRef.current);
-
+    if (shellRef.current) observer.observe(shellRef.current);
+    if (controlsRef.current) observer.observe(controlsRef.current);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
   }, [measurePrompt]);
+
+  useLayoutEffect(() => {
+    const composer = composerRef.current;
+    if (!composer) return;
+
+    // Measure the natural content independently of the animated shell.
+    // Include the shell's one-pixel border on both sides.
+    const measure = () => {
+      const height = composer.offsetHeight + 2;
+      setComposerSize((previous) => {
+        if (previous?.height === height && previous.expanded === expanded)
+          return previous;
+        return {
+          height,
+          expanded,
+          animate: !expanded || previous?.expanded === false,
+        };
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(composer);
+    return () => observer.disconnect();
+  }, [layoutKey, textHeight, expanded]);
 
   const addFiles = (files: File[]) => {
     if (chatStore.getState().isLoading) return;
@@ -384,7 +449,7 @@ export function ChatInput({
     <IconButton
       type="button"
       variant="default"
-      className="size-9 rounded-xl shadow-sm [&_svg]:size-5"
+      className="size-9 rounded-full [&_svg]:size-5"
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
@@ -397,7 +462,8 @@ export function ChatInput({
   return (
     <form
       className={cn(
-        "chat-column mx-auto w-full min-w-0 shrink-0 px-4 sm:px-5",
+        "pointer-events-auto w-full",
+        contained ? "px-3" : "px-3 sm:px-4",
         className,
       )}
       onSubmit={(e) => {
@@ -405,11 +471,26 @@ export function ChatInput({
         submit();
       }}
     >
-      <div className="@container pointer-events-auto relative">
-        <div className="rounded-t-2xl bg-card shadow-lg ring-2 ring-foreground/15">
-          <div className="max-h-[55dvh] overflow-y-auto rounded-t-2xl pb-[env(safe-area-inset-bottom)]">
+      <div
+        ref={shellRef}
+        className={cn(
+          "@container relative mx-auto",
+          !contained && "chat-column",
+          !contained && (welcome ? "chat-welcome-column" : "px-4 sm:px-5"),
+        )}
+      >
+        <m.div
+          initial={false}
+          animate={{
+            height: composerSize?.height ?? "auto",
+          }}
+          transition={resizeTransition}
+          className="relative overflow-hidden rounded-[27px] border border-border/60 bg-card shadow"
+        >
+          {/* Keep the controls anchored while the shell reveals its new height. */}
+          <div ref={composerRef} className="absolute inset-x-0 bottom-0">
             {hasHeader && (
-              <div className="overflow-hidden">
+              <m.div className="overflow-hidden">
                 <div className="flex flex-col items-stretch gap-2 px-3 pt-3 pb-2">
                   {courseExamAnalysis?.enabled && (
                     <div className="flex items-center gap-2">
@@ -492,19 +573,92 @@ export function ChatInput({
                     </div>
                   )}
                 </div>
-              </div>
+              </m.div>
             )}
 
             <div
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-y-2 p-2 text-secondary-foreground"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center p-2"
               style={{
-                gridTemplateAreas: '"text text text" "plus . controls"',
+                gridTemplateAreas: expanded
+                  ? '"text text text" "plus . controls"'
+                  : '"plus text controls"',
               }}
             >
-              <div
-                className="relative min-w-0 text-foreground"
-                style={{ gridArea: "text" }}
+              <input
+                ref={fileInputRef}
+                type="file"
+                multiple
+                className="hidden"
+                accept={FILE_INPUT_ACCEPT}
+                onChange={(e) => {
+                  if (e.target.files) addFiles(Array.from(e.target.files));
+                  e.target.value = "";
+                }}
+              />
+              <m.div
+                ref={plusRef}
+                className="justify-self-start"
+                style={{ gridArea: "plus" }}
               >
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <IconButton
+                      type="button"
+                      variant="ghost"
+                      className="size-9 rounded-full p-0"
+                      aria-label="Lägg till i meddelandet"
+                      hideTooltip
+                      disabled={isLoading}
+                    >
+                      <svg
+                        className="size-6"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 4.125c.483 0 .875.392.875.875v6.125H19a.875.875 0 0 1 0 1.75h-6.125V19a.875.875 0 0 1-1.75 0v-6.125H5a.875.875 0 0 1 0-1.75h6.125V5c0-.483.392-.875.875-.875Z" />
+                      </svg>
+                    </IconButton>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    side="top"
+                    align="start"
+                    sideOffset={12}
+                    collisionPadding={12}
+                    className="w-72 max-w-[calc(100vw-1.5rem)] p-1.5"
+                  >
+                    <DropdownMenuItem
+                      className="gap-2.5 px-2.5 py-2.5"
+                      disabled={capacityReached}
+                      onSelect={() => fileInputRef.current?.click()}
+                    >
+                      <PaperclipIcon />
+                      Bifoga filer
+                    </DropdownMenuItem>
+                    {courseExamAnalysis && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuCheckboxItem
+                          checked={courseExamAnalysis.enabled}
+                          onCheckedChange={(checked) =>
+                            courseExamAnalysis.onChange(checked === true)
+                          }
+                          className="items-start gap-2.5 py-2.5 pl-2.5"
+                        >
+                          <BookOpenIcon className="mt-0.5" />
+                          <span className="flex min-w-0 flex-col gap-0.5">
+                            <span>Analysera kursens tentor</span>
+                            <span className="text-xs font-normal text-muted-foreground">
+                              För nästa meddelande
+                            </span>
+                          </span>
+                        </DropdownMenuCheckboxItem>
+                      </>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </m.div>
+              <m.div className="relative min-w-0" style={{ gridArea: "text" }}>
                 {!hasInput && (
                   <span
                     aria-hidden="true"
@@ -565,79 +719,10 @@ export function ChatInput({
                   }}
                   onKeyDown={onKeyDown}
                 />
-              </div>
+              </m.div>
 
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                className="hidden"
-                accept={FILE_INPUT_ACCEPT}
-                onChange={(e) => {
-                  if (e.target.files) addFiles(Array.from(e.target.files));
-                  e.target.value = "";
-                }}
-              />
-              <div className="justify-self-start" style={{ gridArea: "plus" }}>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <IconButton
-                      type="button"
-                      variant="ghost"
-                      className="size-9 rounded-full p-0"
-                      aria-label="Lägg till i meddelandet"
-                      hideTooltip
-                      disabled={isLoading}
-                    >
-                      <svg
-                        className="size-6"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <path d="M12 4.125c.483 0 .875.392.875.875v6.125H19a.875.875 0 0 1 0 1.75h-6.125V19a.875.875 0 0 1-1.75 0v-6.125H5a.875.875 0 0 1 0-1.75h6.125V5c0-.483.392-.875.875-.875Z" />
-                      </svg>
-                    </IconButton>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    side="top"
-                    align="start"
-                    sideOffset={12}
-                    collisionPadding={12}
-                    className="w-72 max-w-[calc(100vw-1.5rem)] p-1.5"
-                  >
-                    <DropdownMenuItem
-                      className="gap-2.5 px-2.5 py-2.5"
-                      disabled={capacityReached}
-                      onSelect={() => fileInputRef.current?.click()}
-                    >
-                      <PaperclipIcon />
-                      Bifoga filer
-                    </DropdownMenuItem>
-                    {courseExamAnalysis && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuCheckboxItem
-                          checked={courseExamAnalysis.enabled}
-                          onCheckedChange={(checked) =>
-                            courseExamAnalysis.onChange(checked === true)
-                          }
-                          className="items-start gap-2.5 py-2.5 pl-2.5"
-                        >
-                          <BookOpenIcon className="mt-0.5" />
-                          <span className="flex min-w-0 flex-col gap-0.5">
-                            <span>Analysera kursens tentor</span>
-                            <span className="text-xs font-normal text-muted-foreground">
-                              För nästa meddelande
-                            </span>
-                          </span>
-                        </DropdownMenuCheckboxItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-              <div
+              <m.div
+                ref={controlsRef}
                 className="flex shrink-0 items-center gap-1 justify-self-end"
                 style={{ gridArea: "controls" }}
               >
@@ -660,14 +745,15 @@ export function ChatInput({
                   </div>
                 )}
                 {sendButton}
-              </div>
+              </m.div>
             </div>
           </div>
-        </div>
+        </m.div>
+
         {mention && (
           <CourseMentionMenu
             ref={mentionMenuRef}
-            className="inset-x-2"
+            className={welcome ? undefined : "inset-x-4 sm:inset-x-5"}
             query={mention.query}
             onPick={pickMention}
             onClose={() => setMention(null)}
@@ -707,12 +793,11 @@ function ModelPicker() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="rounded-full"
+          className="gap-2 rounded-full font-normal"
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >
           {modelLabel} {effortLabel}
-          <ChevronDownIcon />
+          <ChevronDownIcon className="transition-transform group-aria-expanded/button:rotate-180 motion-reduce:transition-none" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end">

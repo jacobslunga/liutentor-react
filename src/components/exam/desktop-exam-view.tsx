@@ -431,7 +431,7 @@ function SideOverlay({
           if (!visible) setParked(true);
         }}
         className={cn(
-          "fixed inset-y-0 right-0 flex border-l bg-background shadow will-change-transform dark:shadow-none",
+          "fixed inset-y-0 right-0 flex border-l bg-background shadow will-change-transform",
           zIndex,
         )}
       >

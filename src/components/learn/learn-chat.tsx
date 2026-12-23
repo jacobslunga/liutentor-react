@@ -1,4 +1,3 @@
-import { ChatSettingsMenu } from "./chat-settings-menu";
 import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { m } from "framer-motion";
@@ -326,9 +325,11 @@ export function LearnChat({
     updateScrollDistance(el.scrollHeight - (el.scrollTop + el.clientHeight));
   }
 
+  const welcome = !hasMessages && !courseId;
   const input = (
     <ChatInput
       ref={inputRef}
+      welcome={welcome}
       placeholder="Fråga LiU Tentor"
       courseMentions
       selectionContext={selectionContext}
@@ -366,14 +367,14 @@ export function LearnChat({
     body = <CourseHome courseId={courseId} input={input} />;
   } else if (!hasMessages) {
     body = (
-      <>
-        <div className="chat-scroll flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pt-16">
-          <h1 className="my-auto text-center text-2xl font-normal text-balance wrap-anywhere">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-16 pb-24">
+        <div className="my-auto flex shrink-0 flex-col gap-8">
+          <h1 className="px-5 text-center text-2xl font-normal text-balance wrap-anywhere">
             {welcomeHeading}
           </h1>
+          {input}
         </div>
-        <ChatComposerOverlay>{input}</ChatComposerOverlay>
-      </>
+      </div>
     );
   } else {
     body = (
@@ -387,7 +388,7 @@ export function LearnChat({
           <ChatMessages
             ref={transcriptRef}
             scrollRef={scrollRef}
-            className="pt-20 pb-6"
+            className="pt-20"
             onReplyToSelection={replyToSelection}
             onScrollDistanceChange={updateScrollDistance}
             keepRowsMounted={keepRowsMounted}
@@ -412,60 +413,38 @@ export function LearnChat({
       {isOverDrop && <ChatDropOverlay />}
 
       <m.div
-        className="relative mt-3.5 flex min-h-0 flex-1 flex-col rounded-tl-xl border-t border-l border-sidebar-border bg-background"
+        className="relative flex min-h-0 flex-1 flex-col bg-background"
         style={{
           marginLeft: sidebar.inline ? visibleWidth : 0,
         }}
       >
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-          <div className="pointer-events-none relative flex h-9 items-center justify-between gap-2 pl-2">
-            <div className="flex min-w-0 items-center gap-1">
-              {!sidebar.open && (
-                <HeaderButton
-                  icon={PanelLeftIcon}
-                  label="Öppna sidopanelen"
-                  shortcut={SIDEBAR_SHORTCUT}
-                  onClick={() => sidebar.setOpen(true)}
-                />
-              )}
-              {loadState === "ready" && <CourseCrumb courseId={courseId} />}
-            </div>
-            <div className="pointer-events-auto relative -mt-px flex h-[calc(100%+1px)] shrink-0 items-center gap-1 self-start border-b border-sidebar-border bg-sidebar pt-px pr-3 text-sidebar-foreground">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 52 37"
-                preserveAspectRatio="none"
-                className="pointer-events-none absolute top-0 right-full h-[calc(100%+1px)] w-13"
-              >
-                <path
-                  d="M0 0H52V36.5C23 36.5 31 0.5 0 0.5Z"
-                  className="fill-sidebar"
-                />
-                <path
-                  d="M0 .5C31 .5 23 36.5 52 36.5"
-                  className="fill-none stroke-sidebar-border"
-                />
-              </svg>
-              {(!sidebar.open || !sidebar.inline) && (
-                <HeaderButton
-                  icon={SquarePenIcon}
-                  label="Ny chatt"
-                  onClick={() => {
-                    const course = chatStore.getState().currentCourseId;
-                    void navigate(
-                      course
-                        ? {
-                            to: "/chatt/kurs/$courseId",
-                            params: { courseId: course },
-                          }
-                        : { to: "/chatt" },
-                    );
-                  }}
-                />
-              )}
-              <ChatSettingsMenu header />
-            </div>
-          </div>
+        <div className="pointer-events-none absolute top-0 left-0 z-20 flex h-14 items-center gap-1 px-2">
+          {!sidebar.open && (
+            <HeaderButton
+              icon={PanelLeftIcon}
+              label="Öppna sidopanelen"
+              shortcut={SIDEBAR_SHORTCUT}
+              onClick={() => sidebar.setOpen(true)}
+            />
+          )}
+          {(!sidebar.open || !sidebar.inline) && (
+            <HeaderButton
+              icon={SquarePenIcon}
+              label="Ny chatt"
+              onClick={() => {
+                const course = chatStore.getState().currentCourseId;
+                void navigate(
+                  course
+                    ? {
+                        to: "/chatt/kurs/$courseId",
+                        params: { courseId: course },
+                      }
+                    : { to: "/chatt" },
+                );
+              }}
+            />
+          )}
+          {loadState === "ready" && <CourseCrumb courseId={courseId} />}
         </div>
 
         {body}
