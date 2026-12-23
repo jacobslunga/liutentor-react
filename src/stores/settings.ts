@@ -21,7 +21,7 @@ import {
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useUser } from "@/stores/auth";
 
-export const DEFAULT_CHAT_SIDEBAR_WIDTH = 330;
+export const DEFAULT_CHAT_SIDEBAR_WIDTH = 256;
 
 export type LayoutMode = "exam-with-facit" | "exam-only";
 
@@ -86,7 +86,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "liutentor-settings",
-      version: 7,
+      version: 8,
       partialize: ({
         selectedModelId: _selectedModelId,
         selectedEffort: _selectedEffort,
@@ -115,7 +115,7 @@ export const useSettingsStore = create<SettingsState>()(
         return {
           ...settings,
           chatSidebarWidth:
-            settings.chatSidebarWidth === 256
+            settings.chatSidebarWidth === 330
               ? DEFAULT_CHAT_SIDEBAR_WIDTH
               : (settings.chatSidebarWidth ?? DEFAULT_CHAT_SIDEBAR_WIDTH),
         };

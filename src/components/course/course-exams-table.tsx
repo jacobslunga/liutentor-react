@@ -122,11 +122,11 @@ export function CourseExamsTable({
               "border-b border-border bg-muted/50 py-1.5",
             )}
           >
-            <div className="text-xs text-muted-foreground">Tentamen</div>
-            <div className="text-center text-xs text-muted-foreground">
+            <div className="text-sm text-muted-foreground">Tentamen</div>
+            <div className="text-center text-sm text-muted-foreground">
               Facit
             </div>
-            <div className="text-right text-xs text-muted-foreground sm:pr-2.5">
+            <div className="text-right text-sm text-muted-foreground sm:pr-2.5">
               Godkänd
             </div>
             <Button
@@ -202,7 +202,7 @@ const ExamRow = memo(function ExamRow({
         "relative min-h-14 border-b border-border py-2 transition-colors last:border-0",
         checked
           ? "bg-selected hover:bg-selected-hover"
-          : "has-[>button:first-child:hover]:bg-muted/50",
+          : "has-[>button:first-child:hover]:bg-hover",
       )}
       onMouseEnter={checked === undefined ? prefetch : undefined}
     >
@@ -248,14 +248,14 @@ const ExamRow = memo(function ExamRow({
         <div className="flex min-w-0 flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-baseline">
           <time
             dateTime={exam.exam_date}
-            className="text-sm font-medium whitespace-nowrap tabular-nums"
+            className="font-medium whitespace-nowrap tabular-nums"
           >
             {exam.exam_date}
           </time>
           {label && (
             <span
               className={cn(
-                "text-xs wrap-anywhere text-muted-foreground",
+                "text-sm wrap-anywhere text-muted-foreground",
                 label === prefix && "font-mono",
               )}
             >

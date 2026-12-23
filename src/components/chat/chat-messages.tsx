@@ -278,9 +278,10 @@ export function ChatMessages({
       if (index < 0) return;
       const firstQuestion =
         messages.filter((m) => m.role === "user").length === 1;
-      reserveRef.current = firstQuestion
-        ? 0
-        : Math.max(parent.clientHeight - 120, 0);
+      const visibleHeight =
+        parent.clientHeight -
+        parseFloat(getComputedStyle(parent).paddingBottom);
+      reserveRef.current = firstQuestion ? 0 : Math.max(visibleHeight - 120, 0);
       setReserve(reserveRef.current);
       scrollToTarget(() => {
         if (firstQuestion) return 0;
@@ -288,10 +289,7 @@ export function ChatMessages({
           .getVirtualItems()
           .find((item) => item.index === index);
         if (item) {
-          const nextReserve = Math.max(
-            parent.clientHeight - item.size - 4 - 40,
-            0,
-          );
+          const nextReserve = Math.max(visibleHeight - item.size - 4 - 40, 0);
           if (nextReserve !== reserveRef.current) {
             reserveRef.current = nextReserve;
             setReserve(nextReserve);

@@ -1,13 +1,8 @@
 @import "katex/dist/katex.min.css";
 
-.chat-composer-backdrop {
-  background: linear-gradient(
-    to top,
-    var(--background) 0,
-    var(--background) 40%,
-    color-mix(in srgb, var(--background) 70%, transparent) 65%,
-    transparent 100%
-  );
+.chat-scroll {
+  padding-bottom: var(--composer-height, 0px);
+  scroll-padding-bottom: var(--composer-height, 0px);
 }
 
 .chat-column {
@@ -22,12 +17,8 @@
   max-width: clamp(38rem, 78%, 49rem);
 }
 
-.learn-chat .chat-welcome-column {
-  max-width: 48rem;
-}
-
 .chat-prose.prose {
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.7;
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);

@@ -1,3 +1,4 @@
+import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { Link } from "@tanstack/react-router";
 import { ChevronRightIcon, HistoryIcon, PlusIcon } from "lucide-react";
 import { CloseIcon as XIcon } from "@/components/shared/close-icon";
@@ -345,7 +346,7 @@ export default function ChatWindow({
 
       <div
         ref={scrollRef}
-        className="relative flex min-h-0 min-w-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain"
+        className="chat-scroll relative flex min-h-0 min-w-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain"
         onScroll={onScroll}
       >
         {hasMessages ? (
@@ -353,24 +354,19 @@ export default function ChatWindow({
             ref={transcriptRef}
             keepRowsMounted
             scrollRef={scrollRef}
-            className="pt-20 pb-36 sm:pb-44"
+            className="pt-20 pb-6"
             onReplyToSelection={replyToSelection}
             onScrollDistanceChange={updateScrollDistance}
           />
         ) : (
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-4 pb-28 text-center">
-            <div className="space-y-2">
-              <h2 className="text-2xl font-semibold">
-                Vad kan jag hjälpa till med?
-              </h2>
-              <p className="mx-auto max-w-70 text-sm leading-relaxed text-muted-foreground sm:max-w-md">
-                Ställ frågor om tentan eller få hjälp att förstå lösningarna.
-              </p>
-            </div>
+          <div className="my-auto w-full px-5 pt-16 pb-6 text-center">
+            <h2 className="text-2xl font-normal text-balance">
+              Vad kan jag hjälpa till med?
+            </h2>
             <Link
               to="/ai-policy"
               target="_blank"
-              className="mt-2 border-b border-transparent pb-0.5 text-2xs text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground"
+              className="mt-3 inline-block border-b border-transparent pb-0.5 text-2xs text-muted-foreground transition-colors hover:border-muted-foreground hover:text-foreground"
             >
               Läs vår AI-policy
             </Link>
@@ -378,14 +374,13 @@ export default function ChatWindow({
         )}
       </div>
 
-      <div className="chat-composer-backdrop pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center pt-12 pb-3 sm:pb-4">
+      <ChatComposerOverlay>
         <ScrollToBottomButton
           visible={showScrollBottom && hasMessages}
           onClick={scrollToLatest}
         />
         <ChatInput
           ref={inputRef}
-          className="pointer-events-auto"
           initialText={initialDraft.text}
           initialAttachments={initialDraft.attachments}
           courseExamAnalysis={{
@@ -397,7 +392,7 @@ export default function ChatWindow({
           onCancel={handleCancel}
           onClearSelectionContext={() => setSelectionContext("")}
         />
-      </div>
+      </ChatComposerOverlay>
 
       <ChatHistoryDialog onSelect={pinToBottom} />
     </div>

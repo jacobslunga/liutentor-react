@@ -18,7 +18,7 @@ export function ScrollToBottomButton({
       size="icon"
       variant="outline"
       className={cn(
-        "group absolute top-0 left-1/2 -translate-x-1/2 transform-gpu rounded-full bg-popover shadow transition-opacity duration-150 ease-out disabled:opacity-100 motion-reduce:transition-none dark:bg-popover dark:hover:bg-muted",
+        "group absolute -top-12 left-1/2 -translate-x-1/2 transform-gpu rounded-full bg-popover shadow transition-opacity duration-150 ease-out disabled:opacity-100 motion-reduce:transition-none dark:bg-popover dark:hover:bg-muted",
         shown
           ? "pointer-events-auto opacity-100"
           : "pointer-events-none opacity-0",

@@ -165,7 +165,7 @@ function NoExams({ courseCode }: { courseCode: string }) {
         <h1 className="text-2xl font-medium">
           Vi saknar tentor för {courseCode}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-muted-foreground">
           Har du en gammal tenta eller ett facit? Ladda upp den här så blir
           nästa student som söker på {courseCode} hjälpt direkt.
         </p>
@@ -208,12 +208,10 @@ function CourseContent({
           <h1 className="text-2xl leading-tight font-semibold wrap-break-word md:text-3xl">
             {course.courseName}
           </h1>
-          <span className="font-mono text-sm text-muted-foreground">
-            {courseCode}
-          </span>
+          <span className="font-mono text-muted-foreground">{courseCode}</span>
         </div>
 
-        <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+        <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
           <span>
             <span className="font-semibold text-foreground">
               {exams.length}
@@ -309,7 +307,7 @@ function SortMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" aria-label="Sortera tentor">
+        <Button variant="outline" aria-label="Sortera tentor">
           {sortBy === "date" ? "Datum" : "Godkänd"}
           <ChevronDownIcon />
         </Button>

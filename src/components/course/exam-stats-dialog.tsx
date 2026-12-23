@@ -52,8 +52,7 @@ export function ExamStatsDialog({
     >
       <Button
         variant="ghost"
-        size="sm"
-        className={cn("tabular-nums", passRateClass(passRate))}
+        className={cn("px-1 tabular-nums sm:px-2.5", passRateClass(passRate))}
         onClick={() => setOpen(true)}
       >
         {passRate.toFixed(1)}%

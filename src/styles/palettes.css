@@ -4,31 +4,31 @@
   color-scheme: light;
   --brand: oklch(0.6193 0.1154 172.06);
   --brand-foreground: oklch(1 0 0);
-  --background: var(--color-neutral-50);
-  --foreground: var(--color-neutral-950);
-  --card: var(--color-white);
+  --background: #fafbfb;
+  --foreground: #202426;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: var(--color-white);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
   --primary: var(--brand);
   --primary-foreground: oklch(from var(--primary) 0.985 0.002 h);
-  --secondary: var(--color-neutral-100);
-  --secondary-foreground: var(--color-neutral-900);
+  --secondary: #edf0ef;
+  --secondary-foreground: #38423f;
   --muted: var(--secondary);
-  --muted-foreground: var(--color-neutral-500);
-  --accent: var(--secondary);
+  --muted-foreground: #606967;
+  --accent: #dfe4e7;
   --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: var(--color-neutral-200);
-  --input: var(--border);
-  --ring: var(--color-neutral-400);
-  --chart-1: var(--color-neutral-300);
-  --chart-2: var(--color-neutral-500);
-  --chart-3: var(--color-neutral-600);
-  --chart-4: var(--color-neutral-700);
-  --chart-5: var(--color-neutral-800);
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
+  --border: #dee3e1;
+  --input: #d1d8d5;
+  --ring: oklch(from var(--brand) 0.55 0.105 h);
+  --chart-1: oklch(from var(--brand) 0.86 0.055 h);
+  --chart-2: oklch(from var(--brand) 0.75 0.09 h);
+  --chart-3: oklch(from var(--brand) 0.62 0.115 h);
+  --chart-4: oklch(from var(--brand) 0.51 0.094 h);
+  --chart-5: oklch(from var(--brand) 0.38 0.07 h);
+  --sidebar: #f1f4f3;
+  --sidebar-foreground: #323b38;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--accent);
@@ -41,31 +41,31 @@
   color-scheme: dark;
   --brand: oklch(0.8332 0.088 144.73);
   --brand-foreground: oklch(from var(--primary) 0.183 0.004 h);
-  --background: var(--color-black);
-  --foreground: var(--color-neutral-50);
-  --card: var(--color-neutral-900);
+  --background: #202124;
+  --foreground: #f6f6f7;
+  --card: #282a2d;
   --card-foreground: var(--foreground);
-  --popover: var(--color-neutral-900);
+  --popover: #2d2f32;
   --popover-foreground: var(--foreground);
   --primary: var(--brand);
   --primary-foreground: oklch(from var(--primary) 0.205 0.004 h);
-  --secondary: var(--color-neutral-800);
-  --secondary-foreground: var(--color-neutral-50);
+  --secondary: #2c2f32;
+  --secondary-foreground: #d9dcdf;
   --muted: var(--secondary);
-  --muted-foreground: var(--color-neutral-400);
-  --accent: var(--secondary);
+  --muted-foreground: #a9afb4;
+  --accent: #41454b;
   --accent-foreground: var(--secondary-foreground);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: var(--color-neutral-500);
-  --chart-1: var(--color-neutral-300);
-  --chart-2: var(--color-neutral-500);
-  --chart-3: var(--color-neutral-600);
-  --chart-4: var(--color-neutral-700);
-  --chart-5: var(--color-neutral-800);
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
+  --border: #36393d;
+  --input: #42464a;
+  --ring: oklch(from var(--brand) 0.73 0.085 h);
+  --chart-1: oklch(from var(--brand) 0.4 0.05 h);
+  --chart-2: oklch(from var(--brand) 0.52 0.075 h);
+  --chart-3: oklch(from var(--brand) 0.65 0.088 h);
+  --chart-4: oklch(from var(--brand) 0.76 0.09 h);
+  --chart-5: oklch(from var(--brand) 0.87 0.067 h);
+  --sidebar: #181a1c;
+  --sidebar-foreground: #e0e4e3;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
   --sidebar-accent: var(--accent);
@@ -437,6 +437,17 @@
   --tab-active: color-mix(in srgb, var(--muted), var(--foreground) 12%);
   --success: var(--color-emerald-400);
   --warning: var(--color-amber-400);
+}
+
+/* Keep selected rows distinct from neutral hover surfaces. */
+:root:is(:not([data-palette]), [data-palette="default"]) {
+  --interaction-selected: #d5eee3;
+  --interaction-selected-hover: #b9dfcf;
+}
+
+:root.dark:is(:not([data-palette]), [data-palette="default"]) {
+  --interaction-selected: #30483e;
+  --interaction-selected-hover: #405f50;
 }
 
 /* Course statistics */

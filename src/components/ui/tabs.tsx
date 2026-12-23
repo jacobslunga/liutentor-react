@@ -24,7 +24,7 @@ function Tabs({
 export const segmentedListClass =
   "inline-flex h-8 items-center rounded-full bg-accent dark:bg-muted";
 export const segmentedItemClass =
-  "inline-flex h-full items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 inset-ring-border data-[state=on]:inset-ring data-active:inset-ring data-[state=on]:bg-tab-active data-[state=on]:text-foreground data-active:bg-tab-active data-active:text-foreground [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex h-full items-center justify-center gap-1.5 rounded-full px-3 text-base font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 inset-ring-border data-[state=on]:inset-ring data-active:inset-ring data-[state=on]:bg-tab-active data-[state=on]:text-foreground data-active:bg-tab-active data-active:text-foreground [&_svg]:size-4 [&_svg]:shrink-0";
 
 const tabsListVariants = cva(
   "group/tabs-list w-fit justify-center text-muted-foreground group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col",
@@ -82,7 +82,7 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn("flex-1 outline-none", className)}
       {...props}
     />
   );

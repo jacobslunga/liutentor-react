@@ -83,7 +83,7 @@ export function ChatSidebar() {
         aria-label="Chattar och kurser"
         aria-hidden={!open}
         inert={!open}
-        className="fixed inset-y-0 left-0 z-50 w-[min(21rem,92vw)] bg-background"
+        className="fixed inset-y-0 left-0 z-50 w-[min(21rem,92vw)] bg-sidebar"
         initial={false}
         animate={{ x: open ? "0%" : "-100%" }}
       >
@@ -118,7 +118,7 @@ function InlineSidebar({ open }: { open: boolean }) {
       aria-label="Chattar och kurser"
       style={{ width: visibleWidth }}
       inert={!open}
-      className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-background"
+      className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-sidebar"
     >
       <m.div style={{ width: sidebarWidth }} className="h-full">
         <SidebarContent />
@@ -173,9 +173,9 @@ function InlineSidebar({ open }: { open: boolean }) {
 }
 
 function SidebarContent() {
-  const { setOpen, closeDrawer } = useLearnSidebar();
+  const { setOpen, closeDrawer, inline } = useLearnSidebar();
   const navigate = useNavigate();
-  const { conversationId, courseId } = useParams({ strict: false });
+  const { conversationId } = useParams({ strict: false });
   const activeId = conversationId ?? null;
   const [search, setSearch] = useState<string | null>(null);
   const { conversations, isPending, isError, isSignedIn, remove } =
@@ -234,7 +234,9 @@ function SidebarContent() {
             key={item.id}
             className={cn(
               "group relative flex items-center rounded-lg transition-colors",
-              item.id === activeId ? "bg-muted" : "hover:bg-muted",
+              item.id === activeId
+                ? "bg-selected hover:bg-selected-hover"
+                : "hover:bg-hover",
             )}
           >
             <Link
@@ -281,7 +283,7 @@ function SidebarContent() {
     );
 
   return (
-    <div className="flex h-full flex-col border-r border-border/50 bg-background">
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <header className="flex h-14 shrink-0 items-center gap-1 px-3">
         <Link to="/" className="mr-auto min-w-0 px-1">
           <Logo textClassName="truncate" />
@@ -324,10 +326,7 @@ function SidebarContent() {
             <RouterLinkButton
               to="/chatt"
               variant="ghost"
-              className={cn(
-                "h-9 w-full justify-start gap-2 font-normal",
-                !activeId && !courseId && "bg-muted",
-              )}
+              className="h-9 w-full rounded-lg bg-primary/10 text-sm font-medium hover:bg-selected"
               onClick={closeDrawer}
             >
               <SquarePenIcon />
@@ -351,7 +350,7 @@ function SidebarContent() {
             </p>
             <div className="flex flex-wrap items-center justify-between gap-1 px-1 py-2">
               <AuthActions />
-              <ChatSettingsMenu />
+              {!inline && <ChatSettingsMenu />}
             </div>
           </>
         )}

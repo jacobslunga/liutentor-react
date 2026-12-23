@@ -25,10 +25,7 @@ export function CourseSearchResults({
 
   if (items.length === 0) {
     return (
-      <p
-        role="status"
-        className="px-3 py-6 text-center text-sm text-muted-foreground"
-      >
+      <p role="status" className="px-3 py-6 text-center text-muted-foreground">
         {isSearching
           ? "Söker efter kursen…"
           : searchFailed
@@ -54,7 +51,7 @@ export function CourseSearchResults({
           role="option"
           aria-selected={item.code === active}
           className={cn(
-            "relative flex cursor-pointer items-center justify-between gap-2 rounded-md py-1.5 pr-2 pl-3 text-sm transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground",
+            "relative flex cursor-pointer items-center justify-between gap-2 rounded-md py-1.5 pr-2 pl-3 transition-colors duration-150 ease-out hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground",
 
             "before:absolute before:top-1/2 before:left-1 before:h-4 before:w-1 before:-translate-y-1/2 before:scale-y-0 before:rounded-full before:bg-brand before:opacity-0 before:transition-[scale,opacity] before:duration-150 before:ease-out aria-selected:before:scale-y-100 aria-selected:before:opacity-100 motion-reduce:before:transition-none",
           )}
@@ -64,7 +61,7 @@ export function CourseSearchResults({
             <span className="min-w-16 shrink-0 font-medium tabular-nums">
               {item.code}
             </span>
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="truncate text-sm text-muted-foreground">
               {item.name}
             </span>
           </span>

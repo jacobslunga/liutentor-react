@@ -1,3 +1,4 @@
+import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { Link } from "@tanstack/react-router";
 import { m } from "framer-motion";
@@ -49,29 +50,30 @@ export function CourseHome({
   }
 
   return (
-    <m.div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-1 pt-20 pb-16">
-        <div className="flex items-center gap-3 px-3">
-          <FolderIcon className="size-6 shrink-0 fill-brand text-brand" />
-          <h1 className="truncate text-2xl sm:text-3xl">{course.name}</h1>
+    <>
+      <m.div className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-1 pt-20 pb-16">
+          <div className="flex items-center gap-3 px-3">
+            <FolderIcon className="size-6 shrink-0 fill-brand text-brand" />
+            <h1 className="truncate text-2xl sm:text-3xl">{course.name}</h1>
+          </div>
+
+          <Tabs defaultValue="chats" className="px-3">
+            <TabsList variant="line" aria-label="Kursens innehåll">
+              <TabsTrigger value="chats">Chattar</TabsTrigger>
+              <TabsTrigger value="material">Material</TabsTrigger>
+            </TabsList>
+            <TabsContent value="chats" className="pt-3">
+              <CourseChats courseId={courseId} />
+            </TabsContent>
+            <TabsContent value="material" className="pt-3">
+              <CourseMaterial courseId={courseId} />
+            </TabsContent>
+          </Tabs>
         </div>
-
-        {input}
-
-        <Tabs defaultValue="chats" className="px-3">
-          <TabsList variant="line" aria-label="Kursens innehåll">
-            <TabsTrigger value="chats">Chattar</TabsTrigger>
-            <TabsTrigger value="material">Material</TabsTrigger>
-          </TabsList>
-          <TabsContent value="chats" className="pt-3">
-            <CourseChats courseId={courseId} />
-          </TabsContent>
-          <TabsContent value="material" className="pt-3">
-            <CourseMaterial courseId={courseId} />
-          </TabsContent>
-        </Tabs>
-      </div>
-    </m.div>
+      </m.div>
+      <ChatComposerOverlay>{input}</ChatComposerOverlay>
+    </>
   );
 }
 

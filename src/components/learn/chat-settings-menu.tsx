@@ -1,4 +1,10 @@
-import { MonitorIcon, MoonIcon, SettingsIcon, SunIcon } from "lucide-react";
+import {
+  MonitorIcon,
+  MoonIcon,
+  SettingsIcon,
+  SlidersHorizontalIcon,
+  SunIcon,
+} from "lucide-react";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
@@ -20,7 +26,7 @@ const THEMES = [
   { value: "system", label: "System", Icon: MonitorIcon },
 ] as const;
 
-export function ChatSettingsMenu() {
+export function ChatSettingsMenu({ header = false }: { header?: boolean }) {
   const { theme = "system", setTheme } = useTheme();
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -29,11 +35,11 @@ export function ChatSettingsMenu() {
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <IconButton className="shrink-0" aria-label="Inställningar">
-            <SettingsIcon />
+            {header ? <SlidersHorizontalIcon /> : <SettingsIcon />}
           </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
-          side="right"
+          side={header ? "bottom" : "right"}
           align="end"
           className="w-64"
           onCloseAutoFocus={(event) => {
