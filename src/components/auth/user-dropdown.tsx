@@ -1,13 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowsClockwiseIcon,
-  ChatIcon,
   GearIcon,
-  InfoIcon,
   MonitorIcon,
   MoonIcon,
   PaletteIcon,
-  QuestionIcon,
   SignOutIcon,
   SunIcon,
   UserIcon,
