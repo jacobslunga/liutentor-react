@@ -385,6 +385,7 @@ export default function ChatWindow({
         />
         <ChatInput
           ref={inputRef}
+          showDisclaimer={hasMessages}
           initialText={initialDraft.text}
           initialAttachments={initialDraft.attachments}
           courseExamAnalysis={{

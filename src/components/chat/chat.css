@@ -1,8 +1,15 @@
 @import "katex/dist/katex.min.css";
 
 .chat-scroll {
-  padding-bottom: var(--composer-height, 0px);
-  scroll-padding-bottom: var(--composer-height, 0px);
+  --chat-scroll-bottom: calc(
+    var(--composer-height, 0px) + var(--chat-composer-gap, 0px)
+  );
+  padding-bottom: var(--chat-scroll-bottom);
+  scroll-padding-bottom: var(--chat-scroll-bottom);
+}
+
+.chat-transcript-scroll {
+  --chat-composer-gap: 1.5rem;
 }
 
 .chat-column {
@@ -17,13 +24,17 @@
   max-width: clamp(38rem, 78%, 49rem);
 }
 
+.learn-chat .chat-transcript-column {
+  max-width: clamp(36rem, 76%, 47rem);
+}
+
 .learn-chat .chat-welcome-column {
   max-width: 41rem;
 }
 
 .chat-prose.prose {
-  font-size: 1rem;
-  line-height: 1.7;
+  font-size: 0.9375rem;
+  line-height: 1.55;
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);
   --tw-prose-lead: var(--muted-foreground);
@@ -80,6 +91,22 @@
 
 .chat-prose eq > .katex {
   flex: none;
+}
+
+.chat-prose > div > :where(p, ul, ol) {
+  margin-block: 0.8em;
+}
+
+.chat-prose > div > :where(h2, h3, h4) {
+  margin-block: 1.3em 0.55em;
+}
+
+.chat-prose > div:first-child > :first-child {
+  margin-block-start: 0;
+}
+
+.chat-prose > div:last-child > :last-child {
+  margin-block-end: 0;
 }
 
 .chat-prose p,

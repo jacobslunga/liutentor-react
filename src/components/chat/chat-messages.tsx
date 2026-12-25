@@ -583,7 +583,7 @@ export function ChatMessages({
       <div
         ref={rootRef}
         className={cn(
-          "chat-column mx-auto w-full min-w-0 shrink-0 px-4 sm:px-5",
+          "chat-column chat-transcript-column mx-auto w-full min-w-0 shrink-0 px-4 sm:px-5",
           responseFont === "sans" && "[--response-font:var(--font-sans)]",
           className,
         )}
@@ -629,11 +629,6 @@ export function ChatMessages({
           </div>
         </div>
       </div>
-      {ids.length > 0 && (
-        <p className="mt-auto shrink-0 px-4 pt-4 pb-2 text-center text-2xs leading-4 text-muted-foreground">
-          AI kan göra misstag. Kontrollera svar.
-        </p>
-      )}
       {popover && (
         <SelectionPopover x={popover.x} y={popover.y} onReply={reply} />
       )}
@@ -679,7 +674,7 @@ const MessageRow = memo(function MessageRow({
         data-role="user"
         className="group/message chat-row flex min-w-0 scroll-mt-20 flex-col items-end pt-2"
       >
-        <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-2 rounded-xl bg-primary/10 px-3 py-2 sm:max-w-[75%]">
+        <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-2 rounded-xl bg-primary/10 px-3 py-2 sm:max-w-[75%] dark:bg-secondary">
           {message.selectionContext && (
             <div className="line-clamp-3 border-l-2 border-foreground/30 pl-3 text-sm text-muted-foreground">
               "<SelectionQuote text={message.selectionContext} />"
@@ -727,7 +722,7 @@ const MessageRow = memo(function MessageRow({
         </div>
       )}
       {message.content && (
-        <div className="chat-prose prose prose-sm w-full max-w-none min-w-0 font-chat sm:prose-base dark:prose-invert prose-headings:font-semibold prose-h1:text-xl sm:prose-h1:text-2xl prose-h2:text-lg sm:prose-h2:text-xl prose-h3:text-base sm:prose-h3:text-lg prose-h4:text-sm sm:prose-h4:text-base prose-h5:text-sm prose-h6:text-xs prose-strong:font-semibold prose-li:marker:text-foreground [&>div:first-child>:first-child]:mt-0 [&>div:last-child>:last-child]:mb-0">
+        <div className="chat-prose prose prose-sm w-full max-w-none min-w-0 font-chat sm:prose-base dark:prose-invert prose-headings:font-semibold prose-h1:text-xl sm:prose-h1:text-2xl prose-h2:text-lg sm:prose-h2:text-xl prose-h3:text-base sm:prose-h3:text-lg prose-h4:text-sm sm:prose-h4:text-base prose-h5:text-sm prose-h6:text-xs prose-strong:font-semibold prose-li:marker:text-foreground">
           <MarkdownBlocks content={message.content} />
         </div>
       )}

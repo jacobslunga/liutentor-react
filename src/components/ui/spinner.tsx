@@ -1,7 +1,10 @@
 import { cn } from "@/lib/utils";
 import { CircleNotchIcon } from "@/components/icons";
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+function Spinner({
+  className,
+  ...props
+}: React.ComponentProps<typeof CircleNotchIcon>) {
   return (
     <CircleNotchIcon
       data-slot="spinner"

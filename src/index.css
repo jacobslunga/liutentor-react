@@ -4,7 +4,6 @@
 @import "@earendil-works/elanor-fonts/niphra-serif.css";
 @import "@earendil-works/elanor-fonts/niphra-mono.css";
 @import "./styles/app.css";
-@import "./styles/palettes.css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -145,7 +144,72 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.6193 0.1154 172.06);
+  --primary-foreground: oklch(0.982 0.018 155.826);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* App-specific roles derived from the theme. */
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --overlay: var(--color-black);
+  --avatar-foreground: var(--color-white);
+  --success: var(--color-emerald-600);
+  --warning: var(--color-amber-600);
+  --tab-list: var(--muted);
+  --tab-border: var(--border);
+  --tab-active: var(--card);
+  --interaction-hover: var(--accent);
+  --interaction-selected: color-mix(
+    in oklab,
+    var(--accent),
+    var(--foreground) 7%
+  );
+  --interaction-selected-hover: color-mix(
+    in oklab,
+    var(--accent),
+    var(--foreground) 12%
+  );
+  --interaction-selection-border: var(--ring);
+  --chat-composer: var(--card);
+  --chat-composer-border: var(--border);
+
+  /* Grade shades follow the brand hue. */
+  --grade-vg: oklch(from var(--brand) 0.36 0.07 h);
+  --grade-5: oklch(from var(--brand) 0.44 0.088 h);
+  --grade-4: oklch(from var(--brand) 0.54 0.11 h);
+  --grade-3: oklch(from var(--brand) 0.64 0.115 h);
+  --grade-g: oklch(from var(--brand) 0.76 0.09 h);
+  --grade-u: oklch(from var(--brand) 0.89 0.045 h);
 }
 
 @layer base {
@@ -156,7 +220,7 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply bg-background font-sans;
+    @apply bg-background font-sans antialiased;
     letter-spacing: 0;
   }
   /* Tailwind is rem-based, so raising the root size scales the whole UI
@@ -185,4 +249,54 @@
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(to bottom, var(--background), transparent);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #191919;
+  --foreground: #ededed;
+  --card: #252525;
+  --card-foreground: var(--foreground);
+  --popover: #252525;
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.8332 0.088 144.73);
+  --primary-foreground: oklch(from var(--primary) 0.183 0.004 h);
+  --secondary: #252525;
+  --secondary-foreground: var(--foreground);
+  --muted: #2a2a2a;
+  --muted-foreground: #ababab;
+  --accent: #303030;
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: #303030;
+  --input: #404040;
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: #1f1f1f;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: oklch(0.556 0 0);
+
+  --interaction-selected: #404040;
+  --interaction-selected-hover: #484848;
+  --chat-composer: #303030;
+  --chat-composer-border: #404040;
+
+  --success: var(--color-emerald-400);
+  --warning: var(--color-amber-400);
+
+  --grade-vg: oklch(from var(--brand) 0.93 0.06 h);
+  --grade-5: oklch(from var(--brand) 0.85 0.088 h);
+  --grade-4: oklch(from var(--brand) 0.75 0.09 h);
+  --grade-3: oklch(from var(--brand) 0.65 0.088 h);
+  --grade-g: oklch(from var(--brand) 0.56 0.07 h);
+  --grade-u: oklch(from var(--brand) 0.44 0.045 h);
 }

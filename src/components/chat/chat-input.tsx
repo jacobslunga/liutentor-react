@@ -6,6 +6,7 @@ import {
   FileTextIcon,
   ImageIcon,
   PaperclipIcon,
+  PlusIcon,
   XIcon,
 } from "@/components/icons";
 import {
@@ -104,6 +105,7 @@ interface ChatInputProps {
   placeholder?: string;
   welcome?: boolean;
   contained?: boolean;
+  showDisclaimer?: boolean;
 
   courseMentions?: boolean;
 
@@ -125,6 +127,7 @@ export function ChatInput({
   placeholder = "Fråga vad som helst",
   welcome = false,
   contained = false,
+  showDisclaimer = false,
   courseMentions = false,
   courseExamAnalysis,
   onSend,
@@ -134,8 +137,8 @@ export function ChatInput({
   const chatStore = useChatStoreApi();
   const mobile = useMediaQuery(MOBILE_QUERY);
   const isLoading = useChatStore((s) => s.isLoading);
-  const shellRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
+  const promptGridRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const measurementRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -145,7 +148,10 @@ export function ChatInput({
   const [hasText, setHasText] = useState(!!initialText.trim());
   const [hasInput, setHasInput] = useState(initialText.length > 0);
   const [longLength, setLongLength] = useState(0);
-  const [textHeight, setTextHeight] = useState(24);
+  const [{ textHeight, multiline }, setPromptSize] = useState({
+    textHeight: 24,
+    multiline: false,
+  });
   const [composerSize, setComposerSize] = useState<{
     height: number;
     layoutKey: string;
@@ -205,16 +211,43 @@ export function ChatInput({
   const measurePrompt = useCallback(() => {
     const textarea = textareaRef.current;
     const measurement = measurementRef.current;
-    if (!textarea || !measurement) return;
+    const grid = promptGridRef.current;
+    if (!textarea || !measurement || !grid) return;
 
     const style = getComputedStyle(textarea);
+    const gridStyle = getComputedStyle(grid);
     const padding =
       parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
     const lineHeight = parseFloat(style.lineHeight);
-    measurement.value = textarea.value;
-    measurement.style.width = `${Math.max(1, textarea.offsetWidth - padding)}px`;
-    setTextHeight(
-      Math.min(192, Math.max(lineHeight, measurement.scrollHeight)),
+    // Measure against the middle track even when expanded, so widening the
+    // prompt doesn't make it immediately collapse when a draft first wraps.
+    const [, middleTrack] = gridStyle.gridTemplateColumns.split(/\s+/);
+    const compactWidth = parseFloat(middleTrack);
+    if (!compactWidth) return;
+    const fullWidth =
+      grid.clientWidth -
+      parseFloat(gridStyle.paddingLeft) -
+      parseFloat(gridStyle.paddingRight);
+    measurement.value = textarea.value.endsWith("\n")
+      ? `${textarea.value}\u200b`
+      : textarea.value;
+    const measureAtWidth = (width: number) => {
+      measurement.style.width = `${Math.max(1, width - padding)}px`;
+      return measurement.scrollHeight;
+    };
+    const compactHeight = measureAtWidth(compactWidth);
+    const multiline = compactHeight > lineHeight + 1;
+    const textHeight = Math.min(
+      192,
+      Math.max(
+        lineHeight,
+        multiline ? measureAtWidth(fullWidth) : compactHeight,
+      ),
+    );
+    setPromptSize((previous) =>
+      previous.textHeight === textHeight && previous.multiline === multiline
+        ? previous
+        : { textHeight, multiline },
     );
   }, []);
 
@@ -312,9 +345,11 @@ export function ChatInput({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(measurePrompt);
     });
-    if (shellRef.current) observer.observe(shellRef.current);
+    if (promptGridRef.current) observer.observe(promptGridRef.current);
+    document.fonts.addEventListener("loadingdone", measurePrompt);
     return () => {
       observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", measurePrompt);
       cancelAnimationFrame(frame);
     };
   }, [measurePrompt]);
@@ -345,7 +380,7 @@ export function ChatInput({
     const observer = new ResizeObserver(measure);
     observer.observe(composer);
     return () => observer.disconnect();
-  }, [layoutKey, textHeight]);
+  }, [layoutKey, textHeight, multiline]);
 
   const addFiles = (files: File[]) => {
     if (chatStore.getState().isLoading) return;
@@ -439,7 +474,10 @@ export function ChatInput({
     <IconButton
       type="button"
       variant="default"
-      className="size-9 [&_svg]:size-5"
+      className={cn(
+        "col-start-3 rounded-lg",
+        multiline ? "row-start-2" : "row-start-1",
+      )}
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
@@ -462,7 +500,6 @@ export function ChatInput({
       }}
     >
       <div
-        ref={shellRef}
         className={cn(
           "relative mx-auto",
           !contained && "chat-column",
@@ -475,7 +512,7 @@ export function ChatInput({
             height: composerSize?.height ?? "auto",
           }}
           transition={resizeTransition}
-          className="relative overflow-hidden rounded-2xl border border-border bg-card"
+          className="relative overflow-hidden rounded-2xl border border-(--chat-composer-border) bg-(--chat-composer)"
         >
           {/* Keep the controls anchored while the shell reveals its new height. */}
           <div ref={composerRef} className="absolute inset-x-0 bottom-0">
@@ -566,70 +603,10 @@ export function ChatInput({
               </m.div>
             )}
 
-            <div className={cn("relative mx-2 min-w-0", !hasHeader && "mt-2")}>
-              {!hasInput && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground"
-                >
-                  {placeholder}
-                </span>
-              )}
-              {courseMentions && (
-                <div
-                  ref={mentionLayerRef}
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 overflow-hidden py-1 pr-2 pl-2 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
-                />
-              )}
-              <textarea
-                ref={textareaRef}
-                defaultValue={initialText}
-                rows={1}
-                aria-label="Meddelande"
-                className="relative block max-h-52 w-full resize-none border-0 bg-transparent px-2 py-1 text-base leading-6 text-foreground outline-none placeholder:text-foreground"
-                style={{
-                  height: textHeight + 8,
-                  overflowY: textHeight >= 192 ? "auto" : "hidden",
-                }}
-                onInput={(e) => {
-                  syncTextState(e.currentTarget.value);
-                  syncMention(e.currentTarget);
-                  measurePrompt();
-                }}
-                onPaste={(event) => {
-                  if (
-                    event.defaultPrevented ||
-                    event.clipboardData.files.length
-                  )
-                    return;
-                  const text = formattedClipboardText(
-                    event.clipboardData.getData("text/html"),
-                  );
-                  if (!text) return;
-                  event.preventDefault();
-                  const textarea = event.currentTarget;
-                  replaceRange(
-                    textarea.selectionStart,
-                    textarea.selectionEnd,
-                    text,
-                  );
-                  syncTextState(textarea.value);
-                  syncMention(textarea);
-                  measurePrompt();
-                }}
-                onSelect={(e) => syncMention(e.currentTarget)}
-                onBlur={() => setMention(null)}
-                onScroll={(e) => {
-                  if (mentionLayerRef.current)
-                    mentionLayerRef.current.scrollTop =
-                      e.currentTarget.scrollTop;
-                }}
-                onKeyDown={onKeyDown}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-2 px-2 pb-2">
+            <div
+              ref={promptGridRef}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-1 px-2 py-1.5"
+            >
               <input
                 ref={fileInputRef}
                 type="file"
@@ -646,19 +623,15 @@ export function ChatInput({
                   <IconButton
                     type="button"
                     variant="ghost"
-                    className="size-9 p-0"
+                    className={cn(
+                      "col-start-1",
+                      multiline ? "row-start-2" : "row-start-1",
+                    )}
                     aria-label="Lägg till i meddelandet"
                     hideTooltip
                     disabled={isLoading}
                   >
-                    <svg
-                      className="size-6"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 4.125c.483 0 .875.392.875.875v6.125H19a.875.875 0 0 1 0 1.75h-6.125V19a.875.875 0 0 1-1.75 0v-6.125H5a.875.875 0 0 1 0-1.75h6.125V5c0-.483.392-.875.875-.875Z" />
-                    </svg>
+                    <PlusIcon className="size-5" />
                   </IconButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -699,26 +672,97 @@ export function ChatInput({
                 </DropdownMenuContent>
               </DropdownMenu>
 
-              <div className="flex min-w-0 items-center gap-1">
-                {longLength > 0 && (
+              <div
+                className={cn(
+                  "relative row-start-1 min-w-0",
+                  multiline ? "col-span-full" : "col-start-2",
+                )}
+              >
+                {!hasInput && (
                   <span
-                    className={cn(
-                      "text-2xs",
-                      tooLong
-                        ? "font-medium text-destructive"
-                        : "text-muted-foreground",
-                    )}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground"
                   >
-                    {longLength.toLocaleString("sv-SE")} /{" "}
-                    {MAX_LENGTH.toLocaleString("sv-SE")}
+                    {placeholder}
                   </span>
                 )}
-                {!mobile && <ModelPicker />}
-                {sendButton}
+                {courseMentions && (
+                  <div
+                    ref={mentionLayerRef}
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 overflow-hidden px-2 py-1 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
+                  />
+                )}
+                <textarea
+                  ref={textareaRef}
+                  defaultValue={initialText}
+                  rows={1}
+                  aria-label="Meddelande"
+                  className="relative block max-h-52 w-full resize-none border-0 bg-transparent px-2 py-1 text-base leading-6 text-foreground outline-none"
+                  style={{
+                    height: textHeight + 8,
+                    overflowY: textHeight >= 192 ? "auto" : "hidden",
+                  }}
+                  onInput={(e) => {
+                    syncTextState(e.currentTarget.value);
+                    syncMention(e.currentTarget);
+                    measurePrompt();
+                  }}
+                  onPaste={(event) => {
+                    if (
+                      event.defaultPrevented ||
+                      event.clipboardData.files.length
+                    )
+                      return;
+                    const text = formattedClipboardText(
+                      event.clipboardData.getData("text/html"),
+                    );
+                    if (!text) return;
+                    event.preventDefault();
+                    const textarea = event.currentTarget;
+                    replaceRange(
+                      textarea.selectionStart,
+                      textarea.selectionEnd,
+                      text,
+                    );
+                    syncTextState(textarea.value);
+                    syncMention(textarea);
+                    measurePrompt();
+                  }}
+                  onSelect={(e) => syncMention(e.currentTarget)}
+                  onBlur={() => setMention(null)}
+                  onScroll={(e) => {
+                    if (mentionLayerRef.current)
+                      mentionLayerRef.current.scrollTop =
+                        e.currentTarget.scrollTop;
+                  }}
+                  onKeyDown={onKeyDown}
+                />
               </div>
+              {sendButton}
             </div>
           </div>
         </m.div>
+
+        {(showDisclaimer || longLength > 0 || !mobile) && (
+          <div className="mt-1 flex min-h-6 flex-wrap items-center gap-x-2 px-1 text-xs text-muted-foreground">
+            {showDisclaimer && <p>AI kan göra misstag. Kontrollera svar.</p>}
+            <div className="ml-auto flex items-center gap-2">
+              {longLength > 0 && (
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    tooLong && "font-medium text-destructive",
+                  )}
+                >
+                  {longLength.toLocaleString("sv-SE")} /{" "}
+                  {MAX_LENGTH.toLocaleString("sv-SE")}
+                </span>
+              )}
+              {!mobile && <ModelPicker />}
+            </div>
+          </div>
+        )}
 
         {mention && (
           <CourseMentionMenu
@@ -763,8 +807,8 @@ function ModelPicker() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="h-9 gap-2"
+          size="xs"
+          className="text-muted-foreground"
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >
           {modelLabel} {effortLabel}

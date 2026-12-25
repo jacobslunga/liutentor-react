@@ -14,6 +14,15 @@ export const SIDEBAR_INLINE_QUERY = "(min-width: 768px)";
 
 const useDrawerStore = create<{ open: boolean }>(() => ({ open: false }));
 
+// Keep the disclosure state when switching between the drawer and inline panel.
+export const useSidebarHistoryStore = create<{
+  open: boolean;
+  toggle: () => void;
+}>((set) => ({
+  open: true,
+  toggle: () => set((state) => ({ open: !state.open })),
+}));
+
 export const sidebarWidth = motionValue(
   useSettingsStore.getState().chatSidebarWidth,
 );

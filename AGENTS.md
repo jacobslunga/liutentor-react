@@ -45,8 +45,8 @@ course study material, and user accounts.
   User messages and chat UI stay in `font-sans`.
   Features also have local CSS where needed.
   Use existing tokens and the `cn` helper in `src/lib/utils.ts`.
-  The app has one palette, with light and dark modes, defined in
-  `src/styles/palettes.css`; there is no palette picker. Grade colors are
+  The app uses shadcn Neutral with custom primary colors and a reference-matched
+  dark palette in `src/index.css`; there is no palette picker. Grade colors are
   shades of `--brand` (`--grade-*`). Components use semantic tokens (`bg-hover`, `bg-selected`,
   `bg-selected-hover`) for interactive states instead of raw colors or foreground
   opacity blends.
@@ -55,8 +55,9 @@ course study material, and user accounts.
 - **PDFs:** EmbedPDF and its plugins render and manage exam documents.
 - **Chat content:** Markdown-it, DOMPurify, KaTeX/texmath, and Shiki handle
   Markdown, sanitization, math, and syntax highlighting.
-- **Icons:** Phosphor. Import from `@/components/icons`, not the package directly;
-  add new icons to that file. Defaults are set by `IconContext` in `src/main.tsx`.
+- **Icons:** Tabler. Import icon components from `@/components/icons`,
+  not the packages directly; add new icons there. Icons are hidden from assistive
+  technology by default unless a call site overrides `aria-hidden`.
 - **Other UI tools:** Framer Motion, Recharts, and Sonner.
 
 ## Services and hosting

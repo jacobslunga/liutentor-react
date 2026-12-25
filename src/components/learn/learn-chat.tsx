@@ -2,7 +2,7 @@ import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { m } from "framer-motion";
 import {
-  FolderIcon,
+  FolderFilledIcon,
   NotePencilIcon,
   SidebarSimpleIcon,
 } from "@/components/icons";
@@ -334,6 +334,7 @@ export function LearnChat({
     <ChatInput
       ref={inputRef}
       welcome={welcome}
+      showDisclaimer={hasMessages}
       placeholder="Fråga LiU Tentor"
       courseMentions
       selectionContext={selectionContext}
@@ -386,7 +387,7 @@ export function LearnChat({
         <m.div
           key={transcriptKey}
           ref={scrollRef}
-          className="chat-scroll relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain"
+          className="chat-scroll chat-transcript-scroll relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain"
           onScroll={onScroll}
         >
           <ChatMessages
@@ -491,7 +492,7 @@ function CourseCrumb({ courseId }: { courseId: string | null }) {
       params={{ courseId: course.id }}
       className="pointer-events-auto flex max-w-[min(12rem,30vw)] shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-sm text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
     >
-      <FolderIcon weight="fill" className="size-3.5 shrink-0 text-brand" />
+      <FolderFilledIcon className="size-3.5 shrink-0 text-brand" />
       <span className="truncate">{course.name}</span>
     </Link>
   );

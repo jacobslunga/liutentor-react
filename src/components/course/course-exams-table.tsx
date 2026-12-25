@@ -241,7 +241,7 @@ const ExamRow = memo(function ExamRow({
                 "size-3.5 motion-safe:transition-transform",
                 !checked && "scale-0",
               )}
-              weight="bold"
+              stroke={2.5}
             />
           </span>
         </span>

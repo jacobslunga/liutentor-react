@@ -3,7 +3,7 @@ import type { Exam } from "@/types/exam";
 
 const GRADE_ORDER = ["VG", "5", "4", "3", "G", "U"] as const;
 
-/** CSS color for each grade; defined in `src/styles/palettes.css`. */
+/** CSS color for each grade; defined in `src/index.css`. */
 export const GRADE_COLORS: Record<string, string> = {
   VG: "var(--grade-vg)",
   "5": "var(--grade-5)",

@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import {
   DotsThreeIcon,
-  FolderIcon,
+  FolderFilledIcon,
   PencilSimpleIcon,
   PlusIcon,
   TrashIcon,
@@ -179,10 +179,7 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                   className="flex min-w-0 flex-1 items-center gap-2 py-2 pr-8 pl-2.5"
                   onClick={onNavigate}
                 >
-                  <FolderIcon
-                    weight="fill"
-                    className="size-4 shrink-0 text-brand"
-                  />
+                  <FolderFilledIcon className="size-4 shrink-0 text-brand" />
                   <span className="truncate text-sm">{course.name}</span>
                 </Link>
                 <DropdownMenu>
