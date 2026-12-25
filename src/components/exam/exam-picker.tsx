@@ -147,7 +147,7 @@ export function ExamPicker({
                 </DropdownMenuRadioGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-            <span className="rounded-sm bg-muted px-2 py-0.5 font-mono text-xs font-medium text-muted-foreground">
+            <span className="rounded-sm bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {sorted.length} st
             </span>
           </div>
@@ -192,7 +192,7 @@ export function ExamPicker({
                   )}
                   <span
                     className={cn(
-                      "col-start-4 justify-self-end font-mono text-xs tabular-nums",
+                      "col-start-4 justify-self-end text-xs tabular-nums",
                       hasPassRate(exam)
                         ? passRateClass(exam.pass_rate)
                         : "text-muted-foreground/50",

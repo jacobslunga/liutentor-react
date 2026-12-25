@@ -208,7 +208,7 @@ function CourseContent({
           <h1 className="text-2xl leading-tight font-semibold wrap-break-word md:text-3xl">
             {course.courseName}
           </h1>
-          <span className="font-mono text-muted-foreground">{courseCode}</span>
+          <span className="text-muted-foreground">{courseCode}</span>
         </div>
 
         <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">

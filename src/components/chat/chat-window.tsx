@@ -9,6 +9,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useExamChat } from "@/hooks/use-chat";
 import { normalizeClipboardFile } from "@/lib/chat-attachments";
+import { cn } from "@/lib/utils";
 import {
   useChatStore,
   useChatStoreApi,
@@ -350,7 +351,10 @@ export default function ChatWindow({
 
       <div
         ref={scrollRef}
-        className="chat-scroll relative flex min-h-0 min-w-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain"
+        className={cn(
+          "chat-scroll relative flex min-h-0 min-w-0 flex-1 scrollbar-gutter-stable flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain",
+          hasMessages && "chat-transcript-scroll",
+        )}
         onScroll={onScroll}
       >
         {hasMessages ? (
@@ -364,7 +368,7 @@ export default function ChatWindow({
           />
         ) : (
           <div className="my-auto w-full px-5 pt-16 pb-6 text-center">
-            <h2 className="text-2xl font-normal text-balance">
+            <h2 className="text-2xl font-semibold text-balance">
               Vad kan jag hjälpa till med?
             </h2>
             <Link

@@ -26,7 +26,7 @@ export function DocBlock({
 
 export function DocParagraph({ children }: { children: ReactNode }) {
   return (
-    <p className="text-[0.9375rem] leading-[1.75] text-foreground/75">
+    <p className="font-serif text-[0.9375rem] leading-[1.75] text-foreground/75">
       {children}
     </p>
   );
@@ -123,7 +123,7 @@ export function LegalDocument({
                   {entry.items.map((item) => (
                     <li
                       key={item}
-                      className="relative pl-6 text-[0.9375rem] leading-[1.7] text-foreground/70 before:absolute before:top-[0.8em] before:left-0 before:h-px before:w-3 before:bg-foreground/40"
+                      className="relative pl-6 font-serif text-[0.9375rem] leading-[1.7] text-foreground/70 before:absolute before:top-[0.8em] before:left-0 before:h-px before:w-3 before:bg-foreground/40"
                     >
                       {item}
                     </li>

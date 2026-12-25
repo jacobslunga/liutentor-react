@@ -121,19 +121,6 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void navigate({ to: "/faq" })}>
-            <QuestionIcon />
-            Vanliga frågor
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void navigate({ to: "/feedback" })}>
-            <ChatIcon />
-            Skicka feedback
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void navigate({ to: "/om-oss" })}>
-            <InfoIcon />
-            Om LiU Tentor
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void signOut()}>
             <SignOutIcon />
             Logga ut

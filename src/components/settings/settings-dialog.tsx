@@ -12,7 +12,6 @@ import {
   useSelectedModel,
   useSettingsStore,
   type LayoutMode,
-  type ResponseFont,
 } from "@/stores/settings";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/icon-button";
@@ -106,8 +105,6 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 
 function SettingsContent() {
   const { theme = "system", setTheme } = useTheme();
-  const responseFont = useSettingsStore((s) => s.responseFont);
-  const setResponseFont = useSettingsStore((s) => s.setResponseFont);
   const layoutMode = useSettingsStore((s) => s.layoutMode);
   const setLayoutMode = useSettingsStore((s) => s.setLayoutMode);
   const blurFacit = useSettingsStore((s) => s.blurFacitUntilHover);
@@ -136,21 +133,6 @@ function SettingsContent() {
             <option value="light">Ljust</option>
             <option value="dark">Mörkt</option>
             <option value="system">System</option>
-          </SettingsSelect>
-        </Row>
-        <Row
-          label="Typsnitt för AI-svar"
-          description="Gäller både i chatten och i tentavyn."
-        >
-          <SettingsSelect
-            aria-label="Typsnitt för AI-svar"
-            value={responseFont}
-            onChange={(event) =>
-              setResponseFont(event.target.value as ResponseFont)
-            }
-          >
-            <option value="sans">Sans</option>
-            <option value="serif">Serif</option>
           </SettingsSelect>
         </Row>
       </Section>

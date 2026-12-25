@@ -512,7 +512,7 @@ export function ChatInput({
             height: composerSize?.height ?? "auto",
           }}
           transition={resizeTransition}
-          className="relative overflow-hidden rounded-2xl border border-(--chat-composer-border) bg-(--chat-composer)"
+          className="relative overflow-hidden rounded-xl border border-(--chat-composer-border) bg-(--chat-composer)"
         >
           {/* Keep the controls anchored while the shell reveals its new height. */}
           <div ref={composerRef} className="absolute inset-x-0 bottom-0">
@@ -807,7 +807,7 @@ function ModelPicker() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="xs"
+          size="sm"
           className="text-muted-foreground"
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >

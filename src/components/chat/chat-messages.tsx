@@ -44,7 +44,6 @@ import {
   type ChatScrollPosition,
   type MessageSource,
 } from "@/stores/chat";
-import { useSettingsStore } from "@/stores/settings";
 import { SelectionPopover } from "./selection-popover";
 import { SelectionQuote } from "./selection-quote";
 import { Button } from "@/components/ui/button";
@@ -90,7 +89,6 @@ export function ChatMessages({
   keepRowsMounted = false,
 }: ChatMessagesProps) {
   const chatStore = useChatStoreApi();
-  const responseFont = useSettingsStore((s) => s.responseFont);
   const ids = useChatStore(useShallow((s) => s.messages.map((m) => m.id)));
   const [initialPosition] = useState(
     () => chatStore.getState().savedScrollPosition,
@@ -584,7 +582,6 @@ export function ChatMessages({
         ref={rootRef}
         className={cn(
           "chat-column chat-transcript-column mx-auto w-full min-w-0 shrink-0 px-4 sm:px-5",
-          responseFont === "sans" && "[--response-font:var(--font-sans)]",
           className,
         )}
         onMouseUp={onMouseUp}
@@ -722,7 +719,7 @@ const MessageRow = memo(function MessageRow({
         </div>
       )}
       {message.content && (
-        <div className="chat-prose prose prose-sm w-full max-w-none min-w-0 font-chat sm:prose-base dark:prose-invert prose-headings:font-semibold prose-h1:text-xl sm:prose-h1:text-2xl prose-h2:text-lg sm:prose-h2:text-xl prose-h3:text-base sm:prose-h3:text-lg prose-h4:text-sm sm:prose-h4:text-base prose-h5:text-sm prose-h6:text-xs prose-strong:font-semibold prose-li:marker:text-foreground">
+        <div className="chat-prose prose w-full max-w-none min-w-0 font-chat dark:prose-invert prose-strong:font-semibold prose-li:marker:text-foreground">
           <MarkdownBlocks content={message.content} />
         </div>
       )}

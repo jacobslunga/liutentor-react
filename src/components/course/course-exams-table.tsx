@@ -191,7 +191,6 @@ const ExamRow = memo(function ExamRow({
   onOpen: (examId: number) => void;
   onPrefetch: (examId: number) => void;
 }) {
-  const prefix = getExamPrefix(exam);
   const label = exam.exam_name.replace(exam.exam_date, "").trim();
   const prefetch = () => onPrefetch(exam.id);
 
@@ -253,12 +252,7 @@ const ExamRow = memo(function ExamRow({
             {exam.exam_date}
           </time>
           {label && (
-            <span
-              className={cn(
-                "text-sm wrap-anywhere text-muted-foreground",
-                label === prefix && "font-mono",
-              )}
-            >
+            <span className="text-sm wrap-anywhere text-muted-foreground">
               {label}
             </span>
           )}

@@ -38,11 +38,13 @@ course study material, and user accounts.
   `src/components/ui/` contains shadcn/ui primitives built on Radix;
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
-  theme/color tokens and base styles; `src/styles/app.css` contains font setup
-  and additional app styles. Niphra Sans/Serif/Mono come from
-  `@earendil-works/elanor-fonts` (imported in `src/index.css`); use `font-chat`
-  only for AI responses (Serif by default, configurable to Sans in settings).
-  User messages and chat UI stay in `font-sans`.
+  theme/color and typography tokens and base styles; `src/styles/app.css`
+  contains additional app styles. Adobe Source variable WOFF2 assets are
+  self-hosted via Fontsource imports in `src/index.css`. Use Source Sans 3
+  (`font-sans`) for UI and user messages, Source Serif 4 (`font-chat` for AI
+  responses, `font-serif` for long-form reading), and Source Code Pro
+  (`font-mono`, also the default for `code` and `pre`) for code. GT Super Text
+  (`font-logo`) is reserved for the LiU Tentor wordmark.
   Features also have local CSS where needed.
   Use existing tokens and the `cn` helper in `src/lib/utils.ts`.
   The app uses shadcn Neutral with custom primary colors and a reference-matched

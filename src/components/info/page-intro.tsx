@@ -23,7 +23,7 @@ export function PageIntro({
           {title}
         </h1>
         {lead && (
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p className="mt-6 max-w-2xl font-serif text-base leading-relaxed text-muted-foreground sm:text-lg">
             {lead}
           </p>
         )}

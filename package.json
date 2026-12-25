@@ -13,7 +13,6 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@earendil-works/elanor-fonts": "^0.3.0",
     "@embedpdf/core": "^2.15.1",
     "@embedpdf/engines": "^2.15.1",
     "@embedpdf/plugin-document-manager": "^2.15.1",
@@ -24,6 +23,9 @@
     "@embedpdf/plugin-selection": "^2.15.1",
     "@embedpdf/plugin-viewport": "^2.15.1",
     "@embedpdf/plugin-zoom": "^2.15.1",
+    "@fontsource-variable/source-code-pro": "^6.0.0",
+    "@fontsource-variable/source-sans-3": "^6.0.0",
+    "@fontsource-variable/source-serif-4": "^6.0.0",
     "@supabase/supabase-js": "^2.118.0",
     "@tabler/icons-react": "^3.62.0",
     "@tanstack/react-query": "^5.104.3",

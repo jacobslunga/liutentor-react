@@ -24,11 +24,7 @@ export const DEFAULT_CHAT_SIDEBAR_WIDTH = 256;
 
 export type LayoutMode = "exam-with-facit" | "exam-only";
 
-export type ResponseFont = "sans" | "serif";
-
 interface SettingsState {
-  responseFont: ResponseFont;
-  setResponseFont: (font: ResponseFont) => void;
   layoutMode: LayoutMode;
   showExplainPopover: boolean;
   blurFacitUntilHover: boolean;
@@ -56,8 +52,6 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist<SettingsState, [], [], Partial<SettingsState>>(
     (set) => ({
-      responseFont: "serif",
-      setResponseFont: (responseFont) => set({ responseFont }),
       layoutMode: "exam-with-facit",
       showExplainPopover: true,
       blurFacitUntilHover: true,
@@ -87,7 +81,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "liutentor-settings",
-      version: 9,
+      version: 10,
       partialize: ({
         selectedModelId: _selectedModelId,
         selectedEffort: _selectedEffort,
@@ -99,17 +93,20 @@ export const useSettingsStore = create<SettingsState>()(
         selectedModelId: currentState.selectedModelId,
         selectedEffort: currentState.selectedEffort,
       }),
-      migrate: (persistedState) => {
+      migrate: (persistedState, version) => {
         const {
+          responseFont: _responseFont,
           uiFont: _uiFont,
           setUiFont: _setUiFont,
           themePalette: _themePalette,
           ...settings
         } = persistedState as Partial<SettingsState> & {
+          responseFont?: unknown;
           uiFont?: unknown;
           setUiFont?: unknown;
           themePalette?: unknown;
         };
+        if (version >= 9) return settings;
         return {
           ...settings,
           chatSidebarWidth:

@@ -94,7 +94,7 @@ function FaqPage() {
               {group.faqs.map((faq) => (
                 <div key={faq.q} className="border-b py-6 last:border-b-0">
                   <dt className="text-base font-medium">{faq.q}</dt>
-                  <dd className="mt-2 text-[0.9375rem] leading-[1.75] text-foreground/70">
+                  <dd className="mt-2 font-serif text-[0.9375rem] leading-[1.75] text-foreground/70">
                     {faq.a}
                   </dd>
                 </div>

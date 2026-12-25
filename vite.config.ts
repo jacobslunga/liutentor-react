@@ -8,9 +8,7 @@ import { netlifyFunctionsDev } from "./netlify-functions-dev.ts";
 const DEFAULT_GO_API_URL =
   "https://liutentor-exam-backend-687405545415.europe-north2.run.app";
 
-const PRELOAD_FONTS = [
-  /basier-circle-(?:regular|semibold)-(?!italic-)[\w-]+\.woff2$/,
-];
+const PRELOAD_FONTS = [/source-sans-3-latin-wght-normal-[\w-]+\.woff2$/];
 
 function fontPreload(): Plugin {
   return {

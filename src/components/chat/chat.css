@@ -1,4 +1,5 @@
 @import "katex/dist/katex.min.css";
+@reference "../../index.css";
 
 .chat-scroll {
   --chat-scroll-bottom: calc(
@@ -10,6 +11,10 @@
 
 .chat-transcript-scroll {
   --chat-composer-gap: 1.5rem;
+}
+
+.exam-chat .chat-transcript-scroll {
+  --chat-composer-gap: 3rem;
 }
 
 .chat-column {
@@ -33,8 +38,8 @@
 }
 
 .chat-prose.prose {
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-weight: 400;
+  line-height: 1.65;
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);
   --tw-prose-lead: var(--muted-foreground);
@@ -53,6 +58,15 @@
   --tw-prose-hr: var(--border);
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
+}
+
+.chat-prose {
+  @apply prose-headings:font-semibold;
+  @apply prose-h1:text-xl sm:prose-h1:text-2xl;
+  @apply prose-h2:text-lg sm:prose-h2:text-xl;
+  @apply prose-h3:text-base sm:prose-h3:text-lg;
+  @apply prose-h4:text-sm sm:prose-h4:text-base;
+  @apply prose-h5:text-sm prose-h6:text-xs;
 }
 
 .chat-prose .katex-display {
@@ -165,7 +179,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   width: 2rem;
   height: 2rem;

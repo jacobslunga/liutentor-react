@@ -44,7 +44,7 @@ export function ExamStatsDialog({
       <Button
         variant="ghost"
         className={cn(
-          "px-1 font-mono text-sm sm:px-2.5",
+          "px-1 text-sm tabular-nums sm:px-2.5",
           passRateClass(passRate),
         )}
         onClick={() => setOpen(true)}
@@ -79,7 +79,7 @@ export function ExamStatsDialog({
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">{total} studenter</span>
-                <span className={cn("font-mono", passRateClass(passRate))}>
+                <span className={cn("tabular-nums", passRateClass(passRate))}>
                   {passRate}% godkänt
                 </span>
               </div>
