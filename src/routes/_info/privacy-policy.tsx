@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { MailIcon } from "lucide-react";
+import { EnvelopeIcon } from "@/components/icons";
 import { DocContact, LegalDocument } from "@/components/info/doc-layout";
 import { PageIntro } from "@/components/info/page-intro";
 import { useDocumentTitle } from "@/hooks/use-document-title";
@@ -112,7 +112,7 @@ function PrivacyPolicyPage() {
               href="mailto:liutentor@gmail.com"
               size="sm"
             >
-              <MailIcon />
+              <EnvelopeIcon />
               liutentor@gmail.com
             </ButtonLink>
           </DocContact>

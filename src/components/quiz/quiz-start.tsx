@@ -1,9 +1,9 @@
 import {
   ArrowRightIcon,
-  SignalHighIcon,
-  SignalLowIcon,
-  SignalMediumIcon,
-} from "lucide-react";
+  CellSignalHighIcon,
+  CellSignalLowIcon,
+  CellSignalMediumIcon,
+} from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,10 +18,10 @@ import { QUIZ_DIFFICULTY_INFO } from "@/lib/quiz";
 import { useSettingsStore } from "@/stores/settings";
 import { QUIZ_DIFFICULTIES, type QuizDifficulty } from "@/types/quiz";
 
-const LEVEL_ICONS: Record<QuizDifficulty, typeof SignalLowIcon> = {
-  easy: SignalLowIcon,
-  medium: SignalMediumIcon,
-  hard: SignalHighIcon,
+const LEVEL_ICONS: Record<QuizDifficulty, typeof CellSignalLowIcon> = {
+  easy: CellSignalLowIcon,
+  medium: CellSignalMediumIcon,
+  hard: CellSignalHighIcon,
 };
 
 export function QuizStart({

@@ -39,20 +39,25 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color tokens and base styles; `src/styles/app.css` contains font setup
-  and additional app styles. Features also have local CSS where needed.
+  and additional app styles. Niphra Sans/Serif/Mono come from
+  `@earendil-works/elanor-fonts` (imported in `src/index.css`); use `font-chat`
+  only for AI responses (Serif by default, configurable to Sans in settings).
+  User messages and chat UI stay in `font-sans`.
+  Features also have local CSS where needed.
   Use existing tokens and the `cn` helper in `src/lib/utils.ts`.
-  Editor-inspired palettes live in `src/styles/palettes.css`, with picker metadata
-  in `src/lib/theme-palettes.ts`. Palette selection persists in the settings store,
-  independently of light/dark/system mode. Define palette colors in `src/styles/palettes.css`;
-  components use semantic tokens (`bg-hover`, `bg-selected`, `bg-selected-hover`)
-  for interactive states instead of raw colors or foreground opacity blends. Keep the early palette allowlist in
-  `index.html` in sync when adding palettes.
+  The app has one palette, with light and dark modes, defined in
+  `src/styles/palettes.css`; there is no palette picker. Grade colors are
+  shades of `--brand` (`--grade-*`). Components use semantic tokens (`bg-hover`, `bg-selected`,
+  `bg-selected-hover`) for interactive states instead of raw colors or foreground
+  opacity blends.
 - **Imports/types/hooks:** `@/` resolves to `src/`. Shared domain types live in
   `src/types/`; reusable hooks live in `src/hooks/`.
 - **PDFs:** EmbedPDF and its plugins render and manage exam documents.
 - **Chat content:** Markdown-it, DOMPurify, KaTeX/texmath, and Shiki handle
   Markdown, sanitization, math, and syntax highlighting.
-- **Other UI tools:** Lucide icons, Framer Motion, Recharts, and Sonner.
+- **Icons:** Phosphor. Import from `@/components/icons`, not the package directly;
+  add new icons to that file. Defaults are set by `IconContext` in `src/main.tsx`.
+- **Other UI tools:** Framer Motion, Recharts, and Sonner.
 
 ## Services and hosting
 

@@ -1,5 +1,5 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
-import { CheckIcon, ChevronRightIcon, Trash2Icon } from "lucide-react";
+import { CaretRightIcon, CheckIcon, TrashIcon } from "@/components/icons";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { QUIZ_DIFFICULTY_INFO } from "@/lib/quiz";
@@ -71,7 +71,7 @@ export function QuizHistoryList({
               <div
                 key={item.id}
                 className={cn(
-                  "group flex items-center gap-1 rounded-lg pr-1 transition-colors hover:bg-muted/60",
+                  "group flex items-center gap-1 rounded-md pr-1 transition-colors hover:bg-muted/60",
                   item.id === activeQuizId && "bg-muted/60",
                 )}
               >
@@ -92,7 +92,7 @@ export function QuizHistoryList({
                   {item.id === activeQuizId ? (
                     <CheckIcon className="size-4 shrink-0 text-brand" />
                   ) : (
-                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
+                    <CaretRightIcon className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5" />
                   )}
                 </button>
                 <IconButton
@@ -102,7 +102,7 @@ export function QuizHistoryList({
                   aria-label={`Ta bort quiz från ${dateLabel(item.createdAt)}`}
                   onClick={() => setPendingDelete(item)}
                 >
-                  <Trash2Icon />
+                  <TrashIcon />
                 </IconButton>
               </div>
             );

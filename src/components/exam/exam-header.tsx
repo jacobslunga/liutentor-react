@@ -1,12 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
-  BookOpenCheckIcon,
-  EllipsisIcon,
-  SettingsIcon,
-  FileArchiveIcon,
+  DotsThreeIcon,
+  ExamIcon,
   FileTextIcon,
-} from "lucide-react";
+  FileZipIcon,
+  GearIcon,
+} from "@/components/icons";
 import { memo, useState } from "react";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { downloadBoth, downloadFile } from "@/lib/download";
@@ -47,11 +47,11 @@ export const ExamHeader = memo(function ExamHeader({
   const navigate = useNavigate();
 
   return (
-    <div className="viewer-header relative isolate flex h-12 w-full items-center justify-between px-4">
+    <div className="viewer-header relative isolate flex h-11 w-full items-center justify-between px-3">
       <div className="pointer-events-auto flex flex-row items-center justify-center gap-2">
         <IconButton
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-label="Tillbaka till kursen"
           onClick={() =>
             void navigate({ to: "/search/$courseCode", params: { courseCode } })
@@ -63,7 +63,7 @@ export const ExamHeader = memo(function ExamHeader({
           exams={exams}
           examId={examId}
           courseCode={courseCode}
-          triggerSize="default"
+          triggerSize="sm"
         >
           <span className="font-medium">{examDate}</span>
         </ExamPicker>
@@ -88,7 +88,7 @@ function ChatToggle() {
   const toggle = useChatStore((s) => s.toggle);
 
   return (
-    <Button size="default" onClick={toggle}>
+    <Button size="sm" onClick={toggle}>
       {isOpen ? "Stäng" : "Chatt"}
     </Button>
   );
@@ -107,6 +107,7 @@ function LayoutTabs() {
   return (
     <SegmentedControl
       aria-label="Layout"
+      size="sm"
       value={layoutMode}
       onValueChange={(value) => {
         setLayoutMode(value);
@@ -135,13 +136,13 @@ function HeaderActions({
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Fler alternativ">
-            <EllipsisIcon />
+          <Button variant="ghost" size="icon-sm" aria-label="Fler alternativ">
+            <DotsThreeIcon />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-56">
           <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
-            <SettingsIcon />
+            <GearIcon />
             Inställningar
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -167,7 +168,7 @@ function HeaderActions({
               )
             }
           >
-            <BookOpenCheckIcon />
+            <ExamIcon />
             Facit
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -178,7 +179,7 @@ function HeaderActions({
               downloadBoth(courseCode, examDate, examPdfUrl, solutionPdfUrl)
             }
           >
-            <FileArchiveIcon />
+            <FileZipIcon />
             Tenta och facit
             <DropdownMenuShortcut>.zip</DropdownMenuShortcut>
           </DropdownMenuItem>

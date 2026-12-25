@@ -6,7 +6,7 @@ import {
   useNavigate,
   useRouter,
 } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon } from "@/components/icons";
 import { useEffect } from "react";
 import { Logo } from "@/components/layout/logo";
 import { useSeo } from "@/hooks/use-seo";

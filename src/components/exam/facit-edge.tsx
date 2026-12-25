@@ -1,4 +1,4 @@
-import { ChevronLeftIcon } from "lucide-react";
+import { CaretLeftIcon } from "@/components/icons";
 import { useEffect, useRef } from "react";
 
 const PROXIMITY_START = 0.7;
@@ -87,7 +87,7 @@ export function FacitEdge({ label = "Facit" }: { label?: string }) {
         ref={tabRef}
         className="absolute top-1/2 right-0 flex h-10 items-center gap-2 pr-4 whitespace-nowrap will-change-[transform,opacity]"
       >
-        <ChevronLeftIcon
+        <CaretLeftIcon
           ref={iconRef}
           className="size-4 shrink-0 text-brand will-change-transform"
         />

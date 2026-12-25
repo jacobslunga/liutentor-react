@@ -1,4 +1,4 @@
-import { MonitorIcon, MoonIcon, SettingsIcon, SunIcon } from "lucide-react";
+import { GearIcon, MonitorIcon, MoonIcon, SunIcon } from "@/components/icons";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
@@ -29,7 +29,7 @@ export function ChatSettingsMenu() {
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <IconButton className="shrink-0" aria-label="Inställningar">
-            <SettingsIcon />
+            <GearIcon />
           </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -51,7 +51,7 @@ export function ChatSettingsMenu() {
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setDialogOpen(true)}>
-            <SettingsIcon />
+            <GearIcon />
             Alla inställningar
           </DropdownMenuItem>
         </DropdownMenuContent>

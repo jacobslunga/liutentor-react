@@ -1,17 +1,17 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
-  CircleHelpIcon,
+  ArrowsClockwiseIcon,
+  ChatIcon,
+  GearIcon,
   InfoIcon,
-  LogOutIcon,
-  MessageSquareIcon,
   MonitorIcon,
   MoonIcon,
   PaletteIcon,
-  RefreshCwIcon,
-  SettingsIcon,
+  QuestionIcon,
+  SignOutIcon,
   SunIcon,
   UserIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { useTheme } from "next-themes";
 import { useState } from "react";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
@@ -52,7 +52,7 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
             type="button"
             className={
               sidebar
-                ? "flex h-12 w-full items-center gap-3 rounded-lg px-2.5 text-sm hover:bg-hover aria-expanded:bg-hover"
+                ? "flex h-12 w-full items-center gap-3 rounded-md px-2.5 text-sm hover:bg-hover aria-expanded:bg-hover"
                 : "rounded-full transition-opacity hover:opacity-80"
             }
             aria-label="Kontomeny"
@@ -63,14 +63,17 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
             )}
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align={sidebar ? "start" : "end"} className="w-64">
-          <div className="flex items-center gap-3 px-4 pt-4 pb-2">
-            <UserAvatar className="size-10 shrink-0" />
+        <DropdownMenuContent
+          align={sidebar ? "start" : "end"}
+          className="w-56 [&_[role=menuitem]]:text-sm"
+        >
+          <div className="flex items-center gap-2 px-2 py-2">
+            <UserAvatar className="size-8 shrink-0" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground">
                 {displayName || user?.email}
               </p>
-              <p className="truncate text-sm text-muted-foreground">
+              <p className="truncate text-xs text-muted-foreground">
                 {displayName ? user?.email : "Inloggad"}
               </p>
             </div>
@@ -81,7 +84,7 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
               disabled={isFetching}
               onSelect={() => void retry()}
             >
-              <RefreshCwIcon />
+              <ArrowsClockwiseIcon />
               Försök ladda profilen igen
             </DropdownMenuItem>
           )}
@@ -91,7 +94,7 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
-            <SettingsIcon />
+            <GearIcon />
             Inställningar
           </DropdownMenuItem>
           <DropdownMenuSub>
@@ -105,7 +108,11 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
             <DropdownMenuSubContent className="min-w-40">
               <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
                 {THEMES.map(({ value, label, Icon }) => (
-                  <DropdownMenuRadioItem key={value} value={value}>
+                  <DropdownMenuRadioItem
+                    key={value}
+                    value={value}
+                    className="text-sm"
+                  >
                     <Icon />
                     {label}
                   </DropdownMenuRadioItem>
@@ -115,11 +122,11 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
           </DropdownMenuSub>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void navigate({ to: "/faq" })}>
-            <CircleHelpIcon />
+            <QuestionIcon />
             Vanliga frågor
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void navigate({ to: "/feedback" })}>
-            <MessageSquareIcon />
+            <ChatIcon />
             Skicka feedback
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void navigate({ to: "/om-oss" })}>
@@ -128,7 +135,7 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => void signOut()}>
-            <LogOutIcon />
+            <SignOutIcon />
             Logga ut
           </DropdownMenuItem>
         </DropdownMenuContent>

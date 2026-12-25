@@ -1,4 +1,4 @@
-import { RotateCwIcon } from "lucide-react";
+import { ArrowClockwiseIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useQuizStore } from "@/stores/quiz";
 import type { MultipleChoiceQuizResponse } from "@/types/quiz";
@@ -56,7 +56,7 @@ export function QuizResults({
         </p>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={retake}>
-            <RotateCwIcon />
+            <ArrowClockwiseIcon />
             Gör om
           </Button>
           <Button size="sm" className="ml-auto" onClick={reset}>

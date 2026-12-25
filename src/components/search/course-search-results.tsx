@@ -1,4 +1,4 @@
-import { CornerDownLeftIcon } from "lucide-react";
+import { ArrowElbowDownLeftIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { resultOptionId, type CourseItem } from "./use-course-search";
 
@@ -65,7 +65,7 @@ export function CourseSearchResults({
               {item.name}
             </span>
           </span>
-          <CornerDownLeftIcon className="size-4 shrink-0 text-muted-foreground" />
+          <ArrowElbowDownLeftIcon className="size-4 shrink-0 text-muted-foreground" />
         </li>
       ))}
     </ul>

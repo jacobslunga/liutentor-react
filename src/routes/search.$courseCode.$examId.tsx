@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { LoaderCircleIcon } from "lucide-react";
+import { CircleNotchIcon } from "@/components/icons";
 import { DesktopExamView } from "@/components/exam/desktop-exam-view";
 import { MobileExamView } from "@/components/exam/mobile-exam-view";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/search/$courseCode/$examId")({
 function ExamPending() {
   return (
     <div className="flex h-dvh flex-col items-center justify-center gap-2">
-      <LoaderCircleIcon className="size-8 animate-spin text-muted-foreground" />
+      <CircleNotchIcon className="size-8 animate-spin text-muted-foreground" />
       <p className="text-sm text-muted-foreground">Laddar tenta...</p>
     </div>
   );

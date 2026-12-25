@@ -1,5 +1,5 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
-import { SearchIcon, Trash2Icon } from "lucide-react";
+import { MagnifyingGlassIcon, TrashIcon } from "@/components/icons";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -199,7 +199,7 @@ export function ChatHistoryDialog({ onSelect }: ChatHistoryDialogProps) {
                     aria-label="Radera chatt"
                     onClick={() => setPendingDelete(item)}
                   >
-                    <Trash2Icon />
+                    <TrashIcon />
                   </IconButton>
                 </div>
               ))}
@@ -232,7 +232,7 @@ export function ChatHistoryDialog({ onSelect }: ChatHistoryDialogProps) {
                 <div className="mt-3 flex items-center gap-2">
                   <InputGroup>
                     <InputGroupAddon>
-                      <SearchIcon />
+                      <MagnifyingGlassIcon />
                     </InputGroupAddon>
                     <InputGroupInput
                       value={search}
@@ -248,7 +248,7 @@ export function ChatHistoryDialog({ onSelect }: ChatHistoryDialogProps) {
                       aria-label="Radera alla chattar"
                       onClick={() => setPendingDelete("all")}
                     >
-                      <Trash2Icon />
+                      <TrashIcon />
                     </IconButton>
                   )}
                 </div>

@@ -1,5 +1,5 @@
 import { useParams } from "@tanstack/react-router";
-import { MessageCircleIcon, UploadIcon } from "lucide-react";
+import { ChatCircleIcon, UploadSimpleIcon } from "@/components/icons";
 import { AuthActions } from "@/components/auth/auth-actions";
 import { RouterLinkButton } from "@/components/shared/router-link";
 import { cn } from "@/lib/utils";
@@ -20,16 +20,16 @@ export function HeaderActions({ className }: { className?: string }) {
           variant="ghost"
           aria-label="Chatt"
         >
-          <MessageCircleIcon />
+          <ChatCircleIcon />
         </RouterLinkButton>
       </div>
       <div className="hidden items-center gap-2 sm:flex">
         <RouterLinkButton to="/chatt" variant="ghost">
-          <MessageCircleIcon />
+          <ChatCircleIcon />
           Chatt
         </RouterLinkButton>
         <Button variant="ghost" onClick={() => openUploadModal(courseCode)}>
-          <UploadIcon />
+          <UploadSimpleIcon />
           Ladda upp
         </Button>
       </div>

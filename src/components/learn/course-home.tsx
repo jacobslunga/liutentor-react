@@ -2,7 +2,7 @@ import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { Link } from "@tanstack/react-router";
 import { m } from "framer-motion";
-import { FolderIcon, Trash2Icon } from "lucide-react";
+import { FolderIcon, TrashIcon } from "@/components/icons";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { RouterLinkButton } from "@/components/shared/router-link";
@@ -54,7 +54,7 @@ export function CourseHome({
       <m.div className="chat-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-1 pt-20 pb-16">
           <div className="flex items-center gap-3 px-3">
-            <FolderIcon className="size-6 shrink-0 fill-brand text-brand" />
+            <FolderIcon weight="fill" className="size-6 shrink-0 text-brand" />
             <h1 className="truncate text-2xl sm:text-3xl">{course.name}</h1>
           </div>
 
@@ -140,7 +140,7 @@ function CourseChats({ courseId }: { courseId: string }) {
               aria-label={`Radera ${chat.title}`}
               onClick={() => setPendingDelete(chat)}
             >
-              <Trash2Icon />
+              <TrashIcon />
             </IconButton>
           </li>
         ))}

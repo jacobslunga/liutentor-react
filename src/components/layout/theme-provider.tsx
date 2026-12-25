@@ -1,4 +1,3 @@
-import { useSettingsStore } from "@/stores/settings";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import { useEffect, type ReactNode } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -16,16 +15,14 @@ function FaviconSync() {
   return null;
 }
 
-function PaletteSync() {
+function ThemeColorSync() {
   const { resolvedTheme } = useTheme();
-  const palette = useSettingsStore((s) => s.themePalette);
   useEffect(() => {
-    document.documentElement.dataset.palette = palette;
     const meta = document.querySelector<HTMLMetaElement>(
       'meta[name="theme-color"]',
     );
     if (meta) meta.content = getComputedStyle(document.body).backgroundColor;
-  }, [palette, resolvedTheme]);
+  }, [resolvedTheme]);
   return null;
 }
 
@@ -41,7 +38,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       scriptProps={{ type: "application/json" }}
     >
       <FaviconSync />
-      <PaletteSync />
+      <ThemeColorSync />
       <TooltipProvider delayDuration={500}>{children}</TooltipProvider>
     </NextThemesProvider>
   );

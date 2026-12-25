@@ -1,4 +1,4 @@
-import { FileTextIcon, ImageIcon } from "lucide-react";
+import { FileTextIcon, ImageIcon } from "@/components/icons";
 
 export function ChatDropOverlay() {
   return (

@@ -1,9 +1,8 @@
-import { THEME_PALETTES, isThemePalette } from "@/lib/theme-palettes";
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { MAX_ATTACHMENTS } from "@/lib/chat-attachments";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-limits";
 import { Link } from "@tanstack/react-router";
-import { ChevronsUpDownIcon, SettingsIcon } from "lucide-react";
+import { CaretUpDownIcon, GearIcon } from "@/components/icons";
 import { useTheme } from "next-themes";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -13,6 +12,7 @@ import {
   useSelectedModel,
   useSettingsStore,
   type LayoutMode,
+  type ResponseFont,
 } from "@/stores/settings";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/icon-button";
@@ -86,7 +86,7 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
           aria-label="Inställningar"
           onClick={() => setOpen(true)}
         >
-          <SettingsIcon />
+          <GearIcon />
         </IconButton>
       )}
       <DialogPresence>
@@ -106,8 +106,8 @@ export function SettingsDialog({ open, onOpenChange }: SettingsDialogProps) {
 
 function SettingsContent() {
   const { theme = "system", setTheme } = useTheme();
-  const themePalette = useSettingsStore((s) => s.themePalette);
-  const setThemePalette = useSettingsStore((s) => s.setThemePalette);
+  const responseFont = useSettingsStore((s) => s.responseFont);
+  const setResponseFont = useSettingsStore((s) => s.setResponseFont);
   const layoutMode = useSettingsStore((s) => s.layoutMode);
   const setLayoutMode = useSettingsStore((s) => s.setLayoutMode);
   const blurFacit = useSettingsStore((s) => s.blurFacitUntilHover);
@@ -139,42 +139,20 @@ function SettingsContent() {
           </SettingsSelect>
         </Row>
         <Row
-          label="Färgtema"
-          description="Kodeditorns färger, anpassade för LiU Tentor."
+          label="Typsnitt för AI-svar"
+          description="Gäller både i chatten och i tentavyn."
         >
           <SettingsSelect
-            aria-label="Färgtema"
-            value={themePalette}
-            onChange={(event) => {
-              if (isThemePalette(event.target.value))
-                setThemePalette(event.target.value);
-            }}
+            aria-label="Typsnitt för AI-svar"
+            value={responseFont}
+            onChange={(event) =>
+              setResponseFont(event.target.value as ResponseFont)
+            }
           >
-            {THEME_PALETTES.map((palette) => (
-              <option key={palette.id} value={palette.id}>
-                {palette.label}
-              </option>
-            ))}
+            <option value="sans">Sans</option>
+            <option value="serif">Serif</option>
           </SettingsSelect>
         </Row>
-        <div
-          aria-hidden="true"
-          className="mt-3.5 flex items-center gap-2 rounded-lg border bg-card p-3"
-        >
-          <span className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
-            Aa
-          </span>
-          <span className="text-sm text-card-foreground">
-            {
-              THEME_PALETTES.find((palette) => palette.id === themePalette)
-                ?.label
-            }
-          </span>
-          <span className="ml-auto size-5 rounded-full border bg-background" />
-          <span className="size-5 rounded-full border bg-secondary" />
-          <span className="size-5 rounded-full border bg-accent" />
-          <span className="size-5 rounded-full border bg-primary" />
-        </div>
       </Section>
 
       <Section title="Läsvy">
@@ -374,9 +352,9 @@ function SettingsSelect(props: ComponentProps<"select">) {
     <div className="relative w-44 max-w-full">
       <select
         {...props}
-        className="block h-8 w-full appearance-none rounded-full border border-input bg-background pr-8 pl-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="block h-8 w-full appearance-none rounded-md border border-input bg-background pr-8 pl-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       />
-      <ChevronsUpDownIcon
+      <CaretUpDownIcon
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2"
       />

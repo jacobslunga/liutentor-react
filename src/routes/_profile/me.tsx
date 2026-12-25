@@ -2,10 +2,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   CheckIcon,
-  LoaderCircleIcon,
-  LogOutIcon,
+  CircleNotchIcon,
   PlusIcon,
-} from "lucide-react";
+  SignOutIcon,
+} from "@/components/icons";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import { signOut } from "@/lib/auth";
@@ -226,12 +226,12 @@ function AvatarUpload() {
         )}
         {uploading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center">
-            <LoaderCircleIcon className="size-7 animate-spin text-avatar-foreground" />
+            <CircleNotchIcon className="size-7 animate-spin text-avatar-foreground" />
           </div>
         )}
         <div className="absolute right-1 bottom-1 z-10 flex size-8 items-center justify-center rounded-full border bg-background">
           {uploading ? (
-            <LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" />
+            <CircleNotchIcon className="size-4 animate-spin text-muted-foreground" />
           ) : (
             <PlusIcon className="size-4" />
           )}
@@ -367,7 +367,7 @@ function SignOutRow() {
         disabled={loading}
       >
         {loading && <Spinner />}
-        <LogOutIcon />
+        <SignOutIcon />
         Logga ut
       </Button>
     </div>

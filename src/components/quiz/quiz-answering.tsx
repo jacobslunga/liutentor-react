@@ -1,5 +1,9 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
-import { ArrowLeftIcon, ArrowRightIcon, CircleCheckIcon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CheckCircleIcon,
+} from "@/components/icons";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { useQuizStore } from "@/stores/quiz";
@@ -84,7 +88,7 @@ export function QuizAnswering({ questions }: { questions: QuizQuestion[] }) {
           </Button>
           {isLast ? (
             <Button size="sm" disabled={!canSubmit} onClick={complete}>
-              <CircleCheckIcon />
+              <CheckCircleIcon />
               Rätta quiz
             </Button>
           ) : (
@@ -147,7 +151,7 @@ function QuestionView({
               aria-checked={isSelected}
               tabIndex={0}
               className={cn(
-                "group flex w-full cursor-pointer items-center gap-4 rounded-lg border px-5 py-4 text-left text-base transition-colors duration-150 select-none sm:px-6 sm:py-5 sm:text-lg",
+                "group flex w-full cursor-pointer items-center gap-4 rounded-md border px-5 py-4 text-left text-base transition-colors duration-150 select-none sm:px-6 sm:py-5 sm:text-lg",
                 isSelected
                   ? "border-primary/40 bg-primary/5 ring-1 ring-primary/20"
                   : "hover:bg-muted/40",
@@ -162,7 +166,7 @@ function QuestionView({
             >
               <span
                 className={cn(
-                  "inline-flex size-9 shrink-0 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
+                  "inline-flex size-9 shrink-0 items-center justify-center rounded-md border text-sm font-medium transition-colors",
                   isSelected
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-foreground/30 bg-background group-hover:border-foreground/50",

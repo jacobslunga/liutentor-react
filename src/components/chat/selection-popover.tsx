@@ -1,4 +1,4 @@
-import { ReplyIcon } from "lucide-react";
+import { ArrowBendUpLeftIcon } from "@/components/icons";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 
@@ -31,7 +31,7 @@ export function SelectionPopover({
           }}
         >
           Fråga LiU Tentor
-          <ReplyIcon />
+          <ArrowBendUpLeftIcon />
         </Button>
       </div>
     </div>,

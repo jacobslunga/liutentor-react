@@ -1,4 +1,4 @@
-import { SearchIcon } from "lucide-react";
+import { MagnifyingGlassIcon } from "@/components/icons";
 import {
   useEffect,
   useId,
@@ -92,7 +92,7 @@ function CourseSearchBase({
       })}
       {open && (
         <div
-          className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-lg border bg-popover shadow"
+          className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-md border bg-popover shadow"
 
           onMouseDown={(e) => e.preventDefault()}
         >
@@ -121,7 +121,7 @@ export function HeroCourseSearch() {
     <CourseSearchBase
       renderInput={({ value, onChange, ...handlers }) => (
         <div className="relative flex w-full items-center rounded-full border border-foreground/20 bg-card transition-colors duration-200 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand hover:border-foreground/40 focus-within:hover:border-brand">
-          <SearchIcon className="pointer-events-none absolute left-5 size-6 text-muted-foreground" />
+          <MagnifyingGlassIcon className="pointer-events-none absolute left-5 size-6 text-muted-foreground" />
           <input
             ref={inputRef}
             value={value}
@@ -160,7 +160,7 @@ export function HeaderCourseSearch({ className }: { className?: string }) {
       renderInput={({ value, onChange, ...handlers }) => (
         <InputGroup>
           <InputGroupAddon>
-            <SearchIcon />
+            <MagnifyingGlassIcon />
           </InputGroupAddon>
           <InputGroupInput
             ref={inputRef}

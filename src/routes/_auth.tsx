@@ -4,7 +4,7 @@ import {
   redirect,
   useRouter,
 } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon } from "@/components/icons";
 import { useEffect } from "react";
 import { AppFooter } from "@/components/layout/app-footer";
 import { getUser, useUser } from "@/stores/auth";

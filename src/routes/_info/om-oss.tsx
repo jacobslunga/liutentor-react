@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UploadIcon } from "lucide-react";
+import { UploadSimpleIcon } from "@/components/icons";
 import {
   DocBlock,
   DocHeading,
@@ -112,7 +112,7 @@ function AboutPage() {
           </DocParagraph>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button size="sm" onClick={() => openUploadModal()}>
-              <UploadIcon />
+              <UploadSimpleIcon />
               Ladda upp tenta
             </Button>
             <RouterLinkButton variant="outline" to="/feedback" size="sm">

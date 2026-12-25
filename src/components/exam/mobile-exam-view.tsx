@@ -1,11 +1,11 @@
 import {
   ArrowLeftIcon,
   BookIcon,
-  DownloadIcon,
-  FileArchiveIcon,
-  LoaderCircleIcon,
-} from "lucide-react";
-import { CloseIcon as XIcon } from "@/components/shared/close-icon";
+  CircleNotchIcon,
+  DownloadSimpleIcon,
+  FileZipIcon,
+  XIcon,
+} from "@/components/icons";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { RouterLinkButton } from "@/components/shared/router-link";
 import { downloadBoth, downloadFile } from "@/lib/download";
@@ -45,7 +45,7 @@ interface MobileExamViewProps {
 function Spinner() {
   return (
     <div className="flex h-full items-center justify-center">
-      <LoaderCircleIcon className="size-5 animate-spin text-muted-foreground" />
+      <CircleNotchIcon className="size-5 animate-spin text-muted-foreground" />
     </div>
   );
 }
@@ -169,7 +169,7 @@ export function MobileExamView({
                 size="icon-sm"
                 aria-label="Ladda ned"
               >
-                <DownloadIcon />
+                <DownloadSimpleIcon />
               </IconButton>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -181,7 +181,7 @@ export function MobileExamView({
                   )
                 }
               >
-                <DownloadIcon />
+                <DownloadSimpleIcon />
                 Ladda ned tenta
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -194,7 +194,7 @@ export function MobileExamView({
                   )
                 }
               >
-                <DownloadIcon />
+                <DownloadSimpleIcon />
                 Ladda ned facit
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -204,7 +204,7 @@ export function MobileExamView({
                   downloadBoth(courseCode, examDate, examPdfUrl, solutionPdfUrl)
                 }
               >
-                <FileArchiveIcon />
+                <FileZipIcon />
                 Ladda ned båda (.zip)
               </DropdownMenuItem>
             </DropdownMenuContent>

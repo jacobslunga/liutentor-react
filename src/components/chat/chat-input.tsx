@@ -1,13 +1,13 @@
 import {
-  BookOpenIcon,
-  PaperclipIcon,
-  ChevronDownIcon,
   ArrowUpIcon,
-  MessageSquareTextIcon,
+  BookOpenIcon,
+  CaretDownIcon,
+  ChatTextIcon,
   FileTextIcon,
   ImageIcon,
-} from "lucide-react";
-import { CloseIcon as XIcon } from "@/components/shared/close-icon";
+  PaperclipIcon,
+  XIcon,
+} from "@/components/icons";
 import {
   useCallback,
   useEffect,
@@ -66,9 +66,13 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuPortal,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -142,16 +146,13 @@ export function ChatInput({
   const [hasInput, setHasInput] = useState(initialText.length > 0);
   const [longLength, setLongLength] = useState(0);
   const [textHeight, setTextHeight] = useState(24);
-  const [expanded, setExpanded] = useState(false);
   const [composerSize, setComposerSize] = useState<{
     height: number;
-    expanded: boolean;
+    layoutKey: string;
     animate: boolean;
   }>();
   const reducedMotion = useReducedMotion();
   const [resizeReady, setResizeReady] = useState(false);
-  const plusRef = useRef<HTMLDivElement>(null);
-  const controlsRef = useRef<HTMLDivElement>(null);
   const [mention, setMention] = useState<{
     start: number;
     query: string;
@@ -204,28 +205,14 @@ export function ChatInput({
   const measurePrompt = useCallback(() => {
     const textarea = textareaRef.current;
     const measurement = measurementRef.current;
-    const composer = composerRef.current;
-    const plus = plusRef.current;
-    const controls = controlsRef.current;
-    if (!textarea || !measurement || !composer || !plus || !controls) return;
+    if (!textarea || !measurement) return;
 
     const style = getComputedStyle(textarea);
     const padding =
       parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-    const grid = getComputedStyle(plus.parentElement!);
-    const fullWidth =
-      composer.clientWidth -
-      parseFloat(grid.paddingLeft) -
-      parseFloat(grid.paddingRight) -
-      padding;
-    const compactWidth = fullWidth - plus.offsetWidth - controls.offsetWidth;
     const lineHeight = parseFloat(style.lineHeight);
-    // Always test the compact width first so expanding cannot undo the wrap.
     measurement.value = textarea.value;
-    measurement.style.width = `${Math.max(1, compactWidth)}px`;
-    const multiline = measurement.scrollHeight > lineHeight;
-    setExpanded(multiline);
-    if (multiline) measurement.style.width = `${Math.max(1, fullWidth)}px`;
+    measurement.style.width = `${Math.max(1, textarea.offsetWidth - padding)}px`;
     setTextHeight(
       Math.min(192, Math.max(lineHeight, measurement.scrollHeight)),
     );
@@ -326,7 +313,6 @@ export function ChatInput({
       frame = requestAnimationFrame(measurePrompt);
     });
     if (shellRef.current) observer.observe(shellRef.current);
-    if (controlsRef.current) observer.observe(controlsRef.current);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
@@ -342,12 +328,16 @@ export function ChatInput({
     const measure = () => {
       const height = composer.offsetHeight + 2;
       setComposerSize((previous) => {
-        if (previous?.height === height && previous.expanded === expanded)
+        if (previous?.height === height && previous.layoutKey === layoutKey)
           return previous;
         return {
           height,
-          expanded,
-          animate: !expanded || previous?.expanded === false,
+          layoutKey,
+          // Growing text must be visible at once; animate everything else.
+          animate:
+            !previous ||
+            previous.layoutKey !== layoutKey ||
+            height < previous.height,
         };
       });
     };
@@ -355,7 +345,7 @@ export function ChatInput({
     const observer = new ResizeObserver(measure);
     observer.observe(composer);
     return () => observer.disconnect();
-  }, [layoutKey, textHeight, expanded]);
+  }, [layoutKey, textHeight]);
 
   const addFiles = (files: File[]) => {
     if (chatStore.getState().isLoading) return;
@@ -449,7 +439,7 @@ export function ChatInput({
     <IconButton
       type="button"
       variant="default"
-      className="size-9 rounded-full [&_svg]:size-5"
+      className="size-9 [&_svg]:size-5"
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
@@ -474,7 +464,7 @@ export function ChatInput({
       <div
         ref={shellRef}
         className={cn(
-          "@container relative mx-auto",
+          "relative mx-auto",
           !contained && "chat-column",
           !contained && (welcome ? "chat-welcome-column" : "px-4 sm:px-5"),
         )}
@@ -485,7 +475,7 @@ export function ChatInput({
             height: composerSize?.height ?? "auto",
           }}
           transition={resizeTransition}
-          className="relative overflow-hidden rounded-[27px] border border-border/60 bg-card shadow"
+          className="relative overflow-hidden rounded-2xl border border-border bg-card"
         >
           {/* Keep the controls anchored while the shell reveals its new height. */}
           <div ref={composerRef} className="absolute inset-x-0 bottom-0">
@@ -494,7 +484,7 @@ export function ChatInput({
                 <div className="flex flex-col items-stretch gap-2 px-3 pt-3 pb-2">
                   {courseExamAnalysis?.enabled && (
                     <div className="flex items-center gap-2">
-                      <div className="flex min-w-0 items-center gap-2 rounded-lg bg-primary/10 py-1 pr-1 pl-2.5 text-xs text-primary">
+                      <div className="flex min-w-0 items-center gap-2 rounded-md bg-primary/10 py-1 pr-1 pl-2.5 text-xs text-primary">
                         <BookOpenIcon className="size-3.5 shrink-0" />
                         <span className="min-w-0 truncate">
                           Kursens tentor · nästa meddelande
@@ -520,7 +510,7 @@ export function ChatInput({
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 border-t border-border bg-muted/40 px-3 py-2 text-xs text-foreground">
-                        <MessageSquareTextIcon className="size-3.5 shrink-0" />
+                        <ChatTextIcon className="size-3.5 shrink-0" />
                         Markerad text
                       </div>
                       <IconButton
@@ -540,7 +530,7 @@ export function ChatInput({
                       {attachments.map((a) => (
                         <div
                           key={a.id}
-                          className="flex max-w-full min-w-0 items-center gap-2 rounded-lg bg-background px-2.5 py-1.5 text-xs font-normal text-foreground"
+                          className="flex max-w-full min-w-0 items-center gap-2 rounded-md bg-background px-2.5 py-1.5 text-xs font-normal text-foreground"
                         >
                           {a.mediaType === "application/pdf" ? (
                             <FileTextIcon className="size-3.5 shrink-0 text-muted-foreground" />
@@ -576,14 +566,70 @@ export function ChatInput({
               </m.div>
             )}
 
-            <div
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center p-2"
-              style={{
-                gridTemplateAreas: expanded
-                  ? '"text text text" "plus . controls"'
-                  : '"plus text controls"',
-              }}
-            >
+            <div className={cn("relative mx-2 min-w-0", !hasHeader && "mt-2")}>
+              {!hasInput && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground"
+                >
+                  {placeholder}
+                </span>
+              )}
+              {courseMentions && (
+                <div
+                  ref={mentionLayerRef}
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 overflow-hidden py-1 pr-2 pl-2 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
+                />
+              )}
+              <textarea
+                ref={textareaRef}
+                defaultValue={initialText}
+                rows={1}
+                aria-label="Meddelande"
+                className="relative block max-h-52 w-full resize-none border-0 bg-transparent px-2 py-1 text-base leading-6 text-foreground outline-none placeholder:text-foreground"
+                style={{
+                  height: textHeight + 8,
+                  overflowY: textHeight >= 192 ? "auto" : "hidden",
+                }}
+                onInput={(e) => {
+                  syncTextState(e.currentTarget.value);
+                  syncMention(e.currentTarget);
+                  measurePrompt();
+                }}
+                onPaste={(event) => {
+                  if (
+                    event.defaultPrevented ||
+                    event.clipboardData.files.length
+                  )
+                    return;
+                  const text = formattedClipboardText(
+                    event.clipboardData.getData("text/html"),
+                  );
+                  if (!text) return;
+                  event.preventDefault();
+                  const textarea = event.currentTarget;
+                  replaceRange(
+                    textarea.selectionStart,
+                    textarea.selectionEnd,
+                    text,
+                  );
+                  syncTextState(textarea.value);
+                  syncMention(textarea);
+                  measurePrompt();
+                }}
+                onSelect={(e) => syncMention(e.currentTarget)}
+                onBlur={() => setMention(null)}
+                onScroll={(e) => {
+                  if (mentionLayerRef.current)
+                    mentionLayerRef.current.scrollTop =
+                      e.currentTarget.scrollTop;
+                }}
+                onKeyDown={onKeyDown}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 px-2 pb-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -595,137 +641,65 @@ export function ChatInput({
                   e.target.value = "";
                 }}
               />
-              <m.div
-                ref={plusRef}
-                className="justify-self-start"
-                style={{ gridArea: "plus" }}
-              >
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <IconButton
-                      type="button"
-                      variant="ghost"
-                      className="size-9 rounded-full p-0"
-                      aria-label="Lägg till i meddelandet"
-                      hideTooltip
-                      disabled={isLoading}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton
+                    type="button"
+                    variant="ghost"
+                    className="size-9 p-0"
+                    aria-label="Lägg till i meddelandet"
+                    hideTooltip
+                    disabled={isLoading}
+                  >
+                    <svg
+                      className="size-6"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
                     >
-                      <svg
-                        className="size-6"
-                        viewBox="0 0 24 24"
-                        fill="currentColor"
-                        aria-hidden="true"
+                      <path d="M12 4.125c.483 0 .875.392.875.875v6.125H19a.875.875 0 0 1 0 1.75h-6.125V19a.875.875 0 0 1-1.75 0v-6.125H5a.875.875 0 0 1 0-1.75h6.125V5c0-.483.392-.875.875-.875Z" />
+                    </svg>
+                  </IconButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  side="top"
+                  align="start"
+                  sideOffset={12}
+                  collisionPadding={12}
+                  className="w-72 max-w-[calc(100vw-1.5rem)] p-1.5"
+                >
+                  <DropdownMenuItem
+                    className="gap-2.5 px-2.5 py-2.5"
+                    disabled={capacityReached}
+                    onSelect={() => fileInputRef.current?.click()}
+                  >
+                    <PaperclipIcon />
+                    Bifoga filer
+                  </DropdownMenuItem>
+                  {courseExamAnalysis && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuCheckboxItem
+                        checked={courseExamAnalysis.enabled}
+                        onCheckedChange={(checked) =>
+                          courseExamAnalysis.onChange(checked === true)
+                        }
+                        className="items-start gap-2.5 py-2.5 pl-2.5"
                       >
-                        <path d="M12 4.125c.483 0 .875.392.875.875v6.125H19a.875.875 0 0 1 0 1.75h-6.125V19a.875.875 0 0 1-1.75 0v-6.125H5a.875.875 0 0 1 0-1.75h6.125V5c0-.483.392-.875.875-.875Z" />
-                      </svg>
-                    </IconButton>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    side="top"
-                    align="start"
-                    sideOffset={12}
-                    collisionPadding={12}
-                    className="w-72 max-w-[calc(100vw-1.5rem)] p-1.5"
-                  >
-                    <DropdownMenuItem
-                      className="gap-2.5 px-2.5 py-2.5"
-                      disabled={capacityReached}
-                      onSelect={() => fileInputRef.current?.click()}
-                    >
-                      <PaperclipIcon />
-                      Bifoga filer
-                    </DropdownMenuItem>
-                    {courseExamAnalysis && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuCheckboxItem
-                          checked={courseExamAnalysis.enabled}
-                          onCheckedChange={(checked) =>
-                            courseExamAnalysis.onChange(checked === true)
-                          }
-                          className="items-start gap-2.5 py-2.5 pl-2.5"
-                        >
-                          <BookOpenIcon className="mt-0.5" />
-                          <span className="flex min-w-0 flex-col gap-0.5">
-                            <span>Analysera kursens tentor</span>
-                            <span className="text-xs font-normal text-muted-foreground">
-                              För nästa meddelande
-                            </span>
+                        <BookOpenIcon className="mt-0.5" />
+                        <span className="flex min-w-0 flex-col gap-0.5">
+                          <span>Analysera kursens tentor</span>
+                          <span className="text-xs font-normal text-muted-foreground">
+                            För nästa meddelande
                           </span>
-                        </DropdownMenuCheckboxItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </m.div>
-              <m.div className="relative min-w-0" style={{ gridArea: "text" }}>
-                {!hasInput && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground"
-                  >
-                    {placeholder}
-                  </span>
-                )}
-                {courseMentions && (
-                  <div
-                    ref={mentionLayerRef}
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 overflow-hidden py-1 pr-2 pl-2 text-base leading-6 wrap-break-word whitespace-pre-wrap text-transparent"
-                  />
-                )}
-                <textarea
-                  ref={textareaRef}
-                  defaultValue={initialText}
-                  rows={1}
-                  aria-label="Meddelande"
-                  className="relative block max-h-52 w-full resize-none border-0 bg-transparent px-2 py-1 text-base leading-6 text-foreground outline-none placeholder:text-foreground"
-                  style={{
-                    height: textHeight + 8,
-                    overflowY: textHeight >= 192 ? "auto" : "hidden",
-                  }}
-                  onInput={(e) => {
-                    syncTextState(e.currentTarget.value);
-                    syncMention(e.currentTarget);
-                    measurePrompt();
-                  }}
-                  onPaste={(event) => {
-                    if (
-                      event.defaultPrevented ||
-                      event.clipboardData.files.length
-                    )
-                      return;
-                    const text = formattedClipboardText(
-                      event.clipboardData.getData("text/html"),
-                    );
-                    if (!text) return;
-                    event.preventDefault();
-                    const textarea = event.currentTarget;
-                    replaceRange(
-                      textarea.selectionStart,
-                      textarea.selectionEnd,
-                      text,
-                    );
-                    syncTextState(textarea.value);
-                    syncMention(textarea);
-                    measurePrompt();
-                  }}
-                  onSelect={(e) => syncMention(e.currentTarget)}
-                  onBlur={() => setMention(null)}
-                  onScroll={(e) => {
-                    if (mentionLayerRef.current)
-                      mentionLayerRef.current.scrollTop =
-                        e.currentTarget.scrollTop;
-                  }}
-                  onKeyDown={onKeyDown}
-                />
-              </m.div>
+                        </span>
+                      </DropdownMenuCheckboxItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-              <m.div
-                ref={controlsRef}
-                className="flex shrink-0 items-center gap-1 justify-self-end"
-                style={{ gridArea: "controls" }}
-              >
+              <div className="flex min-w-0 items-center gap-1">
                 {longLength > 0 && (
                   <span
                     className={cn(
@@ -739,13 +713,9 @@ export function ChatInput({
                     {MAX_LENGTH.toLocaleString("sv-SE")}
                   </span>
                 )}
-                {!mobile && (
-                  <div className="hidden @min-[440px]:block">
-                    <ModelPicker />
-                  </div>
-                )}
+                {!mobile && <ModelPicker />}
                 {sendButton}
-              </m.div>
+              </div>
             </div>
           </div>
         </m.div>
@@ -793,16 +763,17 @@ function ModelPicker() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="gap-2 rounded-full font-normal"
+          size="sm"
+          className="h-9 gap-2"
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >
           {modelLabel} {effortLabel}
-          <ChevronDownIcon className="transition-transform group-aria-expanded/button:rotate-180 motion-reduce:transition-none" />
+          <CaretDownIcon className="transition-transform group-aria-expanded/button:rotate-180 motion-reduce:transition-none" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="end">
-        <DropdownMenuLabel>Modell</DropdownMenuLabel>
+      <DropdownMenuContent side="top" align="end" className="w-44">
         <DropdownMenuRadioGroup
+          aria-label="Modell"
           value={selectedModelId}
           onValueChange={(value) => setSelectedModelId(value as ChatModelId)}
         >
@@ -813,17 +784,33 @@ function ModelPicker() {
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Tankenivå</DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={selectedEffort}
-          onValueChange={(value) => setSelectedEffort(value as ChatEffort)}
-        >
-          {availableEfforts.map((effort) => (
-            <DropdownMenuRadioItem key={effort.id} value={effort.id}>
-              {effort.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger aria-label={`Tankenivå: ${effortLabel}`}>
+            {effortLabel}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuPortal>
+            <DropdownMenuSubContent
+              className="min-w-36"
+              sideOffset={6}
+              collisionPadding={12}
+            >
+              <DropdownMenuLabel>Tankenivå</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                aria-label="Tankenivå"
+                value={selectedEffort}
+                onValueChange={(value) =>
+                  setSelectedEffort(value as ChatEffort)
+                }
+              >
+                {availableEfforts.map((effort) => (
+                  <DropdownMenuRadioItem key={effort.id} value={effort.id}>
+                    {effort.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuPortal>
+        </DropdownMenuSub>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -1,12 +1,12 @@
 import {
+  CaretDownIcon,
   CheckIcon,
-  ChevronDownIcon,
+  CircleNotchIcon,
   CopyIcon,
   FileTextIcon,
   GlobeIcon,
   ImageIcon,
-  LoaderCircleIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import {
   memo,
   useCallback,
@@ -44,6 +44,7 @@ import {
   type ChatScrollPosition,
   type MessageSource,
 } from "@/stores/chat";
+import { useSettingsStore } from "@/stores/settings";
 import { SelectionPopover } from "./selection-popover";
 import { SelectionQuote } from "./selection-quote";
 import { Button } from "@/components/ui/button";
@@ -89,6 +90,7 @@ export function ChatMessages({
   keepRowsMounted = false,
 }: ChatMessagesProps) {
   const chatStore = useChatStoreApi();
+  const responseFont = useSettingsStore((s) => s.responseFont);
   const ids = useChatStore(useShallow((s) => s.messages.map((m) => m.id)));
   const [initialPosition] = useState(
     () => chatStore.getState().savedScrollPosition,
@@ -570,7 +572,7 @@ export function ChatMessages({
           className,
         )}
       >
-        <LoaderCircleIcon className="size-5 animate-spin" />
+        <CircleNotchIcon className="size-5 animate-spin" />
         <span>Laddar konversation...</span>
       </div>
     );
@@ -582,6 +584,7 @@ export function ChatMessages({
         ref={rootRef}
         className={cn(
           "chat-column mx-auto w-full min-w-0 shrink-0 px-4 sm:px-5",
+          responseFont === "sans" && "[--response-font:var(--font-sans)]",
           className,
         )}
         onMouseUp={onMouseUp}
@@ -678,7 +681,7 @@ const MessageRow = memo(function MessageRow({
       >
         <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-2 rounded-xl bg-primary/10 px-3 py-2 sm:max-w-[75%]">
           {message.selectionContext && (
-            <div className="line-clamp-3 border-l-2 border-foreground/30 pl-3 font-chat text-sm text-muted-foreground">
+            <div className="line-clamp-3 border-l-2 border-foreground/30 pl-3 text-sm text-muted-foreground">
               "<SelectionQuote text={message.selectionContext} />"
             </div>
           )}
@@ -714,7 +717,7 @@ const MessageRow = memo(function MessageRow({
           aria-live="polite"
           className="mb-2 flex min-h-6 items-center gap-2"
         >
-          <LoaderCircleIcon
+          <CircleNotchIcon
             aria-hidden="true"
             className="variable-spin size-4 shrink-0 text-muted-foreground"
           />
@@ -884,7 +887,7 @@ function CollapsibleUserText({ text }: { text: string }) {
             );
           }}
         >
-          <ChevronDownIcon
+          <CaretDownIcon
             className={cn(
               "size-4 transition-transform duration-150",
               expanded && "rotate-180",
@@ -915,7 +918,7 @@ function AttachmentChip({ attachment }: { attachment: ChatAttachment }) {
   return (
     <div
       className={cn(
-        "flex max-w-full min-w-0 animate-in items-center gap-1.5 rounded-lg border bg-background px-2.5 py-1.5 text-xs duration-200 fade-in-0 slide-in-from-bottom-1",
+        "flex max-w-full min-w-0 animate-in items-center gap-1.5 rounded-md border bg-background px-2.5 py-1.5 text-xs duration-200 fade-in-0 slide-in-from-bottom-1",
         !attachment.active && "text-muted-foreground opacity-70",
       )}
     >

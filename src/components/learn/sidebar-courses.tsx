@@ -7,12 +7,12 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import {
-  EllipsisIcon,
+  DotsThreeIcon,
   FolderIcon,
-  PencilIcon,
+  PencilSimpleIcon,
   PlusIcon,
-  Trash2Icon,
-} from "lucide-react";
+  TrashIcon,
+} from "@/components/icons";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import {
@@ -167,8 +167,10 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
             >
               <li
                 className={cn(
-                  "group relative flex items-center rounded-lg transition-colors",
-                  course.id === activeId ? "bg-muted" : "hover:bg-hover",
+                  "group relative flex items-center rounded-md transition-colors",
+                  course.id === activeId
+                    ? "bg-selected hover:bg-selected-hover"
+                    : "hover:bg-hover",
                 )}
               >
                 <Link
@@ -177,7 +179,10 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                   className="flex min-w-0 flex-1 items-center gap-2 py-2 pr-8 pl-2.5"
                   onClick={onNavigate}
                 >
-                  <FolderIcon className="size-4 shrink-0 fill-brand text-brand" />
+                  <FolderIcon
+                    weight="fill"
+                    className="size-4 shrink-0 text-brand"
+                  />
                   <span className="truncate text-sm">{course.name}</span>
                 </Link>
                 <DropdownMenu>
@@ -189,19 +194,19 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                       hideTooltip
                       className="absolute right-1 opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 md:opacity-0"
                     >
-                      <EllipsisIcon />
+                      <DotsThreeIcon />
                     </IconButton>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="min-w-48">
                     <DropdownMenuItem onSelect={() => setRenaming(course)}>
-                      <PencilIcon />
+                      <PencilSimpleIcon />
                       Byt namn
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       variant="destructive"
                       onSelect={() => setPendingDelete(course)}
                     >
-                      <Trash2Icon />
+                      <TrashIcon />
                       Ta bort
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -300,7 +305,7 @@ function CourseChatList({
         <Link
           to="/chatt/kurs/$courseId"
           params={{ courseId: course.id }}
-          className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
+          className="flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
           onClick={onNavigate}
         >
           <PlusIcon className="size-3" />
@@ -327,7 +332,7 @@ function CourseChatList({
                 <Link
                   to="/chatt/$conversationId"
                   params={{ conversationId: chat.id }}
-                  className="flex items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 transition-colors hover:bg-hover"
+                  className="flex items-baseline justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"
                   onClick={onNavigate}
                 >
                   <span className="truncate text-sm">{chat.title}</span>

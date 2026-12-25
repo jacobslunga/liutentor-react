@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon } from "@/components/icons";
 import { RouterLinkButton } from "@/components/shared/router-link";
 import { useRecentSearches } from "@/stores/recent-searches";
 

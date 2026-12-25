@@ -1,4 +1,3 @@
-import { isThemePalette, type ThemePalette } from "@/lib/theme-palettes";
 import { useMemo } from "react";
 import { create } from "zustand";
 import {
@@ -25,9 +24,11 @@ export const DEFAULT_CHAT_SIDEBAR_WIDTH = 256;
 
 export type LayoutMode = "exam-with-facit" | "exam-only";
 
+export type ResponseFont = "sans" | "serif";
+
 interface SettingsState {
-  themePalette: ThemePalette;
-  setThemePalette: (palette: ThemePalette) => void;
+  responseFont: ResponseFont;
+  setResponseFont: (font: ResponseFont) => void;
   layoutMode: LayoutMode;
   showExplainPopover: boolean;
   blurFacitUntilHover: boolean;
@@ -55,8 +56,8 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist<SettingsState, [], [], Partial<SettingsState>>(
     (set) => ({
-      themePalette: "default",
-      setThemePalette: (themePalette) => set({ themePalette }),
+      responseFont: "serif",
+      setResponseFont: (responseFont) => set({ responseFont }),
       layoutMode: "exam-with-facit",
       showExplainPopover: true,
       blurFacitUntilHover: true,
@@ -86,7 +87,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "liutentor-settings",
-      version: 8,
+      version: 9,
       partialize: ({
         selectedModelId: _selectedModelId,
         selectedEffort: _selectedEffort,
@@ -95,11 +96,6 @@ export const useSettingsStore = create<SettingsState>()(
       merge: (persistedState, currentState) => ({
         ...currentState,
         ...(persistedState as Partial<SettingsState>),
-        themePalette: isThemePalette(
-          (persistedState as Partial<SettingsState>)?.themePalette,
-        )
-          ? (persistedState as SettingsState).themePalette
-          : "default",
         selectedModelId: currentState.selectedModelId,
         selectedEffort: currentState.selectedEffort,
       }),
@@ -107,10 +103,12 @@ export const useSettingsStore = create<SettingsState>()(
         const {
           uiFont: _uiFont,
           setUiFont: _setUiFont,
+          themePalette: _themePalette,
           ...settings
         } = persistedState as Partial<SettingsState> & {
           uiFont?: unknown;
           setUiFont?: unknown;
+          themePalette?: unknown;
         };
         return {
           ...settings,

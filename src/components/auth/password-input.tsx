@@ -1,4 +1,4 @@
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { EyeIcon, EyeSlashIcon } from "@/components/icons";
 import { useState, type ComponentProps } from "react";
 import {
   InputGroup,
@@ -25,7 +25,7 @@ export function PasswordInput(
           aria-label={visible ? "Dölj lösenord" : "Visa lösenord"}
           onClick={() => setVisible((v) => !v)}
         >
-          {visible ? <EyeOffIcon /> : <EyeIcon />}
+          {visible ? <EyeSlashIcon /> : <EyeIcon />}
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>

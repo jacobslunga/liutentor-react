@@ -1,17 +1,16 @@
+import { getExamPrefix } from "@/lib/exams";
 import type { Exam } from "@/types/exam";
 
 const GRADE_ORDER = ["VG", "5", "4", "3", "G", "U"] as const;
 
-export type GradeToken =
-  "grade-fail" | "grade-high" | "grade-low" | "grade-mid";
-
-const GRADE_TOKENS: Record<string, GradeToken> = {
-  U: "grade-fail",
-  "3": "grade-low",
-  G: "grade-mid",
-  "4": "grade-mid",
-  VG: "grade-high",
-  "5": "grade-high",
+/** CSS color for each grade; defined in `src/styles/palettes.css`. */
+export const GRADE_COLORS: Record<string, string> = {
+  VG: "var(--grade-vg)",
+  "5": "var(--grade-5)",
+  "4": "var(--grade-4)",
+  "3": "var(--grade-3)",
+  G: "var(--grade-g)",
+  U: "var(--grade-u)",
 };
 
 export interface PassRatePoint {
@@ -26,7 +25,7 @@ export interface GradeEntry {
   key: string;
   value: number;
   pct: number;
-  token: GradeToken;
+  color: string;
 }
 
 export interface CourseStats {
@@ -87,7 +86,7 @@ export function computeCourseStats(exams: Exam[]): CourseStats {
   const totals = new Map<string, number>();
   for (const exam of sorted) {
     for (const [key, count] of Object.entries(exam.statistics ?? {})) {
-      if (!(key in GRADE_TOKENS)) continue;
+      if (!(key in GRADE_COLORS)) continue;
       totals.set(key, (totals.get(key) ?? 0) + Number(count || 0));
     }
   }
@@ -99,7 +98,7 @@ export function computeCourseStats(exams: Exam[]): CourseStats {
     key,
     value: totals.get(key) ?? 0,
     pct: gradeTotal ? ((totals.get(key) ?? 0) / gradeTotal) * 100 : 0,
-    token: GRADE_TOKENS[key],
+    color: GRADE_COLORS[key],
   }));
 
   const totalStudents = grades.reduce((sum, g) => sum + g.value, 0);
@@ -127,6 +126,42 @@ export function computeCourseStats(exams: Exam[]): CourseStats {
     hasGradeData,
     hasAnyData: hasPassRateData || hasGradeData,
   };
+}
+
+/** Splits exams by type (TEN1, KTR1, ...), largest first, skipping types without data. */
+export function groupExamsByType(exams: Exam[]) {
+  const groups = new Map<string, Exam[]>();
+  for (const exam of exams) {
+    const type = getExamPrefix(exam);
+    groups.set(type, [...(groups.get(type) ?? []), exam]);
+  }
+  return [...groups]
+    .map(([type, group]) => ({
+      type,
+      exams: group,
+      stats: computeCourseStats(group),
+    }))
+    .filter(({ stats }) => stats.hasAnyData)
+    .sort(
+      (a, b) =>
+        b.stats.totalStudents - a.stats.totalStudents ||
+        b.exams.length - a.exams.length,
+    );
+}
+
+/** Pass rate for the year up to the latest measured exam, if there is older data. */
+export function recentPassRate(exams: Exam[]): number | undefined {
+  const measured = exams.filter((e) => Number(e.pass_rate ?? 0) > 0);
+  const latest = measured
+    .map((e) => e.exam_date.slice(0, 10))
+    .sort()
+    .at(-1);
+  if (!latest) return undefined;
+  const cutoff = `${Number(latest.slice(0, 4)) - 1}${latest.slice(4)}`;
+  const recent = exams.filter((e) => e.exam_date.slice(0, 10) > cutoff);
+  if (!measured.some((e) => e.exam_date.slice(0, 10) <= cutoff))
+    return undefined;
+  return computeCourseStats(recent).overallPassRate;
 }
 
 export function passRateClass(rate: number) {

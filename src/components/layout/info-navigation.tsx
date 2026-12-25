@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRightIcon, XIcon } from "lucide-react";
+import { ArrowUpRightIcon, XIcon } from "@/components/icons";
 import { motion, useReducedMotion } from "framer-motion";
 import { useState } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
@@ -114,7 +114,7 @@ export function InfoNavigation() {
                                   "bg-selected text-primary hover:bg-selected-hover",
                                 "aria-current": "page",
                               }}
-                              className="group flex min-h-12 items-center justify-between gap-4 rounded-lg px-3 py-2 text-lg font-medium transition-colors hover:bg-hover keyboard-focus:outline-2 keyboard-focus:outline-offset-4 keyboard-focus:outline-ring"
+                              className="group flex min-h-12 items-center justify-between gap-4 rounded-md px-3 py-2 text-lg font-medium transition-colors hover:bg-hover keyboard-focus:outline-2 keyboard-focus:outline-offset-4 keyboard-focus:outline-ring"
                             >
                               {link.name}
                               <ArrowUpRightIcon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />

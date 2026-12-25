@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDownIcon, InboxIcon, LoaderCircleIcon } from "lucide-react";
+import { CaretDownIcon, CircleNotchIcon, TrayIcon } from "@/components/icons";
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { CourseExamsTable } from "@/components/course/course-exams-table";
-import { CourseSidebar } from "@/components/course/course-sidebar";
+import { CourseStatsPanel } from "@/components/course/course-stats-panel";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { HeaderCourseSearch } from "@/components/search/course-search";
 import { ExamUploadForm } from "@/components/upload/exam-upload-form";
@@ -144,7 +144,7 @@ function CoursePage() {
 
       {isPending ? (
         <div className="flex min-h-[60vh] items-center justify-center">
-          <LoaderCircleIcon className="size-6 animate-spin text-muted-foreground" />
+          <CircleNotchIcon className="size-6 animate-spin text-muted-foreground" />
         </div>
       ) : data ? (
         <CourseContent courseCode={courseCode} course={data} />
@@ -159,8 +159,8 @@ function NoExams({ courseCode }: { courseCode: string }) {
   return (
     <div className="mx-auto flex min-h-[60vh] w-full max-w-2xl flex-col items-center justify-center gap-8 py-8">
       <div className="max-w-xl text-center">
-        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-lg bg-muted">
-          <InboxIcon className="size-6 text-muted-foreground" />
+        <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-md bg-muted">
+          <TrayIcon className="size-6 text-muted-foreground" />
         </div>
         <h1 className="text-2xl font-medium">
           Vi saknar tentor för {courseCode}
@@ -245,7 +245,7 @@ function CourseContent({
         <div
           className={cn(
             STICKY_BAR,
-            "flex min-h-12 flex-wrap items-center justify-between gap-2 py-2",
+            "flex flex-wrap items-center justify-between gap-2 py-2",
           )}
         >
           <TabsList aria-label="Kursvy">
@@ -265,13 +265,13 @@ function CourseContent({
           />
         </TabsContent>
         <TabsContent value="stats">
-          <CourseSidebar exams={exams} />
+          <CourseStatsPanel exams={exams} />
         </TabsContent>
         <TabsContent value="quiz">
           <Suspense
             fallback={
               <div className="flex min-h-40 items-center justify-center">
-                <LoaderCircleIcon className="size-6 animate-spin text-muted-foreground" />
+                <CircleNotchIcon className="size-6 animate-spin text-muted-foreground" />
               </div>
             }
           >
@@ -309,7 +309,7 @@ function SortMenu({
       <DropdownMenuTrigger asChild>
         <Button variant="outline" aria-label="Sortera tentor">
           {sortBy === "date" ? "Datum" : "Godkänd"}
-          <ChevronDownIcon />
+          <CaretDownIcon />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-48">

@@ -29,7 +29,7 @@ import {
   ZoomMode,
   ZoomPluginPackage,
 } from "@embedpdf/plugin-zoom/react";
-import { LoaderCircleIcon } from "lucide-react";
+import { CircleNotchIcon } from "@/components/icons";
 import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import { useLatest } from "@/hooks/use-latest";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -60,7 +60,7 @@ const MOBILE_QUERY = "(max-width: 1023px)";
 function Spinner() {
   return (
     <div className="flex h-full w-full items-center justify-center">
-      <LoaderCircleIcon className="size-5 animate-spin text-muted-foreground" />
+      <CircleNotchIcon className="size-5 animate-spin text-muted-foreground" />
     </div>
   );
 }

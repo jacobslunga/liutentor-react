@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { LoaderCircleIcon } from "lucide-react";
+import { CircleNotchIcon } from "@/components/icons";
 import { useChatStore } from "@/stores/chat";
 import type { ChatWindowProps } from "./chat-window";
 import { ChatMotion } from "./chat-motion";
@@ -35,7 +35,7 @@ export function MobileChatOverlay({
       <Suspense
         fallback={
           <div className="flex h-full items-center justify-center">
-            <LoaderCircleIcon
+            <CircleNotchIcon
               className="size-5 animate-spin text-muted-foreground"
               aria-label="Laddar chatten"
             />

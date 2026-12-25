@@ -1,6 +1,11 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
-import { BookIcon, FileTextIcon, InfoIcon, UploadIcon } from "lucide-react";
-import { CloseIcon as XIcon } from "@/components/shared/close-icon";
+import {
+  BookIcon,
+  FileTextIcon,
+  InfoIcon,
+  UploadSimpleIcon,
+  XIcon,
+} from "@/components/icons";
 import { useRef, useState, type DragEvent } from "react";
 import { useTypingPlaceholder } from "@/hooks/use-typing-placeholder";
 import { uploadExams } from "@/lib/upload";
@@ -98,7 +103,7 @@ export function ExamUploadForm({
         role="button"
         tabIndex={0}
         className={cn(
-          "relative rounded-lg border-2 border-dashed p-8 text-center transition-all duration-150",
+          "relative rounded-md border-2 border-dashed p-8 text-center transition-all duration-150",
           isOver
             ? "scale-[1.02] border-primary bg-primary/5"
             : "hover:border-primary/50",
@@ -127,7 +132,7 @@ export function ExamUploadForm({
           }}
         />
         <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
-          <UploadIcon className="size-8" />
+          <UploadSimpleIcon className="size-8" />
           <p className="font-medium">
             Dra och släpp PDF-filer här, eller klicka för att välja
           </p>

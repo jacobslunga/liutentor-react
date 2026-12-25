@@ -1,5 +1,4 @@
-import { RotateCwIcon } from "lucide-react";
-import { CloseIcon as XIcon } from "@/components/shared/close-icon";
+import { ArrowClockwiseIcon, XIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useQuizStore } from "@/stores/quiz";
 import { Button } from "@/components/ui/button";
@@ -49,7 +48,7 @@ export function QuizGenerating() {
               className="mt-3"
               onClick={reset}
             >
-              <RotateCwIcon />
+              <ArrowClockwiseIcon />
               Försök igen
             </Button>
           </div>

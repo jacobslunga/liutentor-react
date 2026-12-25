@@ -1,12 +1,12 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  AlertCircleIcon,
+  CircleNotchIcon,
   FileTextIcon,
-  LoaderCircleIcon,
-  Trash2Icon,
-  UploadIcon,
-} from "lucide-react";
+  TrashIcon,
+  UploadSimpleIcon,
+  WarningCircleIcon,
+} from "@/components/icons";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { formatFileSize } from "@/lib/format";
@@ -137,7 +137,7 @@ export function CourseMaterial({ courseId }: { courseId: string }) {
           void upload(Array.from(e.dataTransfer.files));
         }}
       >
-        <UploadIcon className="size-5 text-muted-foreground" />
+        <UploadSimpleIcon className="size-5 text-muted-foreground" />
         <div className="space-y-1">
           <p className="text-sm">
             Dra hit föreläsningar eller annat kursmaterial
@@ -198,7 +198,7 @@ export function CourseMaterial({ courseId }: { courseId: string }) {
               sizeBytes={u.sizeBytes}
               status={
                 <span className="flex items-center gap-1.5">
-                  <LoaderCircleIcon className="size-3.5 animate-spin" />
+                  <CircleNotchIcon className="size-3.5 animate-spin" />
                   Laddar upp...
                 </span>
               }
@@ -212,7 +212,7 @@ export function CourseMaterial({ courseId }: { courseId: string }) {
               status={
                 file.status === "processing" ? (
                   <span className="flex items-center gap-1.5">
-                    <LoaderCircleIcon className="size-3.5 animate-spin" />
+                    <CircleNotchIcon className="size-3.5 animate-spin" />
                     Läser in...
                   </span>
                 ) : file.status === "failed" ? (
@@ -220,7 +220,7 @@ export function CourseMaterial({ courseId }: { courseId: string }) {
                     className="flex items-center gap-1.5 text-destructive"
                     title={file.error ?? undefined}
                   >
-                    <AlertCircleIcon className="size-3.5" />
+                    <WarningCircleIcon className="size-3.5" />
                     Misslyckades
                   </span>
                 ) : null
@@ -280,7 +280,7 @@ function FileRow({
           aria-label={`Ta bort ${name}`}
           onClick={onDelete}
         >
-          <Trash2Icon />
+          <TrashIcon />
         </IconButton>
       )}
     </li>

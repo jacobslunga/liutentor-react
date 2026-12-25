@@ -2,24 +2,13 @@
 
 @theme inline {
   --font-mono:
-    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-serif: ui-serif, serif;
-  --font-logo: ui-serif, serif;
+    "Niphra Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+  --font-serif: "Niphra Serif", "Niphra Serif Fallback", ui-serif, serif;
+  --font-logo: var(--font-serif);
   --text-2xs: 0.6875rem;
   --breakpoint-3xl: 1920px;
   --ease-spring: cubic-bezier(0.25, 0.1, 0.25, 1);
-
-  --color-grade-low: var(--grade-low);
-  --color-grade-mid: var(--grade-mid);
-  --color-grade-high: var(--grade-high);
-  --color-grade-fail: var(--grade-fail);
-
-  --color-rate-1: var(--rate-1);
-  --color-rate-2: var(--rate-2);
-  --color-rate-3: var(--rate-3);
-  --color-rate-4: var(--rate-4);
-  --color-rate-5: var(--rate-5);
-  --color-chart-point: var(--chart-point);
 }
 
 .variable-spin {

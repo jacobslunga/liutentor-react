@@ -5,7 +5,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { segmentedItemClass, segmentedListClass } from "@/components/ui/tabs";
+import {
+  SegmentedPill,
+  segmentedItemClass,
+  segmentedListClass,
+} from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 
 export type SegmentedOption<T extends string> = {
@@ -22,12 +26,14 @@ export function SegmentedControl<T extends string>({
   onValueChange,
   options,
   "aria-label": ariaLabel,
+  size = "default",
   className,
 }: {
   value: T;
   onValueChange: (value: T) => void;
   options: SegmentedOption<T>[];
   "aria-label": string;
+  size?: "sm" | "default";
   className?: string;
 }) {
   return (
@@ -36,15 +42,16 @@ export function SegmentedControl<T extends string>({
       aria-label={ariaLabel}
       value={value}
       onValueChange={(next) => next && onValueChange(next as T)}
-      className={cn("relative isolate", segmentedListClass, className)}
+      className={cn(segmentedListClass, size === "sm" && "h-7", className)}
     >
+      <SegmentedPill />
       {options.map(({ value: optionValue, label, icon: Icon, iconOnly }) => {
         const item = (
           <ToggleGroupPrimitive.Item
             key={optionValue}
             value={optionValue}
             aria-label={iconOnly ? label : undefined}
-            className={segmentedItemClass}
+            className={cn(segmentedItemClass, size === "sm" && "px-2.5")}
           >
             {Icon && <Icon />}
             {!iconOnly && label}

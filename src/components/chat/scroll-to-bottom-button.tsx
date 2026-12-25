@@ -1,4 +1,4 @@
-import { ArrowDownIcon } from "lucide-react";
+import { ArrowDownIcon } from "@/components/icons";
 import { IconButton } from "@/components/shared/icon-button";
 import { useChatStore } from "@/stores/chat";
 import { cn } from "@/lib/utils";

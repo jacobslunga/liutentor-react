@@ -1,4 +1,8 @@
-import { LoaderCircleIcon, MousePointer2Icon, UploadIcon } from "lucide-react";
+import {
+  CircleNotchIcon,
+  CursorIcon,
+  UploadSimpleIcon,
+} from "@/components/icons";
 import { m } from "framer-motion";
 import { ChatMotion } from "@/components/chat/chat-motion";
 import {
@@ -48,7 +52,7 @@ const clampSplit = (percent: number) =>
 function PaneSpinner() {
   return (
     <div className="flex h-full items-center justify-center">
-      <LoaderCircleIcon className="size-5 animate-spin text-muted-foreground" />
+      <CircleNotchIcon className="size-5 animate-spin text-muted-foreground" />
     </div>
   );
 }
@@ -486,14 +490,14 @@ function SolutionPane({
       </Suspense>
       <div
         className={cn(
-          "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/30 backdrop-blur-sm",
-          !blurred && "hidden",
+          "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/30 backdrop-blur-sm transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none",
+          !blurred && "invisible opacity-0",
         )}
       >
         <p className="text-sm text-muted-foreground">
           Håll muspekaren för att visa facit
         </p>
-        <MousePointer2Icon className="size-6 text-muted-foreground" />
+        <CursorIcon className="size-6 text-muted-foreground" />
       </div>
     </div>
   );
@@ -506,7 +510,7 @@ function NoSolution() {
         <div className="rounded-md border-2 border-dashed px-8 py-10 transition-colors group-hover:border-primary/30">
           <div className="flex flex-col items-center gap-4 text-center">
             <div className="flex size-12 items-center justify-center rounded-md bg-muted transition-colors group-hover:bg-primary/10">
-              <UploadIcon className="size-6 text-muted-foreground transition-colors group-hover:text-primary" />
+              <UploadSimpleIcon className="size-6 text-muted-foreground transition-colors group-hover:text-primary" />
             </div>
             <div>
               <p className="font-medium text-foreground/80">
@@ -518,7 +522,7 @@ function NoSolution() {
               </p>
             </div>
             <RouterLinkButton variant="outline" to="/upload-exams" size="sm">
-              <UploadIcon />
+              <UploadSimpleIcon />
               Ladda upp
             </RouterLinkButton>
           </div>

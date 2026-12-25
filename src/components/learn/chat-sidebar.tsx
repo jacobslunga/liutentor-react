@@ -2,13 +2,13 @@ import { DialogPresence } from "@/components/shared/dialog-presence";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { m } from "framer-motion";
 import {
-  EllipsisIcon,
-  SearchIcon,
+  DotsThreeIcon,
+  MagnifyingGlassIcon,
+  NotePencilIcon,
+  SidebarSimpleIcon,
+  TrashIcon,
   XIcon,
-  PanelLeftIcon,
-  SquarePenIcon,
-  Trash2Icon,
-} from "lucide-react";
+} from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AuthActions } from "@/components/auth/auth-actions";
@@ -122,7 +122,7 @@ function InlineSidebar({ open }: { open: boolean }) {
     >
       <m.div
         style={{ width: sidebarWidth }}
-        className="h-full border-r border-sidebar-border/50"
+        className="h-full border-r"
       >
         <SidebarContent />
       </m.div>
@@ -236,7 +236,7 @@ function SidebarContent() {
           <li
             key={item.id}
             className={cn(
-              "group relative flex items-center rounded-lg transition-colors",
+              "group relative flex items-center rounded-md transition-colors",
               item.id === activeId
                 ? "bg-selected hover:bg-selected-hover"
                 : "hover:bg-hover",
@@ -267,7 +267,7 @@ function SidebarContent() {
                   hideTooltip
                   className="absolute right-1 opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 md:opacity-0"
                 >
-                  <EllipsisIcon />
+                  <DotsThreeIcon />
                 </IconButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="min-w-48">
@@ -275,7 +275,7 @@ function SidebarContent() {
                   variant="destructive"
                   onSelect={() => setPendingDelete(item)}
                 >
-                  <Trash2Icon />
+                  <TrashIcon />
                   Ta bort
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -295,14 +295,14 @@ function SidebarContent() {
           aria-label={search === null ? "Sök bland chattar" : "Stäng sökning"}
           onClick={() => setSearch(search === null ? "" : null)}
         >
-          {search === null ? <SearchIcon /> : <XIcon />}
+          {search === null ? <MagnifyingGlassIcon /> : <XIcon />}
         </IconButton>
         <IconButton
           aria-label="Stäng sidopanelen"
           shortcut={SIDEBAR_SHORTCUT}
           onClick={() => setOpen(false)}
         >
-          <PanelLeftIcon />
+          <SidebarSimpleIcon />
         </IconButton>
       </header>
       <nav
@@ -329,10 +329,10 @@ function SidebarContent() {
             <RouterLinkButton
               to="/chatt"
               variant="ghost"
-              className="h-9 w-full justify-start rounded-lg bg-secondary px-2.5 text-sm font-normal hover:bg-hover"
+              className="h-9 w-full justify-start rounded-md bg-secondary px-2.5 text-sm font-normal hover:bg-hover"
               onClick={closeDrawer}
             >
-              <SquarePenIcon />
+              <NotePencilIcon />
               Ny chatt
             </RouterLinkButton>
             <SidebarCourses onNavigate={closeDrawer} />

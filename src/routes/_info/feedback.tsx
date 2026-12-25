@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckIcon, TriangleAlertIcon } from "lucide-react";
+import { CheckIcon, WarningIcon } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 import { PageIntro } from "@/components/info/page-intro";
 import { RouterLinkButton } from "@/components/shared/router-link";
@@ -95,7 +95,7 @@ function FeedbackPage() {
               />
             ) : status === "error" ? (
               <Result
-                icon={<TriangleAlertIcon className="size-5 text-destructive" />}
+                icon={<WarningIcon className="size-5 text-destructive" />}
                 iconClassName="bg-destructive/10"
                 title="Något gick fel"
                 body="Försök igen eller kontakta oss direkt på liutentor@gmail.com"

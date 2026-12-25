@@ -1,11 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  BookOpenCheckIcon,
-  DownloadIcon,
-  FileArchiveIcon,
+  CircleNotchIcon,
+  DownloadSimpleIcon,
+  ExamIcon,
   FileTextIcon,
-  LoaderCircleIcon,
-} from "lucide-react";
+  FileZipIcon,
+} from "@/components/icons";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -68,9 +68,9 @@ export function ExamDownloadMenu({
           }
         >
           {busy ? (
-            <LoaderCircleIcon className="animate-spin" />
+            <CircleNotchIcon className="animate-spin" />
           ) : (
-            <DownloadIcon />
+            <DownloadSimpleIcon />
           )}
           {bulk && "Ladda ned"}
         </Button>
@@ -85,7 +85,7 @@ export function ExamDownloadMenu({
         {solutions.length > 0 && (
           <>
             <DropdownMenuItem onSelect={() => start("solution")}>
-              <BookOpenCheckIcon />
+              <ExamIcon />
               {multiple ? `Facit (${solutions.length})` : "Facit"}
               {solutions.length > 1 && (
                 <DropdownMenuShortcut>.zip</DropdownMenuShortcut>
@@ -93,7 +93,7 @@ export function ExamDownloadMenu({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => start("both")}>
-              <FileArchiveIcon />
+              <FileZipIcon />
               {multiple
                 ? `${exams.length} tentor och ${solutions.length} facit`
                 : "Tenta och facit"}

@@ -1,6 +1,6 @@
 import { useRotate } from "@embedpdf/plugin-rotate/react";
 import { useZoom, ZoomMode } from "@embedpdf/plugin-zoom/react";
-import { MinusIcon, PlusIcon, RotateCwIcon } from "lucide-react";
+import { ArrowClockwiseIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import { useContext, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ResetZoomContext, useLiveZoomScale } from "./pdf-zoom-context";
@@ -47,7 +47,7 @@ export function PdfPageControls({
   return (
     <div
       className={cn(
-        "pointer-events-auto flex items-center gap-0.5 rounded-lg border bg-background/80 p-0.5 opacity-20 shadow backdrop-blur-sm transition-opacity duration-200 group-hover/pdf:opacity-70 hover:opacity-100 has-focus-visible:opacity-100",
+        "pointer-events-auto flex items-center gap-0.5 rounded-md border bg-background/80 p-0.5 opacity-20 shadow backdrop-blur-sm transition-opacity duration-200 group-hover/pdf:opacity-70 hover:opacity-100 has-focus-visible:opacity-100",
         className,
       )}
     >
@@ -66,7 +66,7 @@ export function PdfPageControls({
         type="text"
         inputMode="numeric"
         aria-label="Zoomnivå i procent"
-        className="w-12 rounded-lg bg-transparent py-1 text-center text-xs text-muted-foreground tabular-nums transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground focus:outline-none"
+        className="w-12 rounded-md bg-transparent py-1 text-center text-xs text-muted-foreground tabular-nums transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground focus:outline-none"
         onFocus={() => {
           setDraft(String(Math.round(currentZoom * 100)));
           requestAnimationFrame(() => inputRef.current?.select());
@@ -99,7 +99,7 @@ export function PdfPageControls({
         aria-label="Rotera medurs"
         onClick={() => rotate?.rotateForward()}
       >
-        <RotateCwIcon />
+        <ArrowClockwiseIcon />
       </IconButton>
     </div>
   );
@@ -120,7 +120,7 @@ export function PdfZoomControls({
   return (
     <div
       className={cn(
-        "flex h-9 items-center overflow-hidden rounded-lg border bg-background/95 shadow backdrop-blur-sm",
+        "flex h-9 items-center overflow-hidden rounded-md border bg-background/95 shadow backdrop-blur-sm",
         className,
       )}
     >
@@ -154,7 +154,7 @@ export function PdfZoomControls({
         disabled={!rotate}
         onClick={() => rotate?.rotateForward()}
       >
-        <RotateCwIcon />
+        <ArrowClockwiseIcon />
       </IconButton>
     </div>
   );

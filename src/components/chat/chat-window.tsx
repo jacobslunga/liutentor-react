@@ -1,7 +1,11 @@
 import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { Link } from "@tanstack/react-router";
-import { ChevronRightIcon, HistoryIcon, PlusIcon } from "lucide-react";
-import { CloseIcon as XIcon } from "@/components/shared/close-icon";
+import {
+  CaretRightIcon,
+  ClockCounterClockwiseIcon,
+  PlusIcon,
+  XIcon,
+} from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useExamChat } from "@/hooks/use-chat";
 import { normalizeClipboardFile } from "@/lib/chat-attachments";
@@ -310,7 +314,7 @@ export default function ChatWindow({
               </p>
             ) : (
               <HeaderButton
-                icon={ChevronRightIcon}
+                icon={CaretRightIcon}
                 label="Stäng chatten"
                 onClick={onClose}
               />
@@ -323,7 +327,7 @@ export default function ChatWindow({
               onClick={startNewChat}
             />
             <HeaderButton
-              icon={HistoryIcon}
+              icon={ClockCounterClockwiseIcon}
               label="Historik"
               onClick={() => {
                 const store = chatStore.getState();

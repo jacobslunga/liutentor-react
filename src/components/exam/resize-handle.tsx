@@ -1,4 +1,4 @@
-import { GripVerticalIcon } from "lucide-react";
+import { DotsSixVerticalIcon } from "@/components/icons";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,7 @@ export function ResizeHandle({
             : "group-hover:border-primary/50",
         )}
       >
-        <GripVerticalIcon
+        <DotsSixVerticalIcon
           className={cn(
             "size-3.5",
             isResizing ? "text-primary" : "text-muted-foreground",

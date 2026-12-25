@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { CheckIcon, MinusIcon } from "lucide-react";
+import { CheckIcon, MinusIcon } from "@/components/icons";
 import { memo, useCallback, useMemo, useState } from "react";
 import { ExamDownloadMenu } from "./exam-download-menu";
 import { getExamPrefix } from "@/lib/exams";
@@ -241,7 +241,7 @@ const ExamRow = memo(function ExamRow({
                 "size-3.5 motion-safe:transition-transform",
                 !checked && "scale-0",
               )}
-              strokeWidth={3}
+              weight="bold"
             />
           </span>
         </span>

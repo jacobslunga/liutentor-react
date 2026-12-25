@@ -1,21 +1,12 @@
 import { DialogPresence } from "@/components/shared/dialog-presence";
-import { MinusIcon } from "lucide-react";
+import { MinusIcon } from "@/components/icons";
 import { useState } from "react";
-import { passRateClass } from "@/lib/course-stats";
+import { GRADE_COLORS, passRateClass } from "@/lib/course-stats";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AppDialog } from "@/components/shared/app-dialog";
 
 const GRADE_ORDER = ["3", "4", "5", "G", "VG", "U"];
-
-const GRADE_COLORS: Record<string, string> = {
-  "3": "var(--rate-3)",
-  "4": "var(--rate-4)",
-  "5": "var(--rate-5)",
-  G: "var(--rate-2)",
-  VG: "var(--rate-1)",
-  U: "var(--rate-1)",
-};
 
 interface ExamStatsDialogProps {
   statistics: Record<string, number> | null;
@@ -39,7 +30,7 @@ export function ExamStatsDialog({
     (grade) => ({
       grade,
       count: stats[grade] ?? 0,
-      color: GRADE_COLORS[grade] ?? "var(--rate-3)",
+      color: GRADE_COLORS[grade] ?? "var(--grade-3)",
     }),
   );
   const maxCount = Math.max(...chartData.map((d) => d.count));
@@ -52,7 +43,10 @@ export function ExamStatsDialog({
     >
       <Button
         variant="ghost"
-        className={cn("px-1 tabular-nums sm:px-2.5", passRateClass(passRate))}
+        className={cn(
+          "px-1 font-mono text-sm sm:px-2.5",
+          passRateClass(passRate),
+        )}
         onClick={() => setOpen(true)}
       >
         {passRate.toFixed(1)}%

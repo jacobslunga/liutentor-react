@@ -2,9 +2,9 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  CaretDownIcon,
   CheckIcon,
-  ChevronDownIcon,
-} from "lucide-react";
+} from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { passRateClass } from "@/lib/course-stats";
 import { getExamPrefix } from "@/lib/exams";
@@ -90,7 +90,7 @@ export function ExamPicker({
           aria-label="Byt tenta"
         >
           {children}
-          <ChevronDownIcon
+          <CaretDownIcon
             className={cn(
               "text-muted-foreground transition-transform duration-200",
               open && "rotate-180",
@@ -167,7 +167,7 @@ export function ExamPicker({
                   data-current={current}
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "relative grid w-full grid-cols-[3.25rem_6.75rem_3.75rem_3.5rem_1rem] items-center gap-x-2 rounded-lg px-3 py-2 text-left text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "relative grid w-full grid-cols-[3.25rem_6.75rem_3.75rem_3.5rem_1rem] items-center gap-x-2 rounded-md px-3 py-2 text-left text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     current
                       ? "bg-selected font-semibold hover:bg-selected-hover focus-visible:bg-selected-hover"
                       : "hover:bg-hover focus-visible:bg-hover",

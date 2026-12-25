@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   CheckIcon,
-  LoaderCircleIcon,
-  MailIcon,
-  TriangleAlertIcon,
-} from "lucide-react";
+  CircleNotchIcon,
+  EnvelopeIcon,
+  WarningIcon,
+} from "@/components/icons";
 import { useState, type SubmitEvent } from "react";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Logo } from "@/components/layout/logo";
@@ -131,7 +131,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
         <p className="text-sm text-muted-foreground">
           Loggar in dig, tar dig tillbaka...
         </p>
-        <LoaderCircleIcon className="mt-1 size-4 animate-spin text-muted-foreground" />
+        <CircleNotchIcon className="mt-1 size-4 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -165,7 +165,7 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
         </Field>
         {errors.general && (
           <Alert variant="destructive">
-            <TriangleAlertIcon />
+            <WarningIcon />
             <AlertDescription>{errors.general}</AlertDescription>
           </Alert>
         )}
@@ -277,7 +277,7 @@ function SignupForm({ onSwitch }: { onSwitch: () => void }) {
     return (
       <div className="flex flex-col items-center space-y-3 py-6 text-center">
         <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
-          <MailIcon className="size-6 text-primary" />
+          <EnvelopeIcon className="size-6 text-primary" />
         </div>
         <p className="font-medium">Konto skapat!</p>
         <p className="text-sm text-muted-foreground">
@@ -380,7 +380,7 @@ function SignupForm({ onSwitch }: { onSwitch: () => void }) {
         </Field>
         {errors.general && (
           <Alert variant="destructive">
-            <TriangleAlertIcon />
+            <WarningIcon />
             <AlertDescription>{errors.general}</AlertDescription>
           </Alert>
         )}

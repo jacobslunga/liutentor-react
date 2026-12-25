@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute } from "@tanstack/react-router";
-import { UploadIcon } from "lucide-react";
+import { UploadSimpleIcon } from "@/components/icons";
 import { AppFooter } from "@/components/layout/app-footer";
 import { Logo } from "@/components/layout/logo";
 import { InfoNavigation } from "@/components/layout/info-navigation";
@@ -30,7 +30,7 @@ function InfoLayout() {
               size="sm"
               onClick={() => openUploadModal()}
             >
-              <UploadIcon />
+              <UploadSimpleIcon />
               <span className="hidden sm:inline">Ladda upp tenta</span>
               <span className="sm:hidden">Ladda upp</span>
             </Button>

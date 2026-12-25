@@ -1,7 +1,11 @@
 import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { m } from "framer-motion";
-import { FolderIcon, PanelLeftIcon, SquarePenIcon } from "lucide-react";
+import {
+  FolderIcon,
+  NotePencilIcon,
+  SidebarSimpleIcon,
+} from "@/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatDropOverlay } from "@/components/chat/chat-drop-overlay";
 import { useProfile } from "@/queries/profile";
@@ -421,7 +425,7 @@ export function LearnChat({
         <div className="pointer-events-none absolute top-0 left-0 z-20 flex h-14 items-center gap-1 px-2">
           {!sidebar.open && (
             <HeaderButton
-              icon={PanelLeftIcon}
+              icon={SidebarSimpleIcon}
               label="Öppna sidopanelen"
               shortcut={SIDEBAR_SHORTCUT}
               onClick={() => sidebar.setOpen(true)}
@@ -429,7 +433,7 @@ export function LearnChat({
           )}
           {(!sidebar.open || !sidebar.inline) && (
             <HeaderButton
-              icon={SquarePenIcon}
+              icon={NotePencilIcon}
               label="Ny chatt"
               onClick={() => {
                 const course = chatStore.getState().currentCourseId;
@@ -485,9 +489,9 @@ function CourseCrumb({ courseId }: { courseId: string | null }) {
     <Link
       to="/chatt/kurs/$courseId"
       params={{ courseId: course.id }}
-      className="pointer-events-auto flex max-w-[min(12rem,30vw)] shrink-0 items-center gap-1 rounded-lg px-2 py-0.5 text-sm text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
+      className="pointer-events-auto flex max-w-[min(12rem,30vw)] shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-sm text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground"
     >
-      <FolderIcon className="size-3.5 shrink-0 fill-brand text-brand" />
+      <FolderIcon weight="fill" className="size-3.5 shrink-0 text-brand" />
       <span className="truncate">{course.name}</span>
     </Link>
   );

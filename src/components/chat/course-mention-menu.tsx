@@ -1,5 +1,5 @@
 import { useImperativeHandle, useMemo, useState, type Ref } from "react";
-import { CornerDownLeftIcon } from "lucide-react";
+import { ArrowElbowDownLeftIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { useCourseCodes } from "@/queries/exams";
 
@@ -73,7 +73,7 @@ export function CourseMentionMenu({
       role="listbox"
       aria-label="Kurser"
       className={cn(
-        "absolute inset-x-0 bottom-full z-30 mb-2 overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow duration-75 fade-in-0 motion-safe:animate-in",
+        "absolute inset-x-0 bottom-full z-30 mb-2 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow duration-75 fade-in-0 motion-safe:animate-in",
         className,
       )}
     >
@@ -101,7 +101,7 @@ export function CourseMentionMenu({
                 {course.name}
               </span>
             </span>
-            <CornerDownLeftIcon className="size-4 shrink-0 text-muted-foreground" />
+            <ArrowElbowDownLeftIcon className="size-4 shrink-0 text-muted-foreground" />
           </button>
         ))
       ) : (
