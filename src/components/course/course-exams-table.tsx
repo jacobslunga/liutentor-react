@@ -247,7 +247,7 @@ const ExamRow = memo(function ExamRow({
         <div className="flex min-w-0 flex-col gap-x-4 gap-y-0.5 sm:flex-row sm:flex-wrap sm:items-baseline">
           <time
             dateTime={exam.exam_date}
-            className="font-medium whitespace-nowrap tabular-nums"
+            className="font-semibold whitespace-nowrap tabular-nums"
           >
             {exam.exam_date}
           </time>
