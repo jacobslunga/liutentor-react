@@ -120,8 +120,11 @@ export function DesktopExamView({
     applyOverlayWidth(overlayWidth.current);
   }, [applySplit, applyOverlayWidth]);
 
-  const explain = useCallback((text: string) => {
-    examChatStore.getState().askAboutSelection("Förklara", text);
+  const explainExam = useCallback((text: string, page: number) => {
+    examChatStore.getState().stageSelection(`Tenta, sida ${page}\n${text}`);
+  }, []);
+  const explainSolution = useCallback((text: string, page: number) => {
+    examChatStore.getState().stageSelection(`Facit, sida ${page}\n${text}`);
   }, []);
 
   useEffect(() => {
@@ -315,7 +318,7 @@ export function DesktopExamView({
               pdfUrl={examPdfUrl}
               layoutMode={layoutMode}
               explainEnabled={showExplain}
-              onExplain={explain}
+              onExplain={explainExam}
             />
           </Suspense>
           {isExamOnly && hasFacit && !isFacitVisible && !chatOpen && (
@@ -345,7 +348,7 @@ export function DesktopExamView({
                 <SolutionPane
                   pdfUrl={solutionPdfUrl}
                   explainEnabled={showExplain}
-                  onExplain={explain}
+                  onExplain={explainSolution}
                 />
               ) : (
                 <NoSolution />
@@ -369,7 +372,7 @@ export function DesktopExamView({
               pdfUrl={solutionPdfUrl}
               layoutMode="exam-only"
               explainEnabled={showExplain}
-              onExplain={explain}
+              onExplain={explainSolution}
             />
           </Suspense>
         </SideOverlay>
@@ -467,7 +470,7 @@ function SolutionPane({
 }: {
   pdfUrl: string;
   explainEnabled: boolean;
-  onExplain: (text: string) => void;
+  onExplain: (text: string, page: number) => void;
 }) {
   const blurred = useExamViewStore((s) => s.solutionBlurred);
   const setBlurred = useExamViewStore((s) => s.setSolutionBlurred);

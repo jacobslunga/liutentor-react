@@ -46,9 +46,9 @@ export interface Message {
   createdAt?: string;
 }
 
-export interface PendingSelection {
-  prompt: string;
-  context: string;
+export interface ChatSelection {
+  text: string;
+  surrounding?: string;
 }
 
 export interface ChatState {
@@ -69,15 +69,15 @@ export interface ChatState {
   titleTypingStartedAt: number | null;
 
   titleTypesInSidebar: boolean;
-  pendingSelection: PendingSelection | null;
+  pendingSelection: string | null;
 
   open: () => void;
   close: () => void;
   toggle: () => void;
   setLoading: (value: boolean) => void;
   setHistoryOpen: (value: boolean) => void;
-  askAboutSelection: (prompt: string, context: string) => void;
-  takePendingSelection: () => PendingSelection | null;
+  stageSelection: (text: string) => void;
+  takePendingSelection: () => string | null;
 
   updateMessage: (id: string, patch: Partial<Message>) => void;
   getActiveAttachments: () => ChatAttachment[];
@@ -121,8 +121,8 @@ export const createChatStore = () =>
     setLoading: (isLoading) => set({ isLoading }),
     setHistoryOpen: (isHistoryOpen) => set({ isHistoryOpen }),
 
-    askAboutSelection: (prompt, context) =>
-      set({ pendingSelection: { prompt, context }, isOpen: true }),
+    stageSelection: (text) =>
+      set({ pendingSelection: text, isOpen: true, isHistoryOpen: false }),
 
     takePendingSelection: () => {
       const pending = get().pendingSelection;

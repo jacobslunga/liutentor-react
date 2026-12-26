@@ -51,7 +51,7 @@ export interface PdfRendererProps {
   mobileToolbarActions?: ReactNode;
   layoutMode?: PdfLayoutMode;
   explainEnabled?: boolean;
-  onExplain?: (text: string) => void;
+  onExplain?: (text: string, page: number) => void;
 }
 
 const MAX_EXAM_ONLY_PAGE_WIDTH = 980;
@@ -108,7 +108,7 @@ export const PdfRenderer = memo(function PdfRenderer({
 
   const onExplainRef = useLatest(onExplain);
   const explain = useCallback(
-    (text: string) => onExplainRef.current?.(text),
+    (text: string, page: number) => onExplainRef.current?.(text, page),
     [onExplainRef],
   );
 
@@ -142,7 +142,7 @@ interface PdfDocumentProps {
   documentId: string;
   isMobile: boolean;
   maxPageWidth: number | null;
-  onExplain?: (text: string) => void;
+  onExplain?: (text: string, page: number) => void;
 }
 
 function PdfDocument({
@@ -236,7 +236,7 @@ interface PdfPageProps {
   documentId: string;
   page: PageLayout;
   isMobile: boolean;
-  onExplain?: (text: string) => void;
+  onExplain?: (text: string, page: number) => void;
 }
 
 function PdfPage({ documentId, page, isMobile, onExplain }: PdfPageProps) {
@@ -271,7 +271,9 @@ function PdfPage({ documentId, page, isMobile, onExplain }: PdfPageProps) {
                         <PdfSelectionMenu
                           documentId={documentId}
                           above={placement.suggestTop}
-                          onExplain={onExplain}
+                          onExplain={(text) =>
+                            onExplain(text, page.pageIndex + 1)
+                          }
                         />
                       </div>
                     )

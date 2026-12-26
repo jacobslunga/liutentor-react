@@ -1,10 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/source-sans-3";
-@import "@fontsource-variable/source-sans-3/wght-italic.css";
-@import "@fontsource-variable/source-serif-4/standard.css";
-@import "@fontsource-variable/source-serif-4/standard-italic.css";
-@import "@fontsource-variable/source-code-pro";
 @import "./styles/app.css";
 @import "shadcn/tailwind.css";
 
@@ -102,12 +97,11 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-sans:
-    "Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif,
+    "PT Sans", ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji";
-  --font-serif: "Source Serif 4 Variable", ui-serif, Georgia, serif;
+  --font-serif: "PT Serif", Georgia, serif;
   --font-mono:
-    "Source Code Pro Variable", ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, monospace;
+    "PT Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-chat: var(--font-serif);
   --font-logo: "GT Super Text", var(--font-serif);
   /* Enlarge UI text without changing the root rem or existing line boxes. */

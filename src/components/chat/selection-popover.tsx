@@ -23,6 +23,7 @@ export function SelectionPopover({
       <div className="duration-75 fade-in-0 motion-safe:animate-in">
         <Button
           variant="outline"
+          size="sm"
           className="bg-popover text-popover-foreground shadow dark:bg-popover dark:hover:bg-muted"
           onMouseDown={(e) => {
             e.preventDefault();

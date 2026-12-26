@@ -119,7 +119,7 @@ export async function loadConversationMessages(
 ): Promise<Message[]> {
   const { data, error } = await supabase
     .from("ai_chat_logs")
-    .select("role, content, sources, created_at")
+    .select("role, content, sources, selection_context, created_at")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: true });
   if (error) throw error;
@@ -142,6 +142,9 @@ export async function loadConversationMessages(
         id: createMessageId(),
         role: normalized,
         content: row.content,
+        ...(normalized === "user" && row.selection_context
+          ? { selectionContext: row.selection_context }
+          : {}),
         createdAt: row.created_at,
         ...(sources?.length ? { sources } : {}),
       },

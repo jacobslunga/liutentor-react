@@ -30,7 +30,8 @@ import {
 } from "@tanstack/react-virtual";
 import {
   renderChatMarkdownBlocks,
-  selectionToMarkdown,
+  rangeToMarkdown,
+  stripCitationMarkers,
 } from "@/lib/chat-markdown";
 import { splitCourseMentions } from "@/lib/course-mentions";
 import { courseFileUrl } from "@/lib/study-courses";
@@ -41,6 +42,7 @@ import {
   useChatStore,
   useChatStoreApi,
   type ChatAttachment,
+  type ChatSelection,
   type ChatScrollPosition,
   type MessageSource,
 } from "@/stores/chat";
@@ -72,7 +74,7 @@ interface ChatMessagesProps {
   ref?: Ref<ChatTranscriptApi>;
   scrollRef: RefObject<HTMLElement | null>;
   className?: string;
-  onReplyToSelection: (text: string) => void;
+  onReplyToSelection: (quote: ChatSelection) => void;
   onScrollDistanceChange?: (distance: number) => void;
   keepRowsMounted?: boolean;
 }
@@ -554,11 +556,28 @@ export function ChatMessages({
 
   function reply() {
     const selection = window.getSelection();
-    const text = selection ? selectionToMarkdown(selection) : "";
+    if (!selection?.rangeCount) return;
+    const range = selection.getRangeAt(0);
+    const text = rangeToMarkdown(range);
     if (!text) return;
-    selection?.removeAllRanges();
+    const start = range.startContainer;
+    const prose = (
+      start instanceof Element ? start : start.parentElement
+    )?.closest(".chat-prose");
+    if (!prose?.contains(range.endContainer)) return;
+    const before = document.createRange();
+    before.selectNodeContents(prose);
+    before.setEnd(range.startContainer, range.startOffset);
+    const after = document.createRange();
+    after.selectNodeContents(prose);
+    after.setStart(range.endContainer, range.endOffset);
+    const surrounding = JSON.stringify({
+      before: rangeToMarkdown(before).slice(-1800),
+      after: rangeToMarkdown(after).slice(0, 1800),
+    });
+    selection.removeAllRanges();
     setPopover(null);
-    onReplyToSelection(text);
+    onReplyToSelection({ text, surrounding });
   }
 
   if (!mdReady) {
@@ -633,19 +652,109 @@ export function ChatMessages({
   );
 }
 
-const MarkdownBlock = memo(function MarkdownBlock({ html }: { html: string }) {
+// Markdown replaces a block's DOM on every delta. Keep the arrival times
+// of recent text so a later delta doesn't restart its fade.
+const MarkdownBlock = memo(function MarkdownBlock({
+  html,
+  streaming,
+}: {
+  html: string;
+  streaming: boolean;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const recent = useRef<{ start: number; time: number }[]>([]);
+  const previous = useRef(0);
+  useLayoutEffect(() => {
+    const node = root.current;
+    if (
+      !node ||
+      !streaming ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const now = performance.now();
+    const text = node.textContent ?? "";
+    const start = Math.min(previous.current, text.length);
+    previous.current = text.length;
+    const batches = (recent.current = recent.current.filter(
+      (b) => now - b.time < 260 && b.start < start,
+    ));
+    if (start < text.length) batches.push({ start, time: now });
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    let offset = 0;
+    const nodes: Text[] = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+    for (const leaf of nodes) {
+      const end = offset + leaf.length;
+      if (!leaf.parentElement?.closest(".katex, pre, code, svg")) {
+        for (let i = batches.length - 1; i >= 0; i--) {
+          const batch = batches[i];
+          if (batch.start >= end) continue;
+          const part = leaf.splitText(Math.max(0, batch.start - offset));
+          const span = document.createElement("span");
+          part.replaceWith(span);
+          span.append(part);
+          span.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 260,
+            delay: batch.time - now,
+            easing: "ease-out",
+          });
+          if (batch.start <= offset) break;
+        }
+      }
+      offset = end;
+    }
+  }, [html, streaming]);
   return (
-    <div className="contents" dangerouslySetInnerHTML={{ __html: html }} />
+    <div
+      ref={root}
+      className="contents"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 });
 
+function citedMarkdown(content: string, sources?: MessageSource[]) {
+  const text = stripCitationMarkers(content);
+  if (!sources?.length) return text;
+  // Only link names that identify exactly one provider-cited course file.
+  return text.replace(
+    /\[([^\]\n]+?)(?:#page=([1-9]\d{0,4}))?\](?!\()/g,
+    (original, name: string, page?: string) => {
+      const matches = sources.filter(
+        (source) => source.type === "file" && source.title === name,
+      );
+      if (matches.length !== 1) return original;
+      const index = sources.indexOf(matches[0]);
+      const label = String(index + 1) + (page ? ", s. " + page : "");
+      return (
+        "[\\[" +
+        label +
+        "\\]](#chat-file-" +
+        index +
+        (page ? "-" + page : "") +
+        ")"
+      );
+    },
+  );
+}
+
 const MarkdownBlocks = memo(function MarkdownBlocks({
   content,
+  streaming,
+  sources,
 }: {
   content: string;
+  streaming: boolean;
+  sources?: MessageSource[];
 }) {
-  const blocks = useMemo(() => renderChatMarkdownBlocks(content), [content]);
-  return blocks.map((html, i) => <MarkdownBlock key={i} html={html} />);
+  const blocks = useMemo(
+    () => renderChatMarkdownBlocks(citedMarkdown(content, sources)),
+    [content, sources],
+  );
+  return blocks.map((html, i) => (
+    <MarkdownBlock key={i} html={html} streaming={streaming} />
+  ));
 });
 
 const MessageRow = memo(function MessageRow({
@@ -714,13 +823,33 @@ const MessageRow = memo(function MessageRow({
             className="variable-spin size-4 shrink-0 text-muted-foreground"
           />
           <span className="shimmer-text text-sm">
-            {message.status?.message || "Väntar på svar"}
+            {message.status?.message || "Tänker…"}
           </span>
         </div>
       )}
       {message.content && (
-        <div className="chat-prose prose w-full max-w-none min-w-0 font-chat dark:prose-invert prose-strong:font-semibold prose-li:marker:text-foreground">
-          <MarkdownBlocks content={message.content} />
+        <div
+          onClick={(event) => {
+            const link = (event.target as Element).closest(
+              'a[href^="#chat-file-"]',
+            );
+            if (!link) return;
+            event.preventDefault();
+            const match = link
+              .getAttribute("href")
+              ?.match(/^#chat-file-(\d+)(?:-([1-9]\d{0,4}))?$/);
+            if (!match) return;
+            const source = message.sources?.[Number(match[1])];
+            if (source?.type === "file")
+              void openCourseFile(source.fileId, match[2]);
+          }}
+          className="chat-prose prose w-full max-w-none min-w-0 font-chat dark:prose-invert prose-strong:font-semibold prose-li:marker:text-foreground"
+        >
+          <MarkdownBlocks
+            content={message.content}
+            streaming={isStreaming}
+            sources={message.sources}
+          />
         </div>
       )}
       {message.content && !isStreaming && (
@@ -729,10 +858,14 @@ const MessageRow = memo(function MessageRow({
         </div>
       )}
       {!!message.sources?.length && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {message.sources.map((source) =>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {message.sources.map((source, index) =>
             source.type === "file" ? (
-              <FileSourceChip key={source.fileId} source={source} />
+              <FileSourceChip
+                number={index + 1}
+                key={source.fileId}
+                source={source}
+              />
             ) : (
               <ButtonLink
                 variant="outline"
@@ -744,7 +877,7 @@ const MessageRow = memo(function MessageRow({
                 size="sm"
                 className="max-w-56"
               >
-                <GlobeIcon />
+                <GlobeIcon /> [{index + 1}]
                 <span className="truncate">{sourceLabel(source)}</span>
               </ButtonLink>
             ),
@@ -755,37 +888,36 @@ const MessageRow = memo(function MessageRow({
   );
 });
 
+async function openCourseFile(fileId: string, page?: string) {
+  const tab = window.open("", "_blank");
+  if (!tab) {
+    toast.error("Tillåt popup-fönster för att öppna källan i en ny flik.");
+    return;
+  }
+  tab.opener = null;
+
+  try {
+    const url = await courseFileUrl(fileId);
+    if (!url) {
+      tab?.close();
+      toast.error("Filen finns inte längre i kursen.");
+      return;
+    }
+    tab.location.href = page ? url + "#page=" + page : url;
+  } catch {
+    tab?.close();
+    toast.error("Kunde inte öppna filen.");
+  }
+}
+
 function FileSourceChip({
   source,
+  number,
 }: {
+  number: number;
   source: Extract<MessageSource, { type: "file" }>;
 }) {
   const [opening, setOpening] = useState(false);
-
-  async function open() {
-    if (opening) return;
-    const tab = window.open("", "_blank");
-    if (!tab) {
-      toast.error("Tillåt popup-fönster för att öppna källan i en ny flik.");
-      return;
-    }
-    tab.opener = null;
-    setOpening(true);
-    try {
-      const url = await courseFileUrl(source.fileId);
-      if (!url) {
-        tab?.close();
-        toast.error("Filen finns inte längre i kursen.");
-        return;
-      }
-      tab.location.href = url;
-    } catch {
-      tab?.close();
-      toast.error("Kunde inte öppna filen.");
-    } finally {
-      setOpening(false);
-    }
-  }
 
   return (
     <Button
@@ -793,11 +925,14 @@ function FileSourceChip({
       size="sm"
       className="max-w-56"
       title={source.title}
-      onClick={() => void open()}
+      onClick={() => {
+        setOpening(true);
+        void openCourseFile(source.fileId).finally(() => setOpening(false));
+      }}
       disabled={opening}
     >
       {opening && <Spinner />}
-      <FileTextIcon />
+      <FileTextIcon />[{number}]{" "}
       <span className="truncate">{source.title}</span>
     </Button>
   );

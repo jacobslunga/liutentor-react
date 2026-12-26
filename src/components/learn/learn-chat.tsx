@@ -1,3 +1,4 @@
+import type { ChatSelection } from "@/stores/chat";
 import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { m } from "framer-motion";
@@ -86,11 +87,15 @@ export function LearnChat({
   const { send, cancelGeneration } = useLearnChat();
   const sidebar = useLearnSidebar();
   const visibleWidth = useVisibleSidebarWidth(sidebar.open);
-  const [selection, setSelection] = useState({ id: conversationId, text: "" });
-  const selectionContext = selection.id === currentId ? selection.text : "";
-  const setSelectionContext = useCallback(
-    (text: string) =>
-      setSelection({ id: chatStore.getState().currentConversationId, text }),
+  const [selection, setSelection] = useState<{
+    id: typeof conversationId;
+    quote?: ChatSelection;
+  }>({ id: conversationId });
+  const activeSelection =
+    selection.id === currentId ? selection.quote : undefined;
+  const setQuote = useCallback(
+    (quote?: ChatSelection) =>
+      setSelection({ id: chatStore.getState().currentConversationId, quote }),
     [chatStore],
   );
   const [isOverDrop, setIsOverDrop] = useState(false);
@@ -224,7 +229,7 @@ export function LearnChat({
   const submit = useCallback(
     async (
       text: string,
-      context?: string,
+      context?: ChatSelection,
       attachments = inputRef.current?.getAttachments() ?? [],
     ) => {
       requestAnimationFrame(() =>
@@ -233,7 +238,8 @@ export function LearnChat({
       await send(text, attachments, {
         modelId: selectedModelId,
         effort: selectedEffort,
-        selectionContext: context,
+        selectionContext: context?.text,
+        surrounding: context?.surrounding,
       });
     },
     [send, selectedModelId, selectedEffort],
@@ -245,27 +251,28 @@ export function LearnChat({
     const attachments = input?.getAttachments() ?? [];
     if ((!text.trim() && !attachments.length) || chatStore.getState().isLoading)
       return;
-    const context = selectionContext || undefined;
+    const context = activeSelection;
     input?.setText("");
     input?.clearAttachments();
-    setSelectionContext("");
+    setQuote(undefined);
     void submit(text, context, attachments);
   }
 
   function handleCancel() {
     const cancelled = cancelGeneration();
     if (!cancelled) return;
+    if (!activeSelection && cancelled.quote) setQuote(cancelled.quote);
     inputRef.current?.setText(cancelled.content);
     inputRef.current?.setAttachments(cancelled.attachments);
     inputRef.current?.focus();
   }
 
   const replyToSelection = useCallback(
-    (text: string) => {
-      setSelectionContext(text);
+    (quote: ChatSelection) => {
+      setQuote(quote);
       requestAnimationFrame(() => inputRef.current?.focus());
     },
-    [setSelectionContext],
+    [setQuote],
   );
 
   useEffect(() => {
@@ -337,10 +344,10 @@ export function LearnChat({
       showDisclaimer={hasMessages}
       placeholder="Fråga LiU Tentor"
       courseMentions
-      selectionContext={selectionContext}
+      selectionContext={activeSelection?.text}
       onSend={handleSend}
       onCancel={handleCancel}
-      onClearSelectionContext={() => setSelectionContext("")}
+      onClearSelectionContext={() => setQuote(undefined)}
     />
   );
 

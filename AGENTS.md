@@ -39,11 +39,11 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color and typography tokens and base styles; `src/styles/app.css`
-  contains additional app styles. Adobe Source variable WOFF2 assets are
-  self-hosted via Fontsource imports in `src/index.css`. Use Source Sans 3
-  (`font-sans`) for UI and user messages, Source Serif 4 (`font-chat` for AI
-  responses, `font-serif` for long-form reading), and Source Code Pro
-  (`font-mono`, also the default for `code` and `pre`) for code. GT Super Text
+  contains additional app styles. PT Sans, PT Serif, and PT Mono load
+  from Google Fonts in `index.html`. Use PT Sans (`font-sans`) for UI
+  and user messages, PT Serif (`font-chat` for AI responses and
+  `font-serif` for long-form reading), and PT Mono
+  (`font-mono`) for code. GT Super Text
   (`font-logo`) is reserved for the LiU Tentor wordmark.
   Features also have local CSS where needed.
   Use existing tokens and the `cn` helper in `src/lib/utils.ts`.

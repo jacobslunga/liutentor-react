@@ -1,3 +1,4 @@
+import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-limits";
 import { useCallback, useEffect, useRef } from "react";
 import {
   AI_API_BASE,
@@ -27,6 +28,7 @@ import {
   createMessageId,
   useChatStoreApi,
   type ChatAttachment,
+  type ChatSelection,
   type ChatStore,
   type Message,
   type MessageSource,
@@ -95,10 +97,12 @@ export interface SendOptions {
   modelId?: ChatModelId;
   effort?: ChatEffort;
   selectionContext?: string;
+  surrounding?: string;
   courseExams?: boolean;
 }
 
 export interface CancelledTurn {
+  quote?: ChatSelection;
   content: string;
   attachments: ChatAttachment[];
 }
@@ -175,6 +179,12 @@ export function useChat(
             cancelled = {
               content: userMsg.content,
               attachments: userMsg.attachments ?? [],
+              quote: userMsg.selectionContext
+                ? {
+                    text: userMsg.selectionContext,
+                    surrounding: userMsg.context,
+                  }
+                : undefined,
             };
           }
           next = msgs.slice(0, -2);
@@ -275,7 +285,10 @@ export function useChat(
         role: "user",
         content,
         ...(opts.selectionContext
-          ? { selectionContext: opts.selectionContext }
+          ? {
+              selectionContext: opts.selectionContext,
+              context: opts.surrounding,
+            }
           : {}),
         ...(attachments.length ? { attachments } : {}),
       };
@@ -356,7 +369,14 @@ export function useChat(
               m.role === "user" && !m.content.trim() && m.attachments?.length
                 ? "Jag bifogade material till den här frågan."
                 : m.content,
-            ...(m.context ? { context: m.context } : {}),
+            ...(m.role === "user" &&
+            m.selectionContext &&
+            m.id !== userMessage.id
+              ? { selectionContext: m.selectionContext.slice(0, 4000) }
+              : {}),
+            ...(m.id === userMessage.id && m.context
+              ? { surrounding: m.context }
+              : {}),
           }));
 
         const selectedModel =
@@ -381,7 +401,9 @@ export function useChat(
               ? undefined
               : store.getState().currentConversationId,
             isFirstMessage,
-            selectionContext: opts.selectionContext || undefined,
+            selectionContext:
+              opts.selectionContext?.slice(0, MAX_CHAT_MESSAGE_LENGTH) ||
+              undefined,
             turnId,
           }),
         );
@@ -392,7 +414,7 @@ export function useChat(
         }
 
         patch({
-          status: { step: "connecting", message: "Ansluter till AI-tjänsten" },
+          status: { step: "connecting", message: "Läser frågan…" },
         });
         const response = await fetch(transportAtSend.url, {
           method: "POST",

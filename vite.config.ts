@@ -8,31 +8,6 @@ import { netlifyFunctionsDev } from "./netlify-functions-dev.ts";
 const DEFAULT_GO_API_URL =
   "https://liutentor-exam-backend-687405545415.europe-north2.run.app";
 
-const PRELOAD_FONTS = [/source-sans-3-latin-wght-normal-[\w-]+\.woff2$/];
-
-function fontPreload(): Plugin {
-  return {
-    name: "font-preload",
-    apply: "build",
-    transformIndexHtml(_html, ctx) {
-      const files = Object.keys(ctx.bundle ?? {});
-      return files
-        .filter((file) => PRELOAD_FONTS.some((re) => re.test(file)))
-        .map((file) => ({
-          tag: "link",
-          attrs: {
-            rel: "preload",
-            href: `/${file}`,
-            as: "font",
-            type: "font/woff2",
-            crossorigin: "",
-          },
-          injectTo: "head" as const,
-        }));
-    },
-  };
-}
-
 function primerCssLayer(): Plugin {
   return {
     name: "primer-css-layer",
@@ -63,7 +38,6 @@ export default defineConfig(({ mode }) => {
       react(),
       primerCssLayer(),
       tailwindcss(),
-      fontPreload(),
       netlifyFunctionsDev({
         "/api/upload": "/netlify/functions/upload.mts",
         "/api/feedback": "/netlify/functions/feedback.mts",

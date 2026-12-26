@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import {
   useChatStore,
   useChatStoreApi,
-  type PendingSelection,
+  type ChatSelection,
 } from "@/stores/chat";
 import { useSelectedModel } from "@/stores/settings";
 import { ChatDropOverlay } from "./chat-drop-overlay";
@@ -59,7 +59,7 @@ export default function ChatWindow({
     solutionUrl,
   });
 
-  const [selectionContext, setSelectionContext] = useState("");
+  const [selection, setSelection] = useState<ChatSelection>();
   const [isOverDrop, setIsOverDrop] = useState(false);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
 
@@ -71,7 +71,7 @@ export default function ChatWindow({
   const submit = useCallback(
     async (
       text: string,
-      context?: string,
+      context?: ChatSelection,
       attachments = inputRef.current?.getAttachments() ?? [],
       includeCourseExams = false,
     ) => {
@@ -81,7 +81,8 @@ export default function ChatWindow({
       await send(text, attachments, {
         modelId: selectedModelId,
         effort: selectedEffort,
-        selectionContext: context,
+        selectionContext: context?.text,
+        surrounding: context?.surrounding,
         courseExams: includeCourseExams,
       });
     },
@@ -94,10 +95,10 @@ export default function ChatWindow({
     const attachments = input?.getAttachments() ?? [];
     if ((!text.trim() && !attachments.length) || chatStore.getState().isLoading)
       return;
-    const context = selectionContext || undefined;
+    const context = selection;
     input?.setText("");
     input?.clearAttachments();
-    setSelectionContext("");
+    setSelection(undefined);
     setCourseExams(false);
     void submit(text, context, attachments, courseExams);
   }
@@ -105,31 +106,16 @@ export default function ChatWindow({
   function handleCancel() {
     const cancelled = cancelGeneration();
     if (!cancelled) return;
+    if (!selection && cancelled.quote) setSelection(cancelled.quote);
     inputRef.current?.setText(cancelled.content);
     inputRef.current?.setAttachments(cancelled.attachments);
     inputRef.current?.focus();
   }
 
-  const replyToSelection = useCallback((text: string) => {
-    setSelectionContext(text);
+  const replyToSelection = useCallback((quote: ChatSelection) => {
+    setSelection(quote);
     requestAnimationFrame(() => inputRef.current?.focus());
   }, []);
-
-  const startPendingSelection = useCallback(
-    (pending: PendingSelection) => {
-      if (chatStore.getState().isLoading) {
-        setSelectionContext(pending.context);
-        requestAnimationFrame(() => {
-          if (!inputRef.current?.getText().trim())
-            inputRef.current?.setText(pending.prompt);
-          inputRef.current?.focus();
-        });
-        return;
-      }
-      void submit(pending.prompt, pending.context, []);
-    },
-    [chatStore, submit],
-  );
 
   useEffect(
     () =>
@@ -148,7 +134,10 @@ export default function ChatWindow({
     const store = chatStore.getState();
     if (store.currentExamId !== examId) {
       store.clearChat();
-      chatStore.setState({ currentExamId: examId });
+      chatStore.setState({
+        currentExamId: examId,
+        pendingSelection: store.pendingSelection,
+      });
       inputRef.current?.discardAttachments();
     }
   }, [chatStore, examId]);
@@ -156,7 +145,7 @@ export default function ChatWindow({
   useEffect(() => {
     const take = () => {
       const taken = chatStore.getState().takePendingSelection();
-      if (taken) startPendingSelection(taken);
+      if (taken) replyToSelection({ text: taken });
     };
 
     const frame = requestAnimationFrame(take);
@@ -168,7 +157,7 @@ export default function ChatWindow({
       cancelAnimationFrame(frame);
       unsubscribe();
     };
-  }, [chatStore, startPendingSelection]);
+  }, [chatStore, replyToSelection]);
 
   useEffect(
     () => () => {
@@ -295,7 +284,7 @@ export default function ChatWindow({
     chatStore.setState({ currentExamId: examId });
     inputRef.current?.setText("");
     inputRef.current?.discardAttachments();
-    setSelectionContext("");
+    setSelection(undefined);
     requestAnimationFrame(() => inputRef.current?.focus());
   }
 
@@ -396,14 +385,19 @@ export default function ChatWindow({
             enabled: courseExams,
             onChange: setCourseExams,
           }}
-          selectionContext={selectionContext}
+          selectionContext={selection?.text}
           onSend={handleSend}
           onCancel={handleCancel}
-          onClearSelectionContext={() => setSelectionContext("")}
+          onClearSelectionContext={() => setSelection(undefined)}
         />
       </ChatComposerOverlay>
 
-      <ChatHistoryDialog onSelect={pinToBottom} />
+      <ChatHistoryDialog
+        onSelect={() => {
+          setSelection(undefined);
+          pinToBottom();
+        }}
+      />
     </div>
   );
 }
