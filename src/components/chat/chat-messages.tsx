@@ -29,6 +29,7 @@ import {
   type Range,
 } from "@tanstack/react-virtual";
 import {
+  hidePendingMath,
   renderChatMarkdownBlocks,
   rangeToMarkdown,
   stripCitationMarkers,
@@ -664,6 +665,7 @@ const MarkdownBlock = memo(function MarkdownBlock({
   const root = useRef<HTMLDivElement>(null);
   const recent = useRef<{ start: number; time: number }[]>([]);
   const previous = useRef(0);
+  const mathTimes = useRef<number[]>([]);
   useLayoutEffect(() => {
     const node = root.current;
     if (
@@ -673,6 +675,20 @@ const MarkdownBlock = memo(function MarkdownBlock({
     )
       return;
     const now = performance.now();
+    function fade(element: Element, time: number) {
+      element.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 260,
+        delay: time - now,
+        easing: "ease-out",
+      });
+    }
+    // KaTeX builds a tree of positioned spans. Fade each formula as a unit.
+    const formulas = node.querySelectorAll(".katex");
+    mathTimes.current.length = formulas.length;
+    formulas.forEach((formula, index) => {
+      const time = (mathTimes.current[index] ??= now);
+      if (now - time < 260) fade(formula, time);
+    });
     const text = node.textContent ?? "";
     const start = Math.min(previous.current, text.length);
     previous.current = text.length;
@@ -686,7 +702,11 @@ const MarkdownBlock = memo(function MarkdownBlock({
     while (walker.nextNode()) nodes.push(walker.currentNode as Text);
     for (const leaf of nodes) {
       const end = offset + leaf.length;
-      if (!leaf.parentElement?.closest(".katex, pre, code, svg")) {
+      // Wrapping newlines between table cells creates anonymous cells.
+      if (
+        /\S/.test(leaf.data) &&
+        !leaf.parentElement?.closest(".katex, pre, code, svg")
+      ) {
         for (let i = batches.length - 1; i >= 0; i--) {
           const batch = batches[i];
           if (batch.start >= end) continue;
@@ -694,11 +714,7 @@ const MarkdownBlock = memo(function MarkdownBlock({
           const span = document.createElement("span");
           part.replaceWith(span);
           span.append(part);
-          span.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 260,
-            delay: batch.time - now,
-            easing: "ease-out",
-          });
+          fade(span, batch.time);
           if (batch.start <= offset) break;
         }
       }
@@ -749,8 +765,11 @@ const MarkdownBlocks = memo(function MarkdownBlocks({
   sources?: MessageSource[];
 }) {
   const blocks = useMemo(
-    () => renderChatMarkdownBlocks(citedMarkdown(content, sources)),
-    [content, sources],
+    () =>
+      renderChatMarkdownBlocks(
+        citedMarkdown(streaming ? hidePendingMath(content) : content, sources),
+      ),
+    [content, sources, streaming],
   );
   return blocks.map((html, i) => (
     <MarkdownBlock key={i} html={html} streaming={streaming} />
