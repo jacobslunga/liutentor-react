@@ -843,7 +843,7 @@ const MessageRow = memo(function MessageRow({
             if (source?.type === "file")
               void openCourseFile(source.fileId, match[2]);
           }}
-          className="chat-prose prose w-full max-w-none min-w-0 font-chat text-[0.9375rem] dark:prose-invert prose-strong:font-semibold prose-li:marker:text-foreground"
+          className="chat-prose prose w-full max-w-none min-w-0 font-chat text-[1.0625rem] dark:prose-invert prose-strong:font-medium prose-li:marker:text-foreground"
         >
           <MarkdownBlocks
             content={message.content}
@@ -989,7 +989,7 @@ function CollapsibleUserText({ text }: { text: string }) {
       <p
         ref={textRef}
         className={cn(
-          "overflow-hidden text-[0.9375rem] leading-relaxed whitespace-pre-wrap text-inherit sm:text-base",
+          "overflow-hidden text-sm leading-relaxed whitespace-pre-wrap text-inherit sm:text-[0.9375rem]",
           // Collapse after 6 rendered rows.
           !expanded && "line-clamp-6",
         )}

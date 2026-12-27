@@ -99,12 +99,15 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-sans:
-    "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Synonym", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji";
-  --font-serif: "Lora", Georgia, serif;
+  --font-serif: "Erode", Georgia, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-chat: var(--font-serif);
   --font-logo: "GT Super Text", var(--font-serif);
+  --font-weight-normal: 500;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
   --text-2xs: 0.75rem;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -223,7 +226,7 @@
     @apply bg-background text-base text-foreground;
   }
   html {
-    @apply bg-background font-sans;
+    @apply bg-background font-sans font-normal antialiased;
     letter-spacing: 0;
   }
   /* Tailwind is rem-based, so raising the root size scales the whole UI
