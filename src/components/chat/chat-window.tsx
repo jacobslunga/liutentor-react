@@ -357,7 +357,7 @@ export default function ChatWindow({
           />
         ) : (
           <div className="my-auto w-full px-5 pt-16 pb-6 text-center">
-            <h2 className="text-2xl font-medium text-balance">
+            <h2 className="text-2xl font-semibold text-balance">
               Vad kan jag hjälpa till med?
             </h2>
             <Link

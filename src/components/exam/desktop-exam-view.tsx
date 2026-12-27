@@ -497,7 +497,7 @@ function SolutionPane({
           !blurred && "invisible opacity-0",
         )}
       >
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm font-semibold text-muted-foreground">
           Håll muspekaren för att visa facit
         </p>
         <CursorIcon className="size-6 text-muted-foreground" />

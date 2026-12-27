@@ -56,7 +56,9 @@ export function UserDropdown({ sidebar = false }: { sidebar?: boolean } = {}) {
           >
             <UserAvatar className={sidebar ? "size-6" : "size-10"} />
             {sidebar && (
-              <span className="truncate">{displayName || user?.email}</span>
+              <span className="truncate font-medium">
+                {displayName || user?.email}
+              </span>
             )}
           </button>
         </DropdownMenuTrigger>

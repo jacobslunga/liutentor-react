@@ -38,8 +38,7 @@
 }
 
 .chat-prose.prose {
-  font-weight: 500;
-  line-height: 1.65;
+  line-height: 1.5;
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);
   --tw-prose-lead: var(--muted-foreground);
@@ -61,7 +60,7 @@
 }
 
 .chat-prose {
-  @apply prose-headings:font-[600];
+  @apply prose-headings:font-semibold prose-th:font-semibold;
   @apply prose-h1:text-xl sm:prose-h1:text-2xl;
   @apply prose-h2:text-lg sm:prose-h2:text-xl;
   @apply prose-h3:text-base sm:prose-h3:text-lg;
@@ -165,7 +164,6 @@
   gap: 0.55rem;
   font-family: var(--font-sans);
   font-size: 0.8125rem;
-  font-weight: 500;
   color: var(--foreground);
 }
 

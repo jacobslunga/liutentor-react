@@ -246,7 +246,7 @@ function SidebarContent() {
             >
               <p
                 className={cn(
-                  "truncate text-sm text-foreground/80",
+                  "truncate text-sm font-medium text-foreground/80",
                   item.id === activeId && "text-foreground",
                 )}
               >

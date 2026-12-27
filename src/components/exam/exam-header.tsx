@@ -65,7 +65,7 @@ export const ExamHeader = memo(function ExamHeader({
           courseCode={courseCode}
           triggerSize="sm"
         >
-          <span className="font-medium">{examDate}</span>
+          <span>{examDate}</span>
         </ExamPicker>
       </div>
 

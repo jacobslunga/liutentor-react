@@ -862,7 +862,7 @@ const MessageRow = memo(function MessageRow({
             if (source?.type === "file")
               void openCourseFile(source.fileId, match[2]);
           }}
-          className="chat-prose prose w-full max-w-none min-w-0 font-chat text-[1.0625rem] dark:prose-invert prose-strong:font-medium prose-li:marker:text-foreground"
+          className="chat-prose prose w-full max-w-none min-w-0 font-chat dark:prose-invert prose-li:marker:text-foreground"
         >
           <MarkdownBlocks
             content={message.content}

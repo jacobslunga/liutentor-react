@@ -39,9 +39,9 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color and typography tokens and base styles; `src/styles/app.css`
-  contains additional app styles. Synonym and Erode are self-hosted in
-  `src/assets/fonts/`. Use Synonym (`font-sans`) for UI
-  and user messages, Erode (`font-chat` for AI responses and
+  contains additional app styles. Sentient loads via Fontshare in `index.html`.
+  Plus Jakarta Sans is bundled via Fontsource. Use Plus Jakarta Sans (`font-sans`) for UI
+  and user messages, Sentient (`font-chat` for AI responses and
   `font-serif` for long-form reading), and the system monospace font
   (`font-mono`) for code. GT Super Text
   (`font-logo`) is reserved for the LiU Tentor wordmark.

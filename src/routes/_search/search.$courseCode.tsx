@@ -205,17 +205,15 @@ function CourseContent({
     <div className="flex w-full flex-col">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className="text-2xl leading-tight font-medium wrap-break-word md:text-3xl">
+          <h1 className="text-2xl leading-tight font-semibold wrap-break-word md:text-3xl">
             {course.courseName}
           </h1>
           <span className="text-muted-foreground">{courseCode}</span>
         </div>
 
-        <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+        <p className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <span>
-            <span className="font-medium text-foreground">
-              {exams.length}
-            </span>{" "}
+            <span className="font-medium text-foreground">{exams.length}</span>{" "}
             tentor
           </span>
           <Dot />
@@ -229,9 +227,7 @@ function CourseContent({
             <>
               <Dot />
               <span>
-                <span
-                  className={cn("font-medium", passRateClass(avgPassRate))}
-                >
+                <span className={cn("font-medium", passRateClass(avgPassRate))}>
                   {avgPassRate}%
                 </span>{" "}
                 godkända i snitt

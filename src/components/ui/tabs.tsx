@@ -24,7 +24,7 @@ function Tabs({
 export const segmentedListClass =
   "relative isolate inline-flex h-8 items-center rounded-md bg-tab-list";
 export const segmentedItemClass =
-  "relative inline-flex h-full items-center justify-center gap-1.5 rounded-md px-3 text-sm font-normal text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 transition-colors [&_svg]:size-4 [&_svg]:shrink-0";
+  "relative inline-flex h-full items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 transition-colors [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Slides behind the active item. Render it inside a `segmentedListClass` list. */
 export function SegmentedPill() {

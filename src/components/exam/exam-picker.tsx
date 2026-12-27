@@ -83,12 +83,7 @@ export function ExamPicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size={triggerSize}
-          className="dark:border-muted-foreground/35"
-          aria-label="Byt tenta"
-        >
+        <Button variant="outline" size={triggerSize} aria-label="Byt tenta">
           {children}
           <CaretDownIcon
             className={cn(
@@ -98,21 +93,13 @@ export function ExamPicker({
           />
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        align={align}
-        className="w-auto gap-0 p-0 dark:ring-muted-foreground/35 dark:ring-inset"
-      >
+      <PopoverContent align={align} className="w-auto gap-0 p-0">
         <div className="flex items-center justify-between gap-3 border-b px-3 py-2">
           <span className="text-xs font-semibold">Alla tentor</span>
           <div className="flex items-center gap-1.5">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="dark:border-muted-foreground/35"
-                  aria-label="Sortera tentor"
-                >
+                <Button variant="outline" size="sm" aria-label="Sortera tentor">
                   <DirectionIcon />
                   {sortBy === "date" ? "Datum" : "Godkänd"}
                 </Button>
@@ -193,6 +180,7 @@ export function ExamPicker({
                   <span
                     className={cn(
                       "col-start-4 justify-self-end text-xs tabular-nums",
+                      current ? "font-semibold" : "font-medium",
                       hasPassRate(exam)
                         ? passRateClass(exam.pass_rate)
                         : "text-muted-foreground/50",

@@ -180,7 +180,9 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                   onClick={onNavigate}
                 >
                   <FolderFilledIcon className="size-4 shrink-0 text-brand" />
-                  <span className="truncate text-sm">{course.name}</span>
+                  <span className="truncate text-sm font-medium">
+                    {course.name}
+                  </span>
                 </Link>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -332,7 +334,9 @@ function CourseChatList({
                   className="flex items-baseline justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"
                   onClick={onNavigate}
                 >
-                  <span className="truncate text-sm">{chat.title}</span>
+                  <span className="truncate text-sm font-medium">
+                    {chat.title}
+                  </span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {new Date(chat.createdAt).toLocaleDateString("sv-SE", {
                       day: "numeric",
