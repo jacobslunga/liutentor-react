@@ -24,11 +24,11 @@ export function HeaderActions({ className }: { className?: string }) {
         </RouterLinkButton>
       </div>
       <div className="hidden items-center gap-2 sm:flex">
-        <RouterLinkButton to="/chatt" variant="ghost">
+        <RouterLinkButton to="/chatt" variant="ghost" size="sm">
           <ChatCircleIcon />
           Chatt
         </RouterLinkButton>
-        <Button variant="ghost" onClick={() => openUploadModal(courseCode)}>
+        <Button variant="ghost" size="sm" onClick={() => openUploadModal(courseCode)}>
           <UploadSimpleIcon />
           Ladda upp
         </Button>

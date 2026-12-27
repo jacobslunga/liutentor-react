@@ -85,6 +85,8 @@
   --color-warning: var(--warning);
   --color-overlay: var(--overlay);
   --shadow: 0 1px 12px color-mix(in srgb, var(--overlay) 5%, transparent);
+  --shadow-exam-panel: -8px 0 36px
+    color-mix(in srgb, var(--overlay) 10%, transparent);
   --color-avatar-foreground: var(--avatar-foreground);
   --color-success: var(--success);
   --color-tab-active: var(--tab-active);

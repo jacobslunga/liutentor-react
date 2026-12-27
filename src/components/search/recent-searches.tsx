@@ -14,6 +14,7 @@ export function RecentSearches() {
           to="/search/$courseCode"
           params={{ courseCode: s.courseCode }}
           variant="ghost"
+          size="sm"
         >
           {s.courseCode}
           <ArrowUpRightIcon />
