@@ -815,7 +815,7 @@ function ModelPicker() {
           <CaretDownIcon className="transition-transform group-aria-expanded/button:rotate-180 motion-reduce:transition-none" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="end" className="w-44">
+      <DropdownMenuContent side="top" align="end" className="w-56">
         <DropdownMenuRadioGroup
           aria-label="Modell"
           value={selectedModelId}
@@ -829,8 +829,14 @@ function ModelPicker() {
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger aria-label={`Tankenivå: ${effortLabel}`}>
-            {effortLabel}
+          <DropdownMenuSubTrigger
+            className="[&>svg]:ml-0"
+            aria-label={`Tankenivå: ${effortLabel}`}
+          >
+            Tankenivå{" "}
+            <span className="ml-auto text-sm text-muted-foreground">
+              {effortLabel}
+            </span>
           </DropdownMenuSubTrigger>
           <DropdownMenuPortal>
             <DropdownMenuSubContent

@@ -97,11 +97,12 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-sans:
-    "PT Sans", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji";
-  --font-serif: "PT Serif", Georgia, serif;
+    "Roboto", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  --font-serif: "Roboto Serif", Georgia, serif;
   --font-mono:
-    "PT Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   --font-chat: var(--font-serif);
   --font-logo: "GT Super Text", var(--font-serif);
   /* Enlarge UI text without changing the root rem or existing line boxes. */

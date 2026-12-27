@@ -39,10 +39,10 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color and typography tokens and base styles; `src/styles/app.css`
-  contains additional app styles. PT Sans, PT Serif, and PT Mono load
-  from Google Fonts in `index.html`. Use PT Sans (`font-sans`) for UI
-  and user messages, PT Serif (`font-chat` for AI responses and
-  `font-serif` for long-form reading), and PT Mono
+  contains additional app styles. Roboto, Roboto Serif, and Roboto Mono load
+  from Google Fonts in `index.html`. Use Roboto (`font-sans`) for UI
+  and user messages, Roboto Serif (`font-chat` for AI responses and
+  `font-serif` for long-form reading), and Roboto Mono
   (`font-mono`) for code. GT Super Text
   (`font-logo`) is reserved for the LiU Tentor wordmark.
   Features also have local CSS where needed.
