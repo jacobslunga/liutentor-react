@@ -35,7 +35,13 @@ import {
   stripCitationMarkers,
 } from "@/lib/chat-markdown";
 import { splitCourseMentions } from "@/lib/course-mentions";
-import { courseFileUrl } from "@/lib/study-courses";
+import {
+  CourseFilePreview,
+  type PreviewFile,
+} from "@/components/learn/course-file-preview";
+import { useQuery } from "@tanstack/react-query";
+import { courseFilesQuery } from "@/queries/study-courses";
+import type { CourseFile } from "@/lib/study-courses";
 import { formatFileSize } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { IconButton } from "@/components/shared/icon-button";
@@ -51,7 +57,6 @@ import { SelectionPopover } from "./selection-popover";
 import { SelectionQuote } from "./selection-quote";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/shared/router-link";
-import { Spinner } from "@/components/ui/spinner";
 
 type WebSource = Extract<MessageSource, { url: string }>;
 
@@ -92,6 +97,12 @@ export function ChatMessages({
   keepRowsMounted = false,
 }: ChatMessagesProps) {
   const chatStore = useChatStoreApi();
+  const [preview, setPreview] = useState<PreviewFile | null>(null);
+  const courseId = useChatStore((s) => s.currentCourseId);
+  const { data: files } = useQuery({
+    ...courseFilesQuery(courseId ?? ""),
+    enabled: !!courseId,
+  });
   const ids = useChatStore(useShallow((s) => s.messages.map((m) => m.id)));
   const [initialPosition] = useState(
     () => chatStore.getState().savedScrollPosition,
@@ -637,6 +648,8 @@ export function ChatMessages({
                 }}
               >
                 <MessageRow
+                  files={files}
+                  onPreview={setPreview}
                   id={ids[item.index]}
                   index={item.index}
                   isLast={item.index === ids.length - 1}
@@ -646,6 +659,7 @@ export function ChatMessages({
           </div>
         </div>
       </div>
+      <CourseFilePreview file={preview} onClose={() => setPreview(null)} />
       {popover && (
         <SelectionPopover x={popover.x} y={popover.y} onReply={reply} />
       )}
@@ -730,27 +744,27 @@ const MarkdownBlock = memo(function MarkdownBlock({
   );
 });
 
-function citedMarkdown(content: string, sources?: MessageSource[]) {
+type CitationSource =
+  MessageSource | { type: "course"; title: string; id: string };
+
+function citedMarkdown(content: string, sources: CitationSource[]) {
   const text = stripCitationMarkers(content);
-  if (!sources?.length) return text;
-  // Only link names that identify exactly one provider-cited course file.
+  if (!sources.length) return text;
   return text.replace(
-    /\[([^\]\n]+?)(?:#page=([1-9]\d{0,4}))?\](?!\()/g,
-    (original, name: string, page?: string) => {
+    /```[\s\S]*?(?:```|$)|`[^`\n]*`|\[([^[\]\n]+?)(?:\s*(?:#page=|[,;:]?\s*(?:bild(?:er)?|slides?|sid(?:a|or)?|s|pages?|p)\.?\s*[:#]?\s*)([1-9]\d{0,4})(?:\s*[–-]\s*\d+)?)?\](?!\()/gi,
+    (original, name?: string, page?: string) => {
+      if (!name) return original;
+      const key = name.trim().normalize().toLowerCase();
       const matches = sources.filter(
-        (source) => source.type === "file" && source.title === name,
+        (source) =>
+          source.type &&
+          source.type !== "web" &&
+          source.title.normalize().toLowerCase() === key,
       );
       if (matches.length !== 1) return original;
       const index = sources.indexOf(matches[0]);
-      const label = String(index + 1) + (page ? ", s. " + page : "");
-      return (
-        "[\\[" +
-        label +
-        "\\]](#chat-file-" +
-        index +
-        (page ? "-" + page : "") +
-        ")"
-      );
+      const label = original.slice(1, -1).replace(/([\\*`_<>])/g, "\\$1");
+      return `[&#91;${label}&#93;](#chat-file-${index}${page ? "-" + page : ""})`;
     },
   );
 }
@@ -762,7 +776,7 @@ const MarkdownBlocks = memo(function MarkdownBlocks({
 }: {
   content: string;
   streaming: boolean;
-  sources?: MessageSource[];
+  sources: CitationSource[];
 }) {
   const blocks = useMemo(
     () =>
@@ -780,7 +794,11 @@ const MessageRow = memo(function MessageRow({
   id,
   index,
   isLast,
+  files,
+  onPreview,
 }: {
+  files?: CourseFile[];
+  onPreview: (file: PreviewFile) => void;
   id: string;
   index: number;
   isLast: boolean;
@@ -791,6 +809,20 @@ const MessageRow = memo(function MessageRow({
   });
   const isStreaming = useChatStore((s) => isLast && s.isLoading);
 
+  const sources = useMemo<CitationSource[]>(() => {
+    const cited = message?.sources ?? [];
+    const names = new Set(
+      cited
+        .filter((s) => s.type === "file")
+        .map((s) => s.title.normalize().toLowerCase()),
+    );
+    return [
+      ...cited,
+      ...(files ?? [])
+        .filter((f) => !names.has(f.name.normalize().toLowerCase()))
+        .map((f) => ({ type: "course" as const, id: f.id, title: f.name })),
+    ];
+  }, [files, message?.sources]);
   if (!message) return null;
 
   if (message.role === "user") {
@@ -858,16 +890,28 @@ const MessageRow = memo(function MessageRow({
               .getAttribute("href")
               ?.match(/^#chat-file-(\d+)(?:-([1-9]\d{0,4}))?$/);
             if (!match) return;
-            const source = message.sources?.[Number(match[1])];
+            const source = sources[Number(match[1])];
             if (source?.type === "file")
-              void openCourseFile(source.fileId, match[2]);
+              onPreview({
+                title: source.title,
+                id: source.fileId,
+                column: "openai_file_id",
+                page: match[2] ? Number(match[2]) : undefined,
+              });
+            else if (source?.type === "course")
+              onPreview({
+                title: source.title,
+                id: source.id,
+                column: "id",
+                page: match[2] ? Number(match[2]) : undefined,
+              });
           }}
           className="chat-prose prose w-full max-w-none min-w-0 font-chat dark:prose-invert prose-li:marker:text-foreground"
         >
           <MarkdownBlocks
             content={message.content}
             streaming={isStreaming}
-            sources={message.sources}
+            sources={sources}
           />
         </div>
       )}
@@ -881,6 +925,7 @@ const MessageRow = memo(function MessageRow({
           {message.sources.map((source, index) =>
             source.type === "file" ? (
               <FileSourceChip
+                onPreview={onPreview}
                 number={index + 1}
                 key={source.fileId}
                 source={source}
@@ -907,50 +952,29 @@ const MessageRow = memo(function MessageRow({
   );
 });
 
-async function openCourseFile(fileId: string, page?: string) {
-  const tab = window.open("", "_blank");
-  if (!tab) {
-    toast.error("Tillåt popup-fönster för att öppna källan i en ny flik.");
-    return;
-  }
-  tab.opener = null;
-
-  try {
-    const url = await courseFileUrl(fileId);
-    if (!url) {
-      tab?.close();
-      toast.error("Filen finns inte längre i kursen.");
-      return;
-    }
-    tab.location.href = page ? url + "#page=" + page : url;
-  } catch {
-    tab?.close();
-    toast.error("Kunde inte öppna filen.");
-  }
-}
-
 function FileSourceChip({
   source,
   number,
+  onPreview,
 }: {
+  onPreview: (file: PreviewFile) => void;
   number: number;
   source: Extract<MessageSource, { type: "file" }>;
 }) {
-  const [opening, setOpening] = useState(false);
-
   return (
     <Button
       variant="outline"
       size="sm"
       className="max-w-56"
       title={source.title}
-      onClick={() => {
-        setOpening(true);
-        void openCourseFile(source.fileId).finally(() => setOpening(false));
-      }}
-      disabled={opening}
+      onClick={() =>
+        onPreview({
+          title: source.title,
+          id: source.fileId,
+          column: "openai_file_id",
+        })
+      }
     >
-      {opening && <Spinner />}
       <FileTextIcon />[{number}]{" "}
       <span className="truncate">{source.title}</span>
     </Button>

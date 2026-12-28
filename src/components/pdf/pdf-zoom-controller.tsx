@@ -9,10 +9,12 @@ const EPSILON = 0.0005;
 export function PdfZoomController({
   documentId,
   maxPageWidth,
+  initialPage,
   children,
 }: {
   documentId: string;
   maxPageWidth: number | null;
+  initialPage?: number;
   children?: ReactNode;
 }) {
   const { provides: zoomCapability } = useZoomCapability();
@@ -95,9 +97,15 @@ export function PdfZoomController({
     return scroll.onLayoutReady((event) => {
       if (event.documentId !== documentId) return;
       applyRef.current();
-      requestAnimationFrame(scrollToTop);
+      if (initialPage && initialPage > 1 && initialPage <= event.totalPages) {
+        requestAnimationFrame(() =>
+          scroll
+            .forDocument(documentId)
+            .scrollToPage({ pageNumber: initialPage, behavior: "instant" }),
+        );
+      } else requestAnimationFrame(scrollToTop);
     });
-  }, [scroll, documentId, scrollToTop]);
+  }, [scroll, documentId, scrollToTop, initialPage]);
 
   useEffect(() => {
     if (!viewport || !zoomCapability) return;

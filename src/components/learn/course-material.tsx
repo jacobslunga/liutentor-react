@@ -1,3 +1,4 @@
+import { CourseFilePreview, type PreviewFile } from "./course-file-preview";
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -44,6 +45,7 @@ export function CourseMaterial({ courseId }: { courseId: string }) {
   } = useQuery(courseFilesQuery(courseId));
   const [uploads, setUploads] = useState<PendingUpload[]>([]);
   const [isOver, setIsOver] = useState(false);
+  const [preview, setPreview] = useState<PreviewFile | null>(null);
   const [pendingDelete, setPendingDelete] = useState<CourseFile | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -225,12 +227,16 @@ export function CourseMaterial({ courseId }: { courseId: string }) {
                   </span>
                 ) : null
               }
+              onPreview={() =>
+                setPreview({ title: file.name, id: file.id, column: "id" })
+              }
               onDelete={() => setPendingDelete(file)}
             />
           ))}
         </ul>
       )}
 
+      <CourseFilePreview file={preview} onClose={() => setPreview(null)} />
       <DialogPresence>
         {pendingDelete && (
           <ConfirmDialog
@@ -253,20 +259,33 @@ function FileRow({
   name,
   sizeBytes,
   status,
+  onPreview,
   onDelete,
 }: {
   name: string;
   sizeBytes: number;
   status: React.ReactNode;
+  onPreview?: () => void;
   onDelete?: () => void;
 }) {
   return (
     <li className="group flex items-center gap-3 px-3 py-2.5">
       <FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm" title={name}>
-          {name}
-        </p>
+        {onPreview ? (
+          <button
+            type="button"
+            className="block w-full cursor-pointer truncate text-left text-sm hover:underline"
+            title={name}
+            onClick={onPreview}
+          >
+            {name}
+          </button>
+        ) : (
+          <p className="truncate text-sm" title={name}>
+            {name}
+          </p>
+        )}
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           {formatFileSize(sizeBytes)}
           {status}

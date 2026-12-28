@@ -48,6 +48,7 @@ export type PdfLayoutMode = "exam-only" | "exam-with-facit" | "default";
 
 export interface PdfRendererProps {
   pdfUrl: string;
+  initialPage?: number;
   mobileToolbarActions?: ReactNode;
   layoutMode?: PdfLayoutMode;
   explainEnabled?: boolean;
@@ -75,6 +76,7 @@ export const PdfRenderer = memo(function PdfRenderer({
   layoutMode = "default",
   explainEnabled = false,
   onExplain,
+  initialPage,
   mobileToolbarActions,
 }: PdfRendererProps) {
   const { engine, isLoading } = usePdfiumEngine();
@@ -122,6 +124,7 @@ export const PdfRenderer = memo(function PdfRenderer({
             {({ activeDocumentId }) =>
               activeDocumentId && (
                 <PdfDocument
+                  initialPage={initialPage}
                   documentId={activeDocumentId}
                   isMobile={isMobile}
                   mobileToolbarActions={mobileToolbarActions}
@@ -138,6 +141,7 @@ export const PdfRenderer = memo(function PdfRenderer({
 });
 
 interface PdfDocumentProps {
+  initialPage?: number;
   mobileToolbarActions?: ReactNode;
   documentId: string;
   isMobile: boolean;
@@ -149,6 +153,7 @@ function PdfDocument({
   documentId,
   isMobile,
   maxPageWidth,
+  initialPage,
   mobileToolbarActions,
   onExplain,
 }: PdfDocumentProps) {
@@ -166,7 +171,11 @@ function PdfDocument({
 
   return (
     <>
-      <PdfZoomController documentId={documentId} maxPageWidth={maxPageWidth}>
+      <PdfZoomController
+        initialPage={initialPage}
+        documentId={documentId}
+        maxPageWidth={maxPageWidth}
+      >
         {!isMobile && !mobileToolbarActions && (
           <PdfPageControls
             documentId={documentId}
@@ -191,42 +200,51 @@ function PdfDocument({
       )}
 
       <DocumentContent documentId={documentId}>
-        {({ isLoaded }) => (
-          <>
-            <PageLoadingTask pending={!isLoaded} />
-            {!isLoaded ? (
-              <Spinner />
-            ) : (
-              <div className="h-full w-full">
-                <Viewport
-                  documentId={documentId}
-                  className="pdf-viewport bg-background"
-                >
-                  <PdfScrollbars />
-                  <PdfCopyShortcut />
-                  {isMobile ? (
-                    <Scroller documentId={documentId} renderPage={renderPage} />
-                  ) : (
-                    <>
-                      <PdfWheelZoom />
-                      <ZoomGestureWrapper
+        {({ isLoaded, isError }) =>
+          isError ? (
+            <p role="alert" className="p-4">
+              Kunde inte visa PDF-filen.
+            </p>
+          ) : (
+            <>
+              <PageLoadingTask pending={!isLoaded} />
+              {!isLoaded ? (
+                <Spinner />
+              ) : (
+                <div className="h-full w-full">
+                  <Viewport
+                    documentId={documentId}
+                    className="pdf-viewport bg-background"
+                  >
+                    <PdfScrollbars />
+                    <PdfCopyShortcut />
+                    {isMobile ? (
+                      <Scroller
                         documentId={documentId}
-                        enablePinch={false}
-                        enableWheel
-                        className="pdf-zoom-gesture"
-                      >
-                        <Scroller
+                        renderPage={renderPage}
+                      />
+                    ) : (
+                      <>
+                        <PdfWheelZoom />
+                        <ZoomGestureWrapper
                           documentId={documentId}
-                          renderPage={renderPage}
-                        />
-                      </ZoomGestureWrapper>
-                    </>
-                  )}
-                </Viewport>
-              </div>
-            )}
-          </>
-        )}
+                          enablePinch={false}
+                          enableWheel
+                          className="pdf-zoom-gesture"
+                        >
+                          <Scroller
+                            documentId={documentId}
+                            renderPage={renderPage}
+                          />
+                        </ZoomGestureWrapper>
+                      </>
+                    )}
+                  </Viewport>
+                </div>
+              )}
+            </>
+          )
+        }
       </DocumentContent>
     </>
   );

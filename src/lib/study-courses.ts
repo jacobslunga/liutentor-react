@@ -108,12 +108,13 @@ export function deleteCourseFile(courseId: string, fileId: string) {
 }
 
 export async function courseFileUrl(
-  openaiFileId: string,
+  fileId: string,
+  column: "id" | "openai_file_id",
 ): Promise<string | null> {
   const { data } = await supabase
     .from("study_course_files")
     .select("storage_path")
-    .eq("openai_file_id", openaiFileId)
+    .eq(column, fileId)
     .maybeSingle();
   if (!data) return null;
   const { data: signed } = await supabase.storage
