@@ -84,7 +84,7 @@ export function ChatSidebar() {
         aria-label="Chattar och kurser"
         aria-hidden={!open}
         inert={!open}
-        className="fixed inset-y-0 left-0 z-50 w-[min(21rem,92vw)] bg-sidebar"
+        className="fixed inset-y-0 left-0 z-50 w-[min(21rem,92vw)] bg-background"
         initial={false}
         animate={{ x: open ? "0%" : "-100%" }}
       >
@@ -119,12 +119,9 @@ function InlineSidebar({ open }: { open: boolean }) {
       aria-label="Chattar och kurser"
       style={{ width: visibleWidth }}
       inert={!open}
-      className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-sidebar"
+      className="absolute inset-y-0 left-0 z-30 overflow-hidden bg-background"
     >
-      <m.div
-        style={{ width: sidebarWidth }}
-        className="h-full border-r border-sidebar-border"
-      >
+      <m.div style={{ width: sidebarWidth }} className="h-full border-r">
         <SidebarContent />
       </m.div>
       {open && (
@@ -281,7 +278,7 @@ function SidebarContent() {
     );
 
   return (
-    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+    <div className="flex h-full flex-col bg-muted text-foreground dark:[--interaction-hover:color-mix(in_oklab,var(--muted),var(--interaction-selected)_50%)]">
       <header className="flex h-12 shrink-0 items-center gap-1 px-2">
         <IconButton
           aria-label="Stäng sidopanelen"
@@ -324,7 +321,7 @@ function SidebarContent() {
               type="button"
               variant="ghost"
               size="xs"
-              className="px-2.5 text-muted-foreground"
+              className="px-2.5 text-muted-foreground aria-expanded:bg-transparent aria-expanded:hover:bg-hover"
               aria-expanded={historyOpen}
               aria-controls={historyId}
               onClick={toggleHistory}
@@ -340,7 +337,7 @@ function SidebarContent() {
           </div>
         </section>
       </nav>
-      <footer className="shrink-0 border-t border-sidebar-border p-1.5">
+      <footer className="shrink-0 border-t p-1.5">
         {isSignedIn ? (
           <UserDropdown sidebar />
         ) : (

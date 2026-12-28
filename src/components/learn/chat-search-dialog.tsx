@@ -62,7 +62,7 @@ export function ChatSearchDialog({
       <DialogContent
         aria-describedby={undefined}
         showCloseButton={false}
-        className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden rounded-2xl bg-(--chat-composer) p-0 sm:max-w-[38rem]"
+        className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden rounded-2xl bg-secondary p-0 sm:max-w-[38rem]"
         onKeyDown={(event) => {
           if (
             event.nativeEvent.isComposing ||
@@ -90,7 +90,7 @@ export function ChatSearchDialog({
       >
         <DialogTitle className="sr-only">Sök bland chattar</DialogTitle>
         <form
-          className="flex shrink-0 items-center gap-2 border-b border-(--chat-composer-border) px-4 py-2"
+          className="flex shrink-0 items-center gap-2 border-b px-4 py-2"
           onSubmit={(event) => {
             event.preventDefault();
             getResultLinks()[0]?.click();
@@ -157,7 +157,7 @@ export function ChatSearchDialog({
             </p>
           )}
         </div>
-        <footer className="flex shrink-0 items-center justify-between gap-2 border-t border-(--chat-composer-border) px-3 py-2">
+        <footer className="flex shrink-0 items-center justify-between gap-2 border-t px-3 py-2">
           <DialogClose asChild>
             <Button asChild size="xs" variant="ghost">
               <Link to="/chatt" onClick={onNavigate}>

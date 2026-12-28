@@ -28,7 +28,11 @@ export function HeaderActions({ className }: { className?: string }) {
           <ChatCircleIcon />
           Chatt
         </RouterLinkButton>
-        <Button variant="ghost" size="sm" onClick={() => openUploadModal(courseCode)}>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => openUploadModal(courseCode)}
+        >
           <UploadSimpleIcon />
           Ladda upp
         </Button>

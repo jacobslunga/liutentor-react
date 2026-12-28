@@ -60,12 +60,8 @@
 }
 
 .chat-prose {
-  @apply prose-headings:font-semibold prose-th:font-semibold;
-  @apply prose-h1:text-xl sm:prose-h1:text-2xl;
-  @apply prose-h2:text-lg sm:prose-h2:text-xl;
-  @apply prose-h3:text-base sm:prose-h3:text-lg;
-  @apply prose-h4:text-sm sm:prose-h4:text-base;
-  @apply prose-h5:text-sm prose-h6:text-xs;
+  @apply prose-headings:font-medium prose-strong:font-medium prose-th:font-medium;
+  @apply prose-h1:text-xl prose-h2:text-lg prose-h3:text-base;
 }
 
 .chat-prose .katex-display {

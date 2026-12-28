@@ -24,7 +24,7 @@ export function SelectionPopover({
         <Button
           variant="outline"
           size="sm"
-          className="bg-popover text-popover-foreground shadow dark:bg-popover dark:hover:bg-muted"
+          className="bg-popover text-popover-foreground shadow dark:bg-popover"
           onMouseDown={(e) => {
             e.preventDefault();
             e.stopPropagation();

@@ -381,7 +381,7 @@ export function LearnChat({
     body = (
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pt-16 pb-24">
         <div className="my-auto flex shrink-0 flex-col gap-8">
-          <h1 className="px-5 text-center text-2xl font-semibold text-balance wrap-anywhere">
+          <h1 className="px-5 text-center text-2xl font-medium text-balance wrap-anywhere">
             {welcomeHeading}
           </h1>
           {input}
@@ -420,7 +420,7 @@ export function LearnChat({
   return (
     <div
       ref={rootRef}
-      className="learn-chat relative flex h-full w-full flex-col overflow-hidden bg-sidebar"
+      className="learn-chat relative flex h-full w-full flex-col overflow-hidden bg-background"
     >
       {isOverDrop && <ChatDropOverlay />}
 

@@ -493,11 +493,11 @@ function SolutionPane({
       </Suspense>
       <div
         className={cn(
-          "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/30 backdrop-blur-sm transition-[opacity,visibility] duration-300 ease-out motion-reduce:transition-none",
+          "pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/30 backdrop-blur-sm transition-[opacity,visibility] duration-150 ease-out motion-reduce:transition-none",
           !blurred && "invisible opacity-0",
         )}
       >
-        <p className="text-sm font-semibold text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           Håll muspekaren för att visa facit
         </p>
         <CursorIcon className="size-6 text-muted-foreground" />

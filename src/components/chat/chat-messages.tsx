@@ -906,7 +906,7 @@ const MessageRow = memo(function MessageRow({
                 page: match[2] ? Number(match[2]) : undefined,
               });
           }}
-          className="chat-prose prose w-full max-w-none min-w-0 font-chat dark:prose-invert prose-li:marker:text-foreground"
+          className="chat-prose prose prose-sm w-full max-w-none min-w-0 font-chat text-[0.9375rem] dark:prose-invert prose-li:marker:text-foreground"
         >
           <MarkdownBlocks
             content={message.content}
