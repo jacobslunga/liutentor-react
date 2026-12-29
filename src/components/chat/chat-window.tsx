@@ -377,6 +377,7 @@ export default function ChatWindow({
           onClick={scrollToLatest}
         />
         <ChatInput
+          className="px-0 sm:px-0"
           ref={inputRef}
           showDisclaimer={hasMessages}
           initialText={initialDraft.text}

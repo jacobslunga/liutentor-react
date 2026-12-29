@@ -149,6 +149,11 @@ export const PdfRenderer = memo(function PdfRenderer({
                   )}
                   <div className="relative min-w-0 flex-1">
                     <PdfDocument
+                      positionKey={
+                        "pdfUrl" in source
+                          ? `pdf-position:${source.pdfUrl}`
+                          : undefined
+                      }
                       fitPage={preview}
                       initialPage={initialPage}
                       documentId={activeDocumentId}
@@ -169,6 +174,7 @@ export const PdfRenderer = memo(function PdfRenderer({
 });
 
 interface PdfDocumentProps {
+  positionKey?: string;
   fitPage: boolean;
   initialPage?: number;
   mobileToolbarActions?: ReactNode;
@@ -179,6 +185,7 @@ interface PdfDocumentProps {
 }
 
 function PdfDocument({
+  positionKey,
   fitPage,
   documentId,
   isMobile,
@@ -202,6 +209,7 @@ function PdfDocument({
   return (
     <>
       <PdfZoomController
+        positionKey={positionKey}
         fitPage={fitPage}
         initialPage={initialPage}
         documentId={documentId}

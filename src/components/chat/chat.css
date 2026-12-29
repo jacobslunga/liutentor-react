@@ -60,8 +60,22 @@
 }
 
 .chat-prose {
-  @apply prose-headings:font-medium prose-strong:font-medium prose-th:font-medium;
+  @apply prose-headings:font-semibold prose-strong:font-semibold prose-th:font-semibold;
   @apply prose-h1:text-xl prose-h2:text-lg prose-h3:text-base;
+}
+
+.chat-prose .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.chat-prose :is(.table-scroll, .katex-display, eq) {
+  scrollbar-width: none;
+}
+
+.chat-prose :is(.table-scroll, .katex-display, eq)::-webkit-scrollbar {
+  display: none;
 }
 
 .chat-prose .katex-display {
@@ -91,7 +105,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scrollbar-width: none;
 }
 
 .chat-prose .math-glue {

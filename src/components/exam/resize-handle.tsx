@@ -20,32 +20,47 @@ export function ResizeHandle({
   useEffect(() => () => cleanupRef.current?.(), []);
 
   function start(event: MouseEvent) {
+    if (event.button !== 0) return;
     event.preventDefault();
     cleanupRef.current?.();
     setIsResizing(true);
     onResizeStart?.();
     document.body.classList.add("select-none", "cursor-col-resize");
 
+    const handle = event.currentTarget as HTMLDivElement;
+    const rect = handle.getBoundingClientRect();
+    const origin = rect.left + rect.width / 2;
+    const offset = event.clientX - origin;
     let frame = 0;
+    let pointerX = event.clientX;
+    const update = () => {
+      frame = 0;
+      onResize(constrainX(pointerX - offset));
+    };
     const move = (e: globalThis.MouseEvent) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => onResize(constrainX(e.clientX)));
+      pointerX = e.clientX;
+      if (!frame) frame = requestAnimationFrame(update);
     };
     const cleanup = () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("blur", cancel);
       window.removeEventListener("mousemove", move);
       window.removeEventListener("mouseup", up);
       document.body.classList.remove("select-none", "cursor-col-resize");
       cleanupRef.current = null;
     };
-    const up = (e: globalThis.MouseEvent) => {
+    const cancel = () => {
       cleanup();
-      // Commit the release position, including the last move before a frame.
-      onResize(constrainX(e.clientX));
       setIsResizing(false);
       onResizeEnd?.();
     };
+    const up = (e: globalThis.MouseEvent) => {
+      // Commit the release position, including the last move before a frame.
+      onResize(constrainX(e.clientX - offset));
+      cancel();
+    };
     cleanupRef.current = cleanup;
+    window.addEventListener("blur", cancel);
     window.addEventListener("mousemove", move);
     window.addEventListener("mouseup", up);
   }

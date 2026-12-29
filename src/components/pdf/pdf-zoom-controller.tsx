@@ -4,15 +4,50 @@ import { useZoomCapability, ZoomMode } from "@embedpdf/plugin-zoom/react";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { ResetZoomContext } from "./pdf-zoom-context";
 
-const EPSILON = 0.0005;
+interface PdfPosition {
+  y: number;
+  x: number;
+  manualZoom?: number;
+}
+
+function takeReloadPosition(key: string): PdfPosition | null {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    // The navigation entry survives client-side routing. Consume the position
+    // once so returning from search always starts at the top.
+    sessionStorage.removeItem(key);
+    const [navigation] = performance.getEntriesByType(
+      "navigation",
+    ) as PerformanceNavigationTiming[];
+    if (
+      navigation?.type !== "reload" ||
+      new URL(navigation.name).pathname !== location.pathname
+    )
+      return null;
+    const saved = JSON.parse(raw);
+    if (
+      Number.isFinite(saved?.y) &&
+      Number.isFinite(saved?.x) &&
+      (saved.manualZoom === undefined ||
+        (Number.isFinite(saved.manualZoom) && saved.manualZoom > 0))
+    )
+      return saved;
+  } catch {
+    // Storage can be disabled or contain an older format.
+  }
+  return null;
+}
 
 export function PdfZoomController({
+  positionKey,
   documentId,
   fitPage,
   maxPageWidth,
   initialPage,
   children,
 }: {
+  positionKey?: string;
   documentId: string;
   fitPage: boolean;
   maxPageWidth: number | null;
@@ -53,31 +88,51 @@ export function PdfZoomController({
     return widest > 0 ? widest : null;
   }, [scroll, documentId]);
 
-  const apply = useCallback(() => {
-    const zoom = zoomCapability?.forDocument(documentId);
-    if (!zoom) return;
-    const available = availableWidth();
-    if (!available) return;
-    lastWidth.current = available;
+  const apply = useCallback(
+    (force = false) => {
+      const zoom = zoomCapability?.forDocument(documentId);
+      if (!zoom || !viewport) return;
+      const available = availableWidth();
+      if (!available) return;
+      lastWidth.current = available;
+      const level = zoom.getState().zoomLevel;
+      if (!force && typeof level === "number" && level !== lastApplied.current)
+        return;
 
-    const content =
-      maxPageWidth !== null && available > maxPageWidth ? contentWidth() : null;
-    if (maxPageWidth === null || !content) {
-      lastApplied.current = 0;
-      zoom.requestZoom(fitPage ? ZoomMode.FitPage : ZoomMode.FitWidth);
-      return;
-    }
+      // Anchor the first visible line, accounting for the unscaled viewport padding.
+      const { scrollTop } = viewport.forDocument(documentId).getMetrics();
+      const anchor = {
+        vx: 0,
+        vy: scrollTop === 0 ? viewport.getViewportGap() : 0,
+      };
 
-    lastApplied.current = maxPageWidth / content;
-    zoom.requestZoom(lastApplied.current, { vx: 0, vy: 0 });
-  }, [
-    zoomCapability,
-    documentId,
-    availableWidth,
-    contentWidth,
-    maxPageWidth,
-    fitPage,
-  ]);
+      const content =
+        maxPageWidth !== null && available > maxPageWidth
+          ? contentWidth()
+          : null;
+      if (maxPageWidth === null || !content) {
+        lastApplied.current = 0;
+        zoom.requestZoom(
+          fitPage ? ZoomMode.FitPage : ZoomMode.FitWidth,
+          anchor,
+        );
+        return;
+      }
+
+      zoom.requestZoom(maxPageWidth / content, anchor);
+      // EmbedPDF rounds numeric zoom levels internally.
+      lastApplied.current = zoom.getState().currentZoomLevel;
+    },
+    [
+      zoomCapability,
+      viewport,
+      documentId,
+      availableWidth,
+      contentWidth,
+      maxPageWidth,
+      fitPage,
+    ],
+  );
 
   const scrollToTop = useCallback(() => {
     viewport?.forDocument(documentId).scrollTo({ x: 0, y: 0 });
@@ -93,59 +148,112 @@ export function PdfZoomController({
     lastWidth.current = 0;
   }, [documentId]);
 
-  const isFirstApply = useRef(true);
   useEffect(() => {
-    if (!viewport) return;
     apply();
-    if (!isFirstApply.current) requestAnimationFrame(scrollToTop);
-    isFirstApply.current = false;
-  }, [apply, viewport, scrollToTop]);
+  }, [apply]);
 
   useEffect(() => {
-    if (!scroll) return;
-    return scroll.onLayoutReady((event) => {
-      if (event.documentId !== documentId) return;
+    if (!scroll || !viewport || !zoomCapability) return;
+    const view = viewport.forDocument(documentId);
+    const zoom = zoomCapability.forDocument(documentId);
+    const gap = viewport.getViewportGap();
+    let frame = 0;
+    let ready = false;
+    const unsubscribe = scroll.onLayoutReady((event) => {
+      if (event.documentId !== documentId || ready) return;
       applyRef.current();
-      if (initialPage && initialPage > 1 && initialPage <= event.totalPages) {
-        requestAnimationFrame(() =>
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (initialPage && initialPage > 1 && initialPage <= event.totalPages) {
           scroll
             .forDocument(documentId)
-            .scrollToPage({ pageNumber: initialPage, behavior: "instant" }),
-        );
-      } else requestAnimationFrame(scrollToTop);
+            .scrollToPage({ pageNumber: initialPage, behavior: "instant" });
+        } else if (positionKey) {
+          const saved = takeReloadPosition(positionKey);
+          if (saved?.manualZoom) {
+            lastApplied.current = 0;
+            zoom.requestZoom(saved.manualZoom);
+          }
+          view.scrollTo({
+            x: saved?.x ?? 0,
+            y: saved?.y ? gap + saved.y * zoom.getState().currentZoomLevel : 0,
+            behavior: "instant",
+          });
+        } else {
+          scrollToTop();
+        }
+        ready = true;
+      });
     });
-  }, [scroll, documentId, scrollToTop, initialPage]);
+
+    // Save in document units so reopening without the chat uses the same line.
+    function save() {
+      if (!ready || !positionKey) return;
+      const { scrollTop, scrollLeft, clientHeight } = view.getMetrics();
+      if (!clientHeight) return;
+      const { zoomLevel, currentZoomLevel } = zoom.getState();
+      const position: PdfPosition = {
+        x: scrollLeft,
+        y: Math.max(0, scrollTop - gap) / currentZoomLevel,
+        manualZoom:
+          typeof zoomLevel === "number" && zoomLevel !== lastApplied.current
+            ? currentZoomLevel
+            : undefined,
+      };
+      try {
+        if (position.y || position.manualZoom)
+          sessionStorage.setItem(positionKey, JSON.stringify(position));
+        else sessionStorage.removeItem(positionKey);
+      } catch {
+        // Storage can be disabled in private browsing.
+      }
+    }
+    window.addEventListener("pagehide", save);
+    return () => {
+      cancelAnimationFrame(frame);
+      unsubscribe();
+      window.removeEventListener("pagehide", save);
+    };
+  }, [
+    scroll,
+    viewport,
+    zoomCapability,
+    documentId,
+    scrollToTop,
+    initialPage,
+    positionKey,
+  ]);
 
   useEffect(() => {
     if (!viewport || !zoomCapability) return;
     const zoom = zoomCapability.forDocument(documentId);
     return viewport.onViewportResize((event) => {
       if (event.documentId !== documentId) return;
-
       const width = availableWidth();
-      if (!width) return;
-      const previousWidth = lastWidth.current;
-      if (Math.abs(width - previousWidth) < 1) return;
-      lastWidth.current = width;
-
+      if (!width || Math.abs(width - lastWidth.current) < 1) return;
+      const previous = lastWidth.current;
       const level = zoom.getState().zoomLevel;
-      const isOurs =
-        typeof level !== "number" ||
-        (!!lastApplied.current &&
-          Math.abs(level - lastApplied.current) < EPSILON);
-
-      if (isOurs) {
+      if (
+        typeof level === "number" &&
+        level !== lastApplied.current &&
+        previous
+      ) {
+        // Keep the same horizontal reading point when a manually zoomed page overflows.
+        lastWidth.current = width;
+        const { scrollLeft, scrollTop } = event.metrics;
+        const pageWidth = (contentWidth() ?? 0) * level;
+        const x = scrollLeft + (Math.min(previous, pageWidth) - width) / 2;
+        viewport
+          .forDocument(documentId)
+          .scrollTo({ x: Math.max(0, x), y: scrollTop, behavior: "instant" });
+      } else {
         applyRef.current();
-      } else if (previousWidth) {
-        const current = zoom.getState().currentZoomLevel;
-        if (current)
-          zoom.requestZoom(current * (width / previousWidth), { vx: 0, vy: 0 });
       }
     });
-  }, [viewport, zoomCapability, documentId, availableWidth]);
+  }, [viewport, zoomCapability, documentId, availableWidth, contentWidth]);
 
   const reset = useCallback(() => {
-    apply();
+    apply(true);
     requestAnimationFrame(scrollToTop);
   }, [apply, scrollToTop]);
 

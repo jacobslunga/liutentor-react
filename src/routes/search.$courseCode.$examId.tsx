@@ -87,6 +87,7 @@ function ExamPage() {
 
   return (
     <DesktopExamView
+      key={examId}
       examId={examId}
       courseCode={courseCode}
       examPdfUrl={exam.pdf_url}

@@ -46,6 +46,15 @@ const SPLIT_KEY_STEP = 2;
 const OVERLAY_MIN = 420;
 const OVERLAY_MAX_SHARE = 0.85;
 
+function clampPanelWidth(width: number) {
+  return Math.round(
+    Math.min(
+      window.innerWidth * OVERLAY_MAX_SHARE,
+      Math.max(OVERLAY_MIN, width),
+    ),
+  );
+}
+
 const clampSplit = (percent: number) =>
   Math.min(Math.max(percent, SPLIT_MIN), SPLIT_MAX);
 
@@ -75,11 +84,19 @@ export function DesktopExamView({
   exams,
 }: DesktopExamViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const examViewport = useRef<HTMLDivElement>(null);
   const splitRowRef = useRef<HTMLDivElement>(null);
   const split = useRef(55);
-  const overlayWidth = useRef(Math.round(window.innerWidth / 2));
-  const isOverlayResizing = useRef(false);
-  const overlays = useRef(new Set<HTMLElement>());
+  const [facitWidth, setFacitWidth] = useState(() =>
+    clampPanelWidth(window.innerWidth * 0.5),
+  );
+  const [dockedWidth, setDockedWidth] = useState(() =>
+    clampPanelWidth(window.innerWidth * 0.4),
+  );
+  const [overlayChatWidth, setOverlayChatWidth] = useState(() =>
+    clampPanelWidth(window.innerWidth * 0.5),
+  );
+  const [resizing, setResizing] = useState(false);
 
   const layoutMode = useSettingsStore((s) => s.layoutMode);
   const showExplain = useSettingsStore((s) => s.showExplainPopover);
@@ -90,35 +107,17 @@ export function DesktopExamView({
   const chatOpen = useChatStore((s) => s.isOpen);
 
   const isExamOnly = layoutMode === "exam-only";
+  const chatWidth = isExamOnly ? dockedWidth : overlayChatWidth;
   const hasFacit = !!solutionPdfUrl;
 
   const applySplit = useCallback((percent: number) => {
     split.current = clampSplit(percent);
     rootRef.current?.style.setProperty("--exam-split", `${split.current}%`);
   }, []);
-  const applyOverlayWidth = useCallback((width: number) => {
-    const max = window.innerWidth * OVERLAY_MAX_SHARE;
-
-    const min = Math.min(OVERLAY_MIN, max);
-    overlayWidth.current = Math.round(Math.max(min, Math.min(width, max)));
-    // Set on the overlays themselves: an inherited CSS variable makes Safari
-    // restyle the whole chat transcript (KaTeX and all) on every frame.
-    for (const el of overlays.current)
-      el.style.width = `${overlayWidth.current}px`;
-  }, []);
-  const registerOverlay = useCallback((el: HTMLElement | null) => {
-    if (!el) return;
-    el.style.width = `${overlayWidth.current}px`;
-    overlays.current.add(el);
-    return () => {
-      overlays.current.delete(el);
-    };
-  }, []);
 
   useLayoutEffect(() => {
     applySplit(split.current);
-    applyOverlayWidth(overlayWidth.current);
-  }, [applySplit, applyOverlayWidth]);
+  }, [applySplit]);
 
   const explainExam = useCallback((text: string, page: number) => {
     examChatStore.getState().stageSelection(`Tenta, sida ${page}\n${text}`);
@@ -169,18 +168,18 @@ export function DesktopExamView({
     view.markChatOpened();
   }, [chatOpen]);
 
-  const latest = useLatest({ isExamOnly, hasFacit });
+  const latest = useLatest({ isExamOnly, hasFacit, facitWidth, resizing });
 
   useEffect(() => {
     function onMove(e: MouseEvent) {
       const view = useExamViewStore.getState();
 
-      const { isExamOnly, hasFacit } = latest.current;
+      const { isExamOnly, hasFacit, facitWidth, resizing } = latest.current;
       if (
         !isExamOnly ||
         !hasFacit ||
         view.isFacitManual ||
-        isOverlayResizing.current ||
+        resizing ||
         examChatStore.getState().isOpen
       ) {
         return;
@@ -193,7 +192,10 @@ export function DesktopExamView({
 
       if (inSafeZone && !view.isFacitVisible) return;
       if (!view.isFacitVisible && e.clientY < 80) return;
-      if (view.isFacitVisible && e.clientX >= w - overlayWidth.current - 40)
+      if (
+        view.isFacitVisible &&
+        e.clientX >= w - clampPanelWidth(facitWidth) - 40
+      )
         return;
 
       const next = e.clientX > w * 0.92 && !inSafeZone;
@@ -285,6 +287,41 @@ export function DesktopExamView({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [latest, applySplit]);
 
+  const docked = isExamOnly && chatOpen;
+  const dockMargin = docked ? `min(${chatWidth}px, 85vw)` : "0px";
+  useLayoutEffect(() => {
+    const row = splitRowRef.current;
+    const viewport = examViewport.current;
+    if (!row || !viewport) return;
+
+    // Move the clipping pane while EmbedPDF keeps its last measured width.
+    // A reversed slide reuses the frozen width until the new transition ends.
+    if (isExamOnly) {
+      viewport.style.width = `${viewport.getBoundingClientRect().width}px`;
+    }
+    row.style.transition = isExamOnly
+      ? "margin-right 200ms cubic-bezier(0.32, 0.72, 0, 1)"
+      : "none";
+    row.style.marginRight = dockMargin;
+    const slide = row
+      .getAnimations()
+      .find(
+        (animation) =>
+          animation instanceof CSSTransition &&
+          animation.transitionProperty === "margin-right",
+      );
+    const release = () => {
+      viewport.style.width = "";
+    };
+    if (!slide) {
+      release();
+      return;
+    }
+    // A drag cancels the transition and takes over releasing the viewport.
+    slide.addEventListener("finish", release);
+    return () => slide.removeEventListener("finish", release);
+  }, [dockMargin, isExamOnly]);
+
   const splitRowWidth = useRef({ left: 0, width: 1 });
 
   return (
@@ -310,17 +347,19 @@ export function DesktopExamView({
         className="relative isolate flex h-full min-h-0 flex-1 flex-row overflow-hidden"
       >
         <div
-          className="relative isolate h-full min-w-0 overflow-hidden bg-background"
+          className="relative isolate flex h-full min-w-0 justify-center overflow-hidden bg-background"
           style={{ width: isExamOnly ? "100%" : "var(--exam-split)" }}
         >
-          <Suspense fallback={<PaneSpinner />}>
-            <PdfRenderer
-              pdfUrl={examPdfUrl}
-              layoutMode={layoutMode}
-              explainEnabled={showExplain}
-              onExplain={explainExam}
-            />
-          </Suspense>
+          <div ref={examViewport} className="relative h-full w-full shrink-0">
+            <Suspense fallback={<PaneSpinner />}>
+              <PdfRenderer
+                pdfUrl={examPdfUrl}
+                layoutMode={layoutMode}
+                explainEnabled={showExplain}
+                onExplain={explainExam}
+              />
+            </Suspense>
+          </div>
           {isExamOnly && hasFacit && !isFacitVisible && !chatOpen && (
             <FacitEdge />
           )}
@@ -362,10 +401,10 @@ export function DesktopExamView({
         <SideOverlay
           visible={isFacitVisible && !chatOpen}
           zIndex="z-30"
-          overlayRef={registerOverlay}
-          onResize={applyOverlayWidth}
-          onResizeStart={() => (isOverlayResizing.current = true)}
-          onResizeEnd={() => (isOverlayResizing.current = false)}
+          width={facitWidth}
+          onResize={setFacitWidth}
+          onResizeStart={() => setResizing(true)}
+          onResizeEnd={() => setResizing(false)}
         >
           <Suspense fallback={<PaneSpinner />}>
             <PdfRenderer
@@ -382,10 +421,30 @@ export function DesktopExamView({
         <SideOverlay
           visible={chatOpen}
           zIndex="z-50"
-          overlayRef={registerOverlay}
-          onResize={applyOverlayWidth}
-          onResizeStart={() => (isOverlayResizing.current = true)}
-          onResizeEnd={() => (isOverlayResizing.current = false)}
+          shadow={!isExamOnly}
+          width={chatWidth}
+          onDrag={(width) => {
+            if (
+              docked &&
+              examChatStore.getState().isOpen &&
+              splitRowRef.current
+            )
+              splitRowRef.current.style.marginRight = `${width}px`;
+          }}
+          onResize={isExamOnly ? setDockedWidth : setOverlayChatWidth}
+          onResizeStart={() => {
+            // Keep EmbedPDF's measured width fixed while its clipping pane moves.
+            const viewport = examViewport.current;
+            if (docked && viewport && splitRowRef.current) {
+              viewport.style.width = `${viewport.getBoundingClientRect().width}px`;
+              splitRowRef.current.style.transition = "none";
+            }
+            setResizing(true);
+          }}
+          onResizeEnd={() => {
+            if (examViewport.current) examViewport.current.style.width = "";
+            setResizing(false);
+          }}
         >
           <Suspense fallback={<PaneSpinner />}>
             <ChatWindow
@@ -406,20 +465,26 @@ export function DesktopExamView({
 function SideOverlay({
   visible,
   zIndex,
+  shadow = true,
+  onDrag,
   children,
-  overlayRef,
+  width,
   onResize,
   onResizeStart,
   onResizeEnd,
 }: {
   visible: boolean;
   zIndex: string;
+  shadow?: boolean;
+  onDrag?: (width: number) => void;
   children: ReactNode;
-  overlayRef: (el: HTMLElement | null) => (() => void) | undefined;
+  width: number;
   onResize: (width: number) => void;
   onResizeStart: () => void;
   onResizeEnd: () => void;
 }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const dragWidth = useRef<number | null>(null);
   const [parked, setParked] = useState(!visible);
   if (visible && parked) setParked(false);
   const hidden = !visible && parked;
@@ -427,8 +492,8 @@ function SideOverlay({
   return (
     <ChatMotion>
       <m.div
-        ref={overlayRef}
-        style={{ maxWidth: "85vw" }}
+        ref={panel}
+        style={{ width, maxWidth: "85vw" }}
         aria-hidden={hidden}
         inert={hidden}
         initial={{ x: "110%" }}
@@ -438,23 +503,29 @@ function SideOverlay({
           if (!visible) setParked(true);
         }}
         className={cn(
-          "fixed inset-y-0 right-0 flex border-l bg-background shadow-exam-panel will-change-transform",
+          "fixed inset-y-0 right-0 flex border-l bg-background will-change-transform",
+          shadow && "shadow-exam-panel",
           zIndex,
         )}
       >
         <div className="relative z-40 w-0 shrink-0">
           <ResizeHandle
-            constrainX={(x) => {
-              const max = window.innerWidth * OVERLAY_MAX_SHARE;
-              const min = Math.min(OVERLAY_MIN, max);
-              return (
-                window.innerWidth -
-                Math.max(min, Math.min(window.innerWidth - x, max))
-              );
+            constrainX={(x) =>
+              window.innerWidth - clampPanelWidth(window.innerWidth - x)
+            }
+            onResize={(x) => {
+              const next = window.innerWidth - x;
+              if (!panel.current || dragWidth.current === next) return;
+              dragWidth.current = next;
+              panel.current.style.width = `${next}px`;
+              onDrag?.(next);
             }}
-            onResize={(x) => onResize(window.innerWidth - x)}
             onResizeStart={onResizeStart}
-            onResizeEnd={onResizeEnd}
+            onResizeEnd={() => {
+              if (dragWidth.current !== null) onResize(dragWidth.current);
+              dragWidth.current = null;
+              onResizeEnd();
+            }}
           />
         </div>
         <div className="min-w-0 flex-1 overflow-hidden">{children}</div>
