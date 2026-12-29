@@ -39,8 +39,8 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color and typography tokens and base styles; `src/styles/app.css`
-  contains additional app styles. Hind and Sentient load via Fontshare in `index.html`.
-  Use Hind (`font-sans`) for UI
+  contains additional app styles. Sentient loads via Fontshare in `index.html`.
+  Use the system sans-serif font (`font-sans`) for UI
   and user messages, Sentient (`font-chat` for AI responses and
   `font-serif` for long-form reading), and the system monospace font
   (`font-mono`) for code. GT Super Text
