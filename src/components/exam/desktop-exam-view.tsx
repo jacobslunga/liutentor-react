@@ -291,35 +291,11 @@ export function DesktopExamView({
   const dockMargin = docked ? `min(${chatWidth}px, 85vw)` : "0px";
   useLayoutEffect(() => {
     const row = splitRowRef.current;
-    const viewport = examViewport.current;
-    if (!row || !viewport) return;
-
-    // Move the clipping pane while EmbedPDF keeps its last measured width.
-    // A reversed slide reuses the frozen width until the new transition ends.
-    if (isExamOnly) {
-      viewport.style.width = `${viewport.getBoundingClientRect().width}px`;
-    }
+    if (!row) return;
     row.style.transition = isExamOnly
       ? "margin-right 200ms cubic-bezier(0.32, 0.72, 0, 1)"
       : "none";
     row.style.marginRight = dockMargin;
-    const slide = row
-      .getAnimations()
-      .find(
-        (animation) =>
-          animation instanceof CSSTransition &&
-          animation.transitionProperty === "margin-right",
-      );
-    const release = () => {
-      viewport.style.width = "";
-    };
-    if (!slide) {
-      release();
-      return;
-    }
-    // A drag cancels the transition and takes over releasing the viewport.
-    slide.addEventListener("finish", release);
-    return () => slide.removeEventListener("finish", release);
   }, [dockMargin, isExamOnly]);
 
   const splitRowWidth = useRef({ left: 0, width: 1 });
