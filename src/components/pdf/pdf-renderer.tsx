@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { pdfQuery, type PdfSource } from "@/queries/pdf";
 import { createPluginRegistration } from "@embedpdf/core";
 import { EmbedPDF } from "@embedpdf/core/react";
 import { usePdfiumEngine } from "@embedpdf/engines/react";
@@ -42,18 +44,18 @@ import { PdfSelectionMenu } from "./pdf-selection-menu";
 import { PdfWheelZoom } from "./pdf-wheel-zoom";
 import { createLiveZoomStore, LiveZoomContext } from "./pdf-zoom-context";
 import { PdfZoomController } from "./pdf-zoom-controller";
+import { PdfPageSidebar } from "./pdf-page-sidebar";
 import "./pdf.css";
 
 export type PdfLayoutMode = "exam-only" | "exam-with-facit" | "default";
 
-export interface PdfRendererProps {
-  pdfUrl: string;
+export type PdfRendererProps = PdfSource & {
   initialPage?: number;
   mobileToolbarActions?: ReactNode;
   layoutMode?: PdfLayoutMode;
   explainEnabled?: boolean;
   onExplain?: (text: string, page: number) => void;
-}
+};
 
 const MAX_EXAM_ONLY_PAGE_WIDTH = 980;
 const MOBILE_QUERY = "(max-width: 1023px)";
@@ -72,32 +74,37 @@ function PageLoadingTask({ pending }: { pending: boolean }) {
 }
 
 export const PdfRenderer = memo(function PdfRenderer({
-  pdfUrl,
   layoutMode = "default",
   explainEnabled = false,
   onExplain,
   initialPage,
   mobileToolbarActions,
+  ...source
 }: PdfRendererProps) {
   const { engine, isLoading } = usePdfiumEngine();
-  usePageLoadingTask(isLoading || !engine);
+  const { data: pdf, isPending, isError, refetch } = useQuery(pdfQuery(source));
+  usePageLoadingTask(!isError && (isPending || isLoading || !engine));
 
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const [liveZoom] = useState(createLiveZoomStore);
   const maxPageWidth =
     layoutMode === "exam-only" ? MAX_EXAM_ONLY_PAGE_WIDTH : null;
 
+  const preview = "courseFile" in source;
   const plugins = useMemo(
     () => [
       createPluginRegistration(DocumentManagerPluginPackage, {
-        initialDocuments: [{ url: pdfUrl }],
+        // PDFium can transfer the buffer to its worker. Keep the cached original intact.
+        initialDocuments: pdf
+          ? [{ buffer: pdf.slice(0), name: "document.pdf" }]
+          : [],
       }),
       createPluginRegistration(ViewportPluginPackage),
       createPluginRegistration(ScrollPluginPackage),
       createPluginRegistration(RenderPluginPackage),
       createPluginRegistration(RotatePluginPackage),
       createPluginRegistration(ZoomPluginPackage, {
-        defaultZoomLevel: ZoomMode.FitWidth,
+        defaultZoomLevel: preview ? ZoomMode.FitPage : ZoomMode.FitWidth,
       }),
       createPluginRegistration(InteractionManagerPluginPackage),
       createPluginRegistration(SelectionPluginPackage, {
@@ -105,7 +112,7 @@ export const PdfRenderer = memo(function PdfRenderer({
         minSelectionDragDistance: 5,
       }),
     ],
-    [pdfUrl],
+    [pdf, preview],
   );
 
   const onExplainRef = useLatest(onExplain);
@@ -116,21 +123,42 @@ export const PdfRenderer = memo(function PdfRenderer({
 
   return (
     <div className="group/pdf relative isolate h-full w-full overflow-hidden bg-background">
-      {isLoading || !engine ? (
+      {isError ? (
+        <div
+          role="alert"
+          className="flex h-full flex-col items-center justify-center gap-2 text-sm"
+        >
+          Kunde inte läsa in PDF-filen.
+          <button className="underline" onClick={() => void refetch()}>
+            Försök igen
+          </button>
+        </div>
+      ) : isLoading || !engine || !pdf ? (
         <Spinner />
       ) : (
         <LiveZoomContext.Provider value={liveZoom}>
           <EmbedPDF engine={engine} plugins={plugins}>
             {({ activeDocumentId }) =>
               activeDocumentId && (
-                <PdfDocument
-                  initialPage={initialPage}
-                  documentId={activeDocumentId}
-                  isMobile={isMobile}
-                  mobileToolbarActions={mobileToolbarActions}
-                  maxPageWidth={maxPageWidth}
-                  onExplain={explainEnabled ? explain : undefined}
-                />
+                <div className="flex size-full">
+                  {preview && (
+                    <PdfPageSidebar
+                      documentId={activeDocumentId}
+                      isMobile={isMobile}
+                    />
+                  )}
+                  <div className="relative min-w-0 flex-1">
+                    <PdfDocument
+                      fitPage={preview}
+                      initialPage={initialPage}
+                      documentId={activeDocumentId}
+                      isMobile={isMobile}
+                      mobileToolbarActions={mobileToolbarActions}
+                      maxPageWidth={maxPageWidth}
+                      onExplain={explainEnabled ? explain : undefined}
+                    />
+                  </div>
+                </div>
               )
             }
           </EmbedPDF>
@@ -141,6 +169,7 @@ export const PdfRenderer = memo(function PdfRenderer({
 });
 
 interface PdfDocumentProps {
+  fitPage: boolean;
   initialPage?: number;
   mobileToolbarActions?: ReactNode;
   documentId: string;
@@ -150,6 +179,7 @@ interface PdfDocumentProps {
 }
 
 function PdfDocument({
+  fitPage,
   documentId,
   isMobile,
   maxPageWidth,
@@ -172,6 +202,7 @@ function PdfDocument({
   return (
     <>
       <PdfZoomController
+        fitPage={fitPage}
         initialPage={initialPage}
         documentId={documentId}
         maxPageWidth={maxPageWidth}

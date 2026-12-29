@@ -100,6 +100,7 @@ export function CourseMaterial({ courseId }: { courseId: string }) {
     setDeleting(true);
     try {
       await deleteCourseFile(courseId, pendingDelete.id);
+      queryClient.removeQueries({ queryKey: ["course-pdf"], type: "inactive" });
       queryClient.setQueryData<CourseFile[]>(courseFilesKey(courseId), (old) =>
         old?.filter((f) => f.id !== pendingDelete.id),
       );

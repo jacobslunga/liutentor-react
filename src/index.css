@@ -100,10 +100,8 @@
   --color-brand-foreground: var(--brand-foreground);
   --font-sans:
     ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-serif: "Sentient", Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-chat: var(--font-serif);
-  --font-logo: "GT Super Text", var(--font-serif);
+  --font-mono: "SF Mono", SFMono-Regular, ui-monospace, monospace;
+  --font-logo: "GT Super Text", var(--font-sans);
   --text-2xs: 0.75rem;
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);

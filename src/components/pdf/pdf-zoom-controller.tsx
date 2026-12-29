@@ -8,11 +8,13 @@ const EPSILON = 0.0005;
 
 export function PdfZoomController({
   documentId,
+  fitPage,
   maxPageWidth,
   initialPage,
   children,
 }: {
   documentId: string;
+  fitPage: boolean;
   maxPageWidth: number | null;
   initialPage?: number;
   children?: ReactNode;
@@ -62,13 +64,20 @@ export function PdfZoomController({
       maxPageWidth !== null && available > maxPageWidth ? contentWidth() : null;
     if (maxPageWidth === null || !content) {
       lastApplied.current = 0;
-      zoom.requestZoom(ZoomMode.FitWidth);
+      zoom.requestZoom(fitPage ? ZoomMode.FitPage : ZoomMode.FitWidth);
       return;
     }
 
     lastApplied.current = maxPageWidth / content;
     zoom.requestZoom(lastApplied.current, { vx: 0, vy: 0 });
-  }, [zoomCapability, documentId, availableWidth, contentWidth, maxPageWidth]);
+  }, [
+    zoomCapability,
+    documentId,
+    availableWidth,
+    contentWidth,
+    maxPageWidth,
+    fitPage,
+  ]);
 
   const scrollToTop = useCallback(() => {
     viewport?.forDocument(documentId).scrollTo({ x: 0, y: 0 });

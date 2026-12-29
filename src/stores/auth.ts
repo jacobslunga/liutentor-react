@@ -1,3 +1,4 @@
+import { queryClient } from "@/lib/query-client";
 import type { Session, User } from "@supabase/supabase-js";
 import { create } from "zustand";
 import { supabase } from "@/lib/supabase";
@@ -20,6 +21,9 @@ let readyPromise: Promise<void> | null = null;
 export function initAuth(): Promise<void> {
   readyPromise ??= new Promise((resolve) => {
     supabase.auth.onAuthStateChange((_event, session) => {
+      if (useAuthStore.getState().user?.id !== session?.user.id) {
+        queryClient.removeQueries({ queryKey: ["course-pdf"] });
+      }
       useAuthStore.setState({
         session,
         user: session?.user ?? null,

@@ -39,12 +39,9 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color and typography tokens and base styles; `src/styles/app.css`
-  contains additional app styles. Sentient loads via Fontshare in `index.html`.
-  Use the system sans-serif font (`font-sans`) for UI
-  and user messages, Sentient (`font-chat` for AI responses and
-  `font-serif` for long-form reading), and the system monospace font
-  (`font-mono`) for code. GT Super Text
-  (`font-logo`) is reserved for the LiU Tentor wordmark.
+  contains additional app styles. Use the system sans-serif font (`font-sans`)
+  for UI and reading, and system monospace (`font-mono`, SF Mono on macOS)
+  for code. Reserve GT Super Text (`font-logo`) for the LiU Tentor wordmark.
   Features also have local CSS where needed.
   Use existing tokens and the `cn` helper in `src/lib/utils.ts`.
   The app uses shadcn Neutral with custom primary colors and a reference-matched
@@ -55,6 +52,8 @@ course study material, and user accounts.
 - **Imports/types/hooks:** `@/` resolves to `src/`. Shared domain types live in
   `src/types/`; reusable hooks live in `src/hooks/`.
 - **PDFs:** EmbedPDF and its plugins render and manage exam documents.
+  TanStack Query caches PDF bytes in memory for five minutes after the last
+  viewer closes. Stored PDFs are keyed by user and file identifier.
 - **Chat content:** Markdown-it, DOMPurify, KaTeX/texmath, and Shiki handle
   Markdown, sanitization, math, and syntax highlighting.
 - **Icons:** Tabler. Import icon components from `@/components/icons`,

@@ -101,6 +101,7 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
     setDeleting(true);
     try {
       await deleteStudyCourse(pendingDelete.id);
+      queryClient.removeQueries({ queryKey: ["course-pdf"], type: "inactive" });
       updateCache((old) => old.filter((c) => c.id !== pendingDelete.id));
 
       if (chatStore.getState().currentCourseId === pendingDelete.id)
