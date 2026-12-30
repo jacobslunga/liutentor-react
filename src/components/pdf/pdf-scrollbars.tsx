@@ -14,7 +14,7 @@ interface Metrics {
   trackWidth: number;
 }
 
-export function PdfScrollbars() {
+export function PdfScrollbars({ keepCenter }: { keepCenter: boolean }) {
   const viewportRef = useViewportElement();
   const trackRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ pointerId: number; x: number; scroll: number } | null>(
@@ -38,9 +38,56 @@ export function PdfScrollbars() {
 
   useEffect(() => {
     const el = viewportRef?.current;
+    if (!el || !keepCenter) return;
+    let width = el.clientWidth;
+    let lastLeft = el.scrollLeft;
+    let anchor: number | undefined;
+    let pageWidth = 0;
+
+    function onPan() {
+      if (!el || el.clientWidth !== width || el.scrollLeft === lastLeft) return;
+      lastLeft = el.scrollLeft;
+      anchor = undefined;
+    }
+
+    // Reuse the same document coordinate across animation frames. Adding
+    // deltas to rounded scrollLeft values would gradually shift the page.
+    const resize = new ResizeObserver(() => {
+      const next = el.clientWidth;
+      if (!next || next === width) return;
+      const page = el.querySelector<HTMLElement>(".pdf-zoom-gesture");
+      // During the automatic zoom handoff CSS already centers the preview.
+      // Its old layout width would cause a one-frame pan before the new raster fits.
+      if (el.classList.contains("pdf-panel-commit")) {
+        anchor = undefined;
+        lastLeft = 0;
+        el.scrollLeft = 0;
+      } else if (page && width) {
+        const gap = parseFloat(getComputedStyle(el).paddingLeft);
+        if (pageWidth !== page.offsetWidth) anchor = undefined;
+        pageWidth = page.offsetWidth;
+        const full = pageWidth + 2 * gap;
+        anchor ??= lastLeft + Math.min(width, full) / 2;
+        el.scrollLeft = Math.min(full - next, anchor - next / 2);
+        lastLeft = el.scrollLeft;
+      }
+      width = next;
+    });
+    resize.observe(el);
+    el.addEventListener("scroll", onPan);
+    return () => {
+      resize.disconnect();
+      el.removeEventListener("scroll", onPan);
+    };
+  }, [viewportRef, keepCenter]);
+
+  useEffect(() => {
+    const el = viewportRef?.current;
     if (!el) return;
 
     const update = () => {
+      // Ignore temporary overflow while the preview is scaled down.
+      if (el.classList.contains("pdf-panel-commit")) return;
       const next = {
         scrollLeft: el.scrollLeft,
         scrollWidth: el.scrollWidth,
@@ -160,7 +207,7 @@ export function PdfScrollbars() {
       aria-valuemin={0}
       aria-valuemax={Math.round(maximum)}
       aria-valuenow={Math.round(m.scrollLeft)}
-      className="absolute inset-x-4 bottom-[env(safe-area-inset-bottom,0px)] z-40 h-4 touch-none rounded-full border bg-muted shadow select-none focus-visible:outline-2 focus-visible:outline-ring"
+      className="absolute inset-x-4 bottom-[env(safe-area-inset-bottom,0px)] z-40 h-4 touch-none rounded-full select-none before:absolute before:inset-x-0 before:inset-y-1 before:rounded-full before:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
       onPointerDown={startDrag}
       onPointerMove={moveDrag}
       onPointerUp={endDrag}
@@ -169,7 +216,7 @@ export function PdfScrollbars() {
       onKeyDown={handleKey}
     >
       <div
-        className="absolute inset-y-0.5 cursor-grab rounded-full bg-muted-foreground active:cursor-grabbing"
+        className="absolute inset-y-0 cursor-grab before:absolute before:inset-x-0 before:inset-y-[5px] before:rounded-full before:bg-muted-foreground active:cursor-grabbing"
         style={{ width: `${thumbWidth}px`, left: `${thumbLeft}px` }}
       />
     </div>

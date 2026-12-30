@@ -106,10 +106,9 @@ export function PdfZoomController({
         vy: scrollTop === 0 ? viewport.getViewportGap() : 0,
       };
 
-      const content =
-        maxPageWidth !== null && available > maxPageWidth
-          ? contentWidth()
-          : null;
+      // Use a numeric fit so we can distinguish automatic zoom from user zoom
+      // and avoid a second, delayed resize from EmbedPDF's fit-width mode.
+      const content = maxPageWidth !== null ? contentWidth() : null;
       if (maxPageWidth === null || !content) {
         lastApplied.current = 0;
         zoom.requestZoom(
@@ -119,7 +118,9 @@ export function PdfZoomController({
         return;
       }
 
-      zoom.requestZoom(maxPageWidth / content, anchor);
+      const target = Math.min(available, maxPageWidth) / content;
+      if (!force && level === Math.floor(target * 1000) / 1000) return;
+      zoom.requestZoom(target, anchor);
       // EmbedPDF rounds numeric zoom levels internally.
       lastApplied.current = zoom.getState().currentZoomLevel;
     },
@@ -238,8 +239,9 @@ export function PdfZoomController({
         level !== lastApplied.current &&
         previous
       ) {
-        // Keep the same horizontal reading point when a manually zoomed page overflows.
         lastWidth.current = width;
+        // Desktop exam panes center manual zoom synchronously in PdfScrollbars.
+        if (maxPageWidth !== null) return;
         const { scrollLeft, scrollTop } = event.metrics;
         const pageWidth = (contentWidth() ?? 0) * level;
         const x = scrollLeft + (Math.min(previous, pageWidth) - width) / 2;
@@ -250,7 +252,14 @@ export function PdfZoomController({
         applyRef.current();
       }
     });
-  }, [viewport, zoomCapability, documentId, availableWidth, contentWidth]);
+  }, [
+    viewport,
+    zoomCapability,
+    documentId,
+    availableWidth,
+    contentWidth,
+    maxPageWidth,
+  ]);
 
   const reset = useCallback(() => {
     apply(true);

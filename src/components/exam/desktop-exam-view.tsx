@@ -16,6 +16,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { slideExamPanel } from "@/components/pdf/pdf-panel-transition";
 import { ExamHeader } from "@/components/exam/exam-header";
 import { FacitEdge } from "@/components/exam/facit-edge";
 import { ResizeHandle } from "@/components/exam/resize-handle";
@@ -84,7 +85,6 @@ export function DesktopExamView({
   exams,
 }: DesktopExamViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const examViewport = useRef<HTMLDivElement>(null);
   const splitRowRef = useRef<HTMLDivElement>(null);
   const split = useRef(55);
   const [facitWidth, setFacitWidth] = useState(() =>
@@ -287,16 +287,52 @@ export function DesktopExamView({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [latest, applySplit]);
 
-  const docked = isExamOnly && chatOpen;
-  const dockMargin = docked ? `min(${chatWidth}px, 85vw)` : "0px";
+  const facitOpen = isExamOnly && hasFacit && isFacitVisible && !chatOpen;
+  const dockWidth =
+    isExamOnly && chatOpen ? chatWidth : facitOpen ? facitWidth : 0;
+  const dockMargin = dockWidth ? `min(${dockWidth}px, 85vw)` : "0px";
+  const examViewport = useRef<HTMLDivElement>(null);
+  const stopSlide = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => () => stopSlide.current?.(), []);
   useLayoutEffect(() => {
     const row = splitRowRef.current;
-    if (!row) return;
-    row.style.transition = isExamOnly
-      ? "margin-right 200ms cubic-bezier(0.32, 0.72, 0, 1)"
-      : "none";
-    row.style.marginRight = dockMargin;
+    const pane = examViewport.current;
+    if (!row || !pane) return;
+    if (isExamOnly) {
+      stopSlide.current = slideExamPanel(
+        row,
+        pane,
+        dockMargin,
+        stopSlide.current,
+      );
+    } else {
+      stopSlide.current?.();
+      row.style.transition = "none";
+      row.style.marginRight = "0px";
+    }
   }, [dockMargin, isExamOnly]);
+
+  function panelResize(panel: "chat" | "facit") {
+    return {
+      onDrag(width: number) {
+        const chat = examChatStore.getState();
+        const active =
+          panel === "chat"
+            ? chat.isOpen
+            : !chat.isOpen && useExamViewStore.getState().isFacitVisible;
+        if (isExamOnly && active && splitRowRef.current)
+          splitRowRef.current.style.marginRight = `${width}px`;
+      },
+      onResizeStart() {
+        stopSlide.current?.();
+        if (splitRowRef.current) splitRowRef.current.style.transition = "none";
+        setResizing(true);
+      },
+      onResizeEnd() {
+        setResizing(false);
+      },
+    };
+  }
 
   const splitRowWidth = useRef({ left: 0, width: 1 });
 
@@ -375,12 +411,12 @@ export function DesktopExamView({
 
       {isExamOnly && solutionPdfUrl && (
         <SideOverlay
-          visible={isFacitVisible && !chatOpen}
+          visible={facitOpen}
+          shadow={false}
           zIndex="z-30"
           width={facitWidth}
           onResize={setFacitWidth}
-          onResizeStart={() => setResizing(true)}
-          onResizeEnd={() => setResizing(false)}
+          {...panelResize("facit")}
         >
           <Suspense fallback={<PaneSpinner />}>
             <PdfRenderer
@@ -399,28 +435,8 @@ export function DesktopExamView({
           zIndex="z-50"
           shadow={!isExamOnly}
           width={chatWidth}
-          onDrag={(width) => {
-            if (
-              docked &&
-              examChatStore.getState().isOpen &&
-              splitRowRef.current
-            )
-              splitRowRef.current.style.marginRight = `${width}px`;
-          }}
           onResize={isExamOnly ? setDockedWidth : setOverlayChatWidth}
-          onResizeStart={() => {
-            // Keep EmbedPDF's measured width fixed while its clipping pane moves.
-            const viewport = examViewport.current;
-            if (docked && viewport && splitRowRef.current) {
-              viewport.style.width = `${viewport.getBoundingClientRect().width}px`;
-              splitRowRef.current.style.transition = "none";
-            }
-            setResizing(true);
-          }}
-          onResizeEnd={() => {
-            if (examViewport.current) examViewport.current.style.width = "";
-            setResizing(false);
-          }}
+          {...panelResize("chat")}
         >
           <Suspense fallback={<PaneSpinner />}>
             <ChatWindow

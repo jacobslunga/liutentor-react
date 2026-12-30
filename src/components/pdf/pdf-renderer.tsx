@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { pdfQuery, type PdfSource } from "@/queries/pdf";
 import { createPluginRegistration } from "@embedpdf/core";
-import { EmbedPDF } from "@embedpdf/core/react";
+import { EmbedPDF, useDocumentState } from "@embedpdf/core/react";
 import { usePdfiumEngine } from "@embedpdf/engines/react";
 import {
   DocumentContent,
@@ -32,13 +32,21 @@ import {
   ZoomPluginPackage,
 } from "@embedpdf/plugin-zoom/react";
 import { CircleNotchIcon } from "@/components/icons";
-import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { useLatest } from "@/hooks/use-latest";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { usePageLoadingTask } from "@/stores/page-loading";
 import { PdfCopyShortcut } from "./pdf-copy-shortcut";
 import { PdfPageControls, PdfZoomControls } from "./pdf-page-controls";
+import { MAX_EXAM_ONLY_PAGE_WIDTH } from "./pdf-panel-transition";
 import { PdfScrollbars } from "./pdf-scrollbars";
 import { PdfSelectionMenu } from "./pdf-selection-menu";
 import { PdfWheelZoom } from "./pdf-wheel-zoom";
@@ -57,7 +65,6 @@ export type PdfRendererProps = PdfSource & {
   onExplain?: (text: string, page: number) => void;
 };
 
-const MAX_EXAM_ONLY_PAGE_WIDTH = 980;
 const MOBILE_QUERY = "(max-width: 1023px)";
 
 function Spinner() {
@@ -88,7 +95,11 @@ export const PdfRenderer = memo(function PdfRenderer({
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const [liveZoom] = useState(createLiveZoomStore);
   const maxPageWidth =
-    layoutMode === "exam-only" ? MAX_EXAM_ONLY_PAGE_WIDTH : null;
+    layoutMode === "exam-only"
+      ? MAX_EXAM_ONLY_PAGE_WIDTH
+      : layoutMode === "exam-with-facit"
+        ? Infinity
+        : null;
 
   const preview = "courseFile" in source;
   const plugins = useMemo(
@@ -100,7 +111,8 @@ export const PdfRenderer = memo(function PdfRenderer({
           : [],
       }),
       createPluginRegistration(ViewportPluginPackage),
-      createPluginRegistration(ScrollPluginPackage),
+      // Keep one adjacent page ready in each direction at high zoom.
+      createPluginRegistration(ScrollPluginPackage, { defaultBufferSize: 1 }),
       createPluginRegistration(RenderPluginPackage),
       createPluginRegistration(RotatePluginPackage),
       createPluginRegistration(ZoomPluginPackage, {
@@ -255,7 +267,7 @@ function PdfDocument({
                     documentId={documentId}
                     className="pdf-viewport bg-background"
                   >
-                    <PdfScrollbars />
+                    <PdfScrollbars keepCenter={maxPageWidth !== null} />
                     <PdfCopyShortcut />
                     {isMobile ? (
                       <Scroller
@@ -289,6 +301,44 @@ function PdfDocument({
   );
 }
 
+// Full-page bitmaps grow quadratically with zoom. Keep a single raster
+// under roughly 40 MiB decoded, independent of the display zoom.
+const MAX_PAGE_PIXELS = 10_000_000;
+
+function PdfBitmap({
+  documentId,
+  pageIndex,
+}: {
+  documentId: string;
+  pageIndex: number;
+}) {
+  const state = useDocumentState(documentId);
+  const size = state?.document?.pages[pageIndex]?.size;
+  const scale = state?.scale ?? 1;
+  const pixelScale = Math.min(
+    scale * window.devicePixelRatio,
+    size ? Math.sqrt(MAX_PAGE_PIXELS / (size.width * size.height)) : Infinity,
+  );
+  const [renderScale, setRenderScale] = useState(pixelScale);
+  useEffect(() => {
+    // A sharper bitmap can be reused for both panel sizes. Release it
+    // after a large zoom-out so extreme zoom does not pin large images.
+    if (renderScale >= pixelScale && renderScale <= pixelScale * 2) return;
+    // The existing image follows layout immediately. Only rasterize again
+    // once the user pauses, avoiding a queue of obsolete PDFium jobs.
+    const timer = window.setTimeout(() => setRenderScale(pixelScale), 100);
+    return () => window.clearTimeout(timer);
+  }, [pixelScale, renderScale]);
+  return (
+    <RenderLayer
+      documentId={documentId}
+      pageIndex={pageIndex}
+      scale={renderScale}
+      dpr={1}
+    />
+  );
+}
+
 interface PdfPageProps {
   documentId: string;
   page: PageLayout;
@@ -299,7 +349,7 @@ interface PdfPageProps {
 function PdfPage({ documentId, page, isMobile, onExplain }: PdfPageProps) {
   return (
     <div
-      className="relative mx-auto my-4"
+      className="pdf-page relative mx-auto my-4"
       style={{ width: page.rotatedWidth, height: page.rotatedHeight }}
     >
       <PagePointerProvider
@@ -315,7 +365,7 @@ function PdfPage({ documentId, page, isMobile, onExplain }: PdfPageProps) {
           style={{ width: page.width, height: page.height }}
         >
           <div className="pdf-render-surface absolute inset-0 z-0">
-            <RenderLayer documentId={documentId} pageIndex={page.pageIndex} />
+            <PdfBitmap documentId={documentId} pageIndex={page.pageIndex} />
           </div>
           <div className="pdf-selection-surface absolute inset-0 z-10">
             <SelectionLayer
