@@ -99,8 +99,13 @@
 
 @layer base {
   ::selection {
-    background: color-mix(in srgb, var(--primary) 45%, transparent);
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
     color: inherit;
+  }
+
+  .dark ::selection,
+  .dark::selection {
+    background: color-mix(in srgb, var(--primary) 45%, transparent);
   }
 
   :is(

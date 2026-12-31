@@ -21,14 +21,7 @@ export function Logo({
       {showIcon && (
         <LogoIcon festive={festive} className={cn("size-7", iconClassName)} />
       )}
-      <span
-        className={cn(
-          "font-logo text-lg font-bold",
-          festive &&
-            "bg-linear-to-b from-red-500 via-red-600 to-red-800 bg-clip-text text-transparent dark:from-white dark:via-sky-100 dark:to-sky-300",
-          textClassName,
-        )}
-      >
+      <span className={cn("font-logo text-lg font-bold", textClassName)}>
         LiU Tentor
       </span>
     </span>

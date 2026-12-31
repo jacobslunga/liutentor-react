@@ -91,7 +91,7 @@ export function DesktopExamView({
     clampPanelWidth(window.innerWidth * 0.5),
   );
   const [dockedWidth, setDockedWidth] = useState(() =>
-    clampPanelWidth(window.innerWidth * 0.4),
+    clampPanelWidth(window.innerWidth * 0.45),
   );
   const [overlayChatWidth, setOverlayChatWidth] = useState(() =>
     clampPanelWidth(window.innerWidth * 0.5),

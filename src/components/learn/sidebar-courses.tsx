@@ -124,9 +124,7 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
   return (
     <section className="mt-5">
       <div className="flex items-center justify-between px-2.5">
-        <h3 className="py-2 text-sm font-medium text-muted-foreground">
-          Kurser
-        </h3>
+        <h3 className="py-2 text-sm font-medium text-subtle">Kurser</h3>
         {user && (
           <Button
             variant="ghost"

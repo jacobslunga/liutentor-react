@@ -53,9 +53,10 @@ export function ChatSearchDialog({
         <Button
           type="button"
           variant="ghost"
-          className="w-full justify-start gap-2 text-sm"
+          size="sm"
+          aria-label="Sök bland chattar"
+          className="text-muted-foreground"
         >
-          <MagnifyingGlassIcon />
           Sök
         </Button>
       </DialogTrigger>

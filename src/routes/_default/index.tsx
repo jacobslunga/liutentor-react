@@ -29,8 +29,8 @@ function HomePage() {
               textClassName="text-4xl lg:text-5xl"
             />
           </h1>
-          <p className="text-xs text-muted-foreground">
-            Lycka till på dina tentor och god jul!
+          <p className="text-sm text-muted-foreground">
+            Gott nytt år och lycka till på tentorna!
           </p>
         </div>
 

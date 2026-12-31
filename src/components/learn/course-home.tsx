@@ -59,7 +59,7 @@ export function CourseHome({
           </div>
 
           <Tabs defaultValue="chats" className="px-3">
-            <TabsList variant="line" aria-label="Kursens innehåll">
+            <TabsList aria-label="Kursens innehåll">
               <TabsTrigger value="chats">Chattar</TabsTrigger>
               <TabsTrigger value="material">Material</TabsTrigger>
             </TabsList>

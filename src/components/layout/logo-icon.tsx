@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 interface LogoIconProps {
@@ -24,14 +25,13 @@ export function LogoIcon({
         className,
       )}
     >
-      {festive ? (
-        <SnowRing />
-      ) : (
-        <g
-          transform="translate(0.000000,846.000000) scale(0.100000,-0.100000)"
-          fill="currentColor"
-          stroke="none"
-        >
+      {festive && <MirrorBall />}
+      <g
+        transform="translate(0.000000,846.000000) scale(0.100000,-0.100000)"
+        fill="currentColor"
+        stroke="none"
+      >
+        {!festive && (
           <path
             d="M4035 7720 c-1196 -66 -2260 -732 -2856 -1786 -406 -717 -541 -1584
 -374 -2405 202 -993 825 -1843 1721 -2350 717 -406 1584 -541 2405 -374 993
@@ -45,6 +45,13 @@ export function LogoIcon({
 203 359 324 595 459 287 166 652 291 970 334 66 9 134 18 150 20 78 11 555 -3
 655 -18z"
           />
+        )}
+        <g
+          fill={festive ? "white" : "currentColor"}
+          stroke={festive ? "#252443" : "none"}
+          strokeWidth={festive ? 190 : 0}
+          paintOrder="stroke"
+        >
           <path
             d="M2837 5879 c-94 -23 -169 -88 -203 -175 -18 -47 -19 -100 -19 -1469
 0 -1373 1 -1422 19 -1469 91 -237 431 -237 522 0 18 47 19 96 19 1469 0 1373
@@ -62,89 +69,98 @@ export function LogoIcon({
 -64 111 -201 167 -323 132z"
           />
         </g>
-      )}
+      </g>
       {festive && (
-        <g
-          aria-hidden="true"
-          transform="rotate(-24 423 423)"
-          strokeLinejoin="round"
-        >
-          <path
-            className="fill-red-600 dark:fill-red-500"
-            d="M170 166C194 8 268 -152 443 -151Q588 -150 651 -31Q569 -74 515 -36Q621 18 673 166Z"
-          />
-          <path
-            className="fill-red-800"
-            d="M515 -36Q557 -75 651 -31Q563 -47 555 -10Z"
-          />
-          <path
-            className="fill-red-400"
-            d="M230 79Q266 -62 390 -107Q291 -43 275 67Z"
-          />
-          <g
-            className="fill-white stroke-slate-300 dark:stroke-slate-100"
-            strokeWidth="9"
-          >
-            <path d="M171 111Q423 22 675 111C748 135 719 229 652 207Q423 127 194 207C127 229 98 135 171 111Z" />
-            <circle cx="654" cy="-23" r="63" />
-          </g>
+        <g fill="white">
+          <Glint x={211} y={223} size={96} />
+          <Glint x={646} y={555} size={76} />
+          <Glint x={353} y={118} size={42} />
+          <Glint x={174} y={511} size={34} />
         </g>
       )}
     </svg>
   );
 }
 
-function SnowRing() {
-  const turns = 14;
+function Glint({ x, y, size }: { x: number; y: number; size: number }) {
   return (
-    <g aria-hidden="true">
-      <circle
-        cx="423"
-        cy="423"
-        r="313"
-        fill="none"
-        strokeWidth="78"
-        className="stroke-red-600 dark:stroke-red-500"
+    <g transform={`translate(${x} ${y}) scale(${size / 100})`}>
+      <path d="M0 -120 Q5 -8 90 0 Q5 8 0 120 Q-5 8 -90 0 Q-5 -8 0 -120" />
+      <path
+        d="M-46 -46 L46 46 M46 -46 L-46 46"
+        stroke="white"
+        strokeWidth="4"
       />
-      {Array.from({ length: turns }, (_, i) => (
-        <g key={i} transform={`rotate(${(i * 360) / turns} 423 423)`}>
-          <path
-            className="fill-red-800"
-            d="M365 77Q440 72 484 155L454 151Q439 103 365 77Z"
-          />
-          <path
-            className="fill-sky-200 stroke-sky-300"
-            strokeWidth="4"
-            d="M355 78Q379 55 416 68Q465 89 478 150Q457 168 420 150Q406 105 355 78Z"
-          />
-          <path
-            className="fill-white"
-            d="M355 78Q377 55 416 68Q458 85 470 136Q453 146 426 135Q406 97 355 78Z"
-          />
-        </g>
-      ))}
-      {[
-        "translate(290 262)",
-        "translate(403 262) scale(1 1.08)",
-        "translate(521 266) rotate(-13)",
-      ].map((transform) => (
-        <g key={transform} transform={transform}>
-          <path
-            className="fill-sky-200 stroke-sky-400 dark:stroke-sky-200"
-            strokeWidth="6"
-            strokeLinejoin="round"
-            d="M-33 20Q-29 -6 0 0Q35 -3 34 25L27 107L30 124L4 314Q0 326 -4 314L-25 164L-24 136Z"
-          />
-          <path
-            className="fill-white"
-            d="M-31 22Q-27 -5 0 0Q34 -2 32 25L9 49L-5 232Z"
-          />
-          <path
-            className="fill-sky-400"
-            d="M28 52L22 108L25 124L3 277L7 142Z"
-          />
-        </g>
-      ))}
     </g>
+  );
+}
+
+// Narrow the rows toward the poles to keep the mirrors roughly square.
+// Batch facets by shade so each logo needs only a handful of SVG paths.
+const silver = [
+  "#191931",
+  "#393956",
+  "#626583",
+  "#878aa9",
+  "#adb4ce",
+  "#cdd4eb",
+  "#e4e9fc",
+  "#fff",
+];
+const facets = silver.map(() => "");
+const rows = 20;
+const step = Math.PI / rows;
+function point(angle: number, latitude: number) {
+  const x = Math.sin(angle) * Math.cos(latitude);
+  const z = Math.cos(angle) * Math.cos(latitude);
+  const y = Math.sin(latitude) * Math.cos(0.17) + z * Math.sin(0.17);
+  return [Math.round(423 + 355 * x), Math.round(423 + 355 * y)].join(",");
+}
+for (let row = 0; row < rows; row++) {
+  const lat = (row - rows / 2) * step;
+  const count = Math.round(rows * Math.cos(lat + step / 2));
+  for (let col = 0; col < count; col++) {
+    const a = (col / count - 0.5) * Math.PI;
+    const b = ((col + 1) / count - 0.5) * Math.PI;
+    const noise = Math.sin(row * 71 + col * 137) * 43758.5453;
+    const reflection = Math.cos(a * 4 + lat * 3) + Math.sin(lat * 8 - a * 2);
+    const shade = Math.round(
+      3.6 + reflection * 1.1 + (noise - Math.floor(noise) - 0.5) * 6,
+    );
+    const index = Math.max(0, Math.min(silver.length - 1, shade));
+    facets[index] +=
+      `M${point(a, lat)}L${point(b, lat)} ${point(b, lat + step)} ${point(a, lat + step)}Z`;
+  }
+}
+
+function MirrorBall() {
+  const id = useId();
+  return (
+    <>
+      <defs>
+        <radialGradient id={id} cx="35%" cy="28%" r="74%">
+          <stop stopColor="white" stopOpacity=".84" />
+          <stop offset=".29" stopColor="#bcdfff" stopOpacity=".18" />
+          <stop offset=".56" stopColor="#6761bf" stopOpacity=".12" />
+          <stop offset=".85" stopColor="#100e33" stopOpacity=".65" />
+          <stop offset="1" stopColor="#d7ccff" stopOpacity=".45" />
+        </radialGradient>
+      </defs>
+      <path d="M423 -12V41" stroke="#8b8ba4" strokeWidth="10" />
+      <rect x="374" y="34" width="98" height="52" rx="14" fill="#696a80" />
+      <path d="M388 44H458" stroke="#dadff3" strokeWidth="9" />
+      <circle cx="423" cy="423" r="356" fill="#777892" />
+      <g
+        transform="rotate(-13 423 423)"
+        stroke="#27283e"
+        strokeWidth="3"
+        strokeLinejoin="round"
+      >
+        {facets.map((d, i) => (
+          <path key={silver[i]} d={d} fill={silver[i]} />
+        ))}
+      </g>
+      <circle cx="423" cy="423" r="355" fill={`url(#${id})`} />
+    </>
   );
 }

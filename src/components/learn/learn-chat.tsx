@@ -267,14 +267,6 @@ export function LearnChat({
     inputRef.current?.focus();
   }
 
-  const replyToSelection = useCallback(
-    (quote: ChatSelection) => {
-      setQuote(quote);
-      requestAnimationFrame(() => inputRef.current?.focus());
-    },
-    [setQuote],
-  );
-
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -341,7 +333,6 @@ export function LearnChat({
     <ChatInput
       ref={inputRef}
       welcome={welcome}
-      showDisclaimer={hasMessages}
       placeholder="Fråga LiU Tentor"
       courseMentions
       selectionContext={activeSelection?.text}
@@ -401,7 +392,8 @@ export function LearnChat({
             ref={transcriptRef}
             scrollRef={scrollRef}
             className="pt-20"
-            onReplyToSelection={replyToSelection}
+            onReplyToSelection={setQuote}
+            onComment={(comment) => inputRef.current?.appendComment(comment)}
             onScrollDistanceChange={updateScrollDistance}
             keepRowsMounted={keepRowsMounted}
           />
@@ -431,12 +423,12 @@ export function LearnChat({
         }}
       >
         <div className="pointer-events-none absolute top-0 left-0 z-20 flex h-14 items-center gap-1 px-2">
-          {!sidebar.open && (
+          {(sidebar.inline || !sidebar.open) && (
             <HeaderButton
               icon={SidebarSimpleIcon}
-              label="Öppna sidopanelen"
+              label={sidebar.open ? "Stäng sidopanelen" : "Öppna sidopanelen"}
               shortcut={SIDEBAR_SHORTCUT}
-              onClick={() => sidebar.setOpen(true)}
+              onClick={() => sidebar.setOpen(!sidebar.open)}
             />
           )}
           {(!sidebar.open || !sidebar.inline) && (

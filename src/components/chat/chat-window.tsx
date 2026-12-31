@@ -112,11 +112,6 @@ export default function ChatWindow({
     inputRef.current?.focus();
   }
 
-  const replyToSelection = useCallback((quote: ChatSelection) => {
-    setSelection(quote);
-    requestAnimationFrame(() => inputRef.current?.focus());
-  }, []);
-
   useEffect(
     () =>
       chatStore.subscribe((state, previous) => {
@@ -145,7 +140,10 @@ export default function ChatWindow({
   useEffect(() => {
     const take = () => {
       const taken = chatStore.getState().takePendingSelection();
-      if (taken) replyToSelection({ text: taken });
+      if (taken) {
+        setSelection({ text: taken });
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
     };
 
     const frame = requestAnimationFrame(take);
@@ -157,7 +155,7 @@ export default function ChatWindow({
       cancelAnimationFrame(frame);
       unsubscribe();
     };
-  }, [chatStore, replyToSelection]);
+  }, [chatStore]);
 
   useEffect(
     () => () => {
@@ -352,7 +350,8 @@ export default function ChatWindow({
             keepRowsMounted
             scrollRef={scrollRef}
             className="pt-20"
-            onReplyToSelection={replyToSelection}
+            onReplyToSelection={setSelection}
+            onComment={(comment) => inputRef.current?.appendComment(comment)}
             onScrollDistanceChange={updateScrollDistance}
           />
         ) : (
@@ -379,7 +378,6 @@ export default function ChatWindow({
         <ChatInput
           className="px-0 sm:px-0"
           ref={inputRef}
-          showDisclaimer={hasMessages}
           initialText={initialDraft.text}
           initialAttachments={initialDraft.attachments}
           courseExamAnalysis={{

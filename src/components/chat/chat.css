@@ -38,7 +38,6 @@
 }
 
 .chat-prose.prose {
-  line-height: 1.5;
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);
   --tw-prose-lead: var(--muted-foreground);
@@ -62,6 +61,11 @@
 .chat-prose {
   @apply prose-headings:font-semibold prose-strong:font-semibold prose-th:font-semibold;
   @apply prose-h1:text-xl prose-h2:text-lg prose-h3:text-base;
+}
+
+.exam-chat .chat-prose {
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .chat-prose .table-scroll {
@@ -101,6 +105,9 @@
 
 .chat-prose eq {
   display: inline-flex;
+  /* Absorb KaTeX's 2px vlist-t2 overhang without adding space before punctuation. */
+  padding-right: 2px;
+  margin-right: -2px;
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
@@ -113,13 +120,14 @@
 
 .chat-prose eq > .katex {
   flex: none;
+  max-width: none;
 }
 
-.chat-prose > div > :where(p, ul, ol) {
+.exam-chat .chat-prose > div > :where(p, ul, ol) {
   margin-block: 0.8em;
 }
 
-.chat-prose > div > :where(h2, h3, h4) {
+.chat-prose > div > :where(h1, h2, h3, h4) {
   margin-block: 1.3em 0.55em;
 }
 
@@ -289,4 +297,14 @@
 .chat-prose .code-wrapped pre.shiki code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.chat-prose ::highlight(chat-quote) {
+  background-color: #a8cfff;
+  color: #0d0d0d;
+}
+
+.dark .chat-prose ::highlight(chat-quote) {
+  background-color: #215594;
+  color: #fff;
 }

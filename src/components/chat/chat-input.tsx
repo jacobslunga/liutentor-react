@@ -2,7 +2,6 @@ import {
   ArrowUpIcon,
   BookOpenIcon,
   CaretDownIcon,
-  ChatTextIcon,
   FileTextIcon,
   ImageIcon,
   PaperclipIcon,
@@ -49,17 +48,12 @@ import {
   useChatStoreApi,
   type ChatAttachment,
 } from "@/stores/chat";
-import { useMediaQuery } from "@/hooks/use-media-query";
-import {
-  MOBILE_QUERY,
-  useSelectedModel,
-  useSettingsStore,
-} from "@/stores/settings";
+import { useSelectedModel, useSettingsStore } from "@/stores/settings";
 import {
   CourseMentionMenu,
   type CourseMentionMenuApi,
 } from "./course-mention-menu";
-import { SelectionQuote } from "./selection-quote";
+import { QuoteAttachment } from "./quote-attachment";
 import { IconButton } from "@/components/shared/icon-button";
 import {
   DropdownMenu,
@@ -88,6 +82,7 @@ const COUNTER_FROM = MAX_LENGTH * 0.8;
 export interface ChatInputApi {
   focus: () => void;
   getText: () => string;
+  appendComment: (comment: string) => void;
   setText: (value: string) => void;
   getAttachments: () => ChatAttachment[];
   setAttachments: (value: ChatAttachment[]) => void;
@@ -105,7 +100,6 @@ interface ChatInputProps {
   placeholder?: string;
   welcome?: boolean;
   contained?: boolean;
-  showDisclaimer?: boolean;
 
   courseMentions?: boolean;
 
@@ -127,7 +121,6 @@ export function ChatInput({
   placeholder = "Fråga vad som helst",
   welcome = false,
   contained = false,
-  showDisclaimer = false,
   courseMentions = false,
   courseExamAnalysis,
   onSend,
@@ -135,7 +128,6 @@ export function ChatInput({
   onClearSelectionContext,
 }: ChatInputProps) {
   const chatStore = useChatStoreApi();
-  const mobile = useMediaQuery(MOBILE_QUERY);
   const isLoading = useChatStore((s) => s.isLoading);
   const composerRef = useRef<HTMLDivElement>(null);
   const promptGridRef = useRef<HTMLDivElement>(null);
@@ -145,9 +137,8 @@ export function ChatInput({
   const [attachments, setAttachments] = useState<ChatAttachment[]>(() =>
     initialAttachments.filter((a) => a.active && a.file),
   );
-  const [hasText, setHasText] = useState(!!initialText.trim());
-  const [hasInput, setHasInput] = useState(initialText.length > 0);
-  const [longLength, setLongLength] = useState(0);
+  const [draft, setDraft] = useState(initialText);
+  const longLength = draft.length >= COUNTER_FROM ? draft.length : 0;
   const [{ textHeight, multiline }, setPromptSize] = useState({
     textHeight: 24,
     multiline: false,
@@ -174,7 +165,7 @@ export function ChatInput({
     !!selectionContext ||
     attachments.length > 0 ||
     !!courseExamAnalysis?.enabled;
-  const layoutKey = `${hasHeader}-${attachments.length}-${!!courseExamAnalysis?.enabled}`;
+  const layoutKey = `${multiline}-${hasHeader}-${attachments.length}-${!!courseExamAnalysis?.enabled}`;
   const resizeTransition =
     reducedMotion || !resizeReady || !composerSize?.animate
       ? { duration: 0 }
@@ -202,9 +193,7 @@ export function ChatInput({
   };
 
   const syncTextState = (value: string) => {
-    setHasText(!!value.trim());
-    setHasInput(value.length > 0);
-    setLongLength(value.length >= COUNTER_FROM ? value.length : 0);
+    setDraft(value);
     renderMentionPills(value);
   };
 
@@ -368,11 +357,8 @@ export function ChatInput({
         return {
           height,
           layoutKey,
-          // Growing text must be visible at once; animate everything else.
-          animate:
-            !previous ||
-            previous.layoutKey !== layoutKey ||
-            height < previous.height,
+          // Only transition between layouts. Extra lines resize immediately.
+          animate: !!previous && previous.layoutKey !== layoutKey,
         };
       });
     };
@@ -395,6 +381,12 @@ export function ChatInput({
 
   useImperativeHandle(ref, () => ({
     focus: () => textareaRef.current?.focus({ preventScroll: true }),
+    appendComment: (comment) => {
+      textareaRef.current?.focus({ preventScroll: true });
+      if (!comment) return;
+      const draft = textareaRef.current?.value ?? "";
+      setText(draft ? draft + "\n" + comment : comment);
+    },
     getText: () => textareaRef.current?.value ?? "",
     setText,
     getAttachments: () => [...attachmentsRef.current],
@@ -415,7 +407,7 @@ export function ChatInput({
   }, []);
 
   const tooLong = longLength > MAX_LENGTH;
-  const canSend = (hasText || attachments.length > 0) && !tooLong;
+  const canSend = (!!draft.trim() || attachments.length > 0) && !tooLong;
 
   const activeCount = useChatStore((s) => s.getActiveAttachments().length);
   const activeBytes = useChatStore((s) =>
@@ -474,10 +466,7 @@ export function ChatInput({
     <IconButton
       type="button"
       variant="default"
-      className={cn(
-        "col-start-3 rounded-lg",
-        multiline ? "row-start-2" : "row-start-1",
-      )}
+      className="size-9 rounded-full"
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
@@ -512,7 +501,7 @@ export function ChatInput({
             height: composerSize?.height ?? "auto",
           }}
           transition={resizeTransition}
-          className="relative overflow-hidden rounded-xl border bg-background dark:bg-secondary"
+          className="@container relative overflow-hidden rounded-[26px] border bg-card shadow-composer dark:bg-secondary"
         >
           {/* Keep the controls anchored while the shell reveals its new height. */}
           <div ref={composerRef} className="absolute inset-x-0 bottom-0">
@@ -540,27 +529,14 @@ export function ChatInput({
                     </div>
                   )}
                   {selectionContext && (
-                    <div className="relative w-40 max-w-full overflow-hidden rounded-2xl border border-border bg-background">
-                      <div className="px-3 pt-3 pr-7 pb-4 text-sm leading-relaxed text-muted-foreground">
-                        <div className="line-clamp-4 wrap-break-word">
-                          <SelectionQuote text={selectionContext} />
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 border-t border-border bg-muted/40 px-3 py-2 text-xs text-foreground">
-                        <ChatTextIcon className="size-3.5 shrink-0" />
-                        Markerad text
-                      </div>
-                      <IconButton
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        className="absolute top-1 right-1 rounded-full"
-                        aria-label="Ta bort citatet"
-                        onClick={onClearSelectionContext}
-                      >
-                        <XIcon />
-                      </IconButton>
-                    </div>
+                    <QuoteAttachment
+                      text={selectionContext}
+                      draft={draft}
+                      onEdit={() =>
+                        textareaRef.current?.focus({ preventScroll: true })
+                      }
+                      onRemove={onClearSelectionContext}
+                    />
                   )}
                   {attachments.length > 0 && (
                     <div className="flex flex-wrap gap-2">
@@ -605,7 +581,7 @@ export function ChatInput({
 
             <div
               ref={promptGridRef}
-              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-1 px-2 py-1.5"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 py-2"
             >
               <input
                 ref={fileInputRef}
@@ -624,7 +600,7 @@ export function ChatInput({
                     type="button"
                     variant="ghost"
                     className={cn(
-                      "col-start-1",
+                      "col-start-1 size-9 rounded-full",
                       multiline ? "row-start-2" : "row-start-1",
                     )}
                     aria-label="Lägg till i meddelandet"
@@ -678,10 +654,10 @@ export function ChatInput({
                   multiline ? "col-span-full" : "col-start-2",
                 )}
               >
-                {!hasInput && (
+                {!draft && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-muted-foreground"
+                    className="pointer-events-none absolute top-1 right-2 left-2 truncate text-base leading-6 text-subtle"
                   >
                     {placeholder}
                   </span>
@@ -739,29 +715,29 @@ export function ChatInput({
                   onKeyDown={onKeyDown}
                 />
               </div>
-              {sendButton}
+              <div
+                className={cn(
+                  "col-start-3 flex items-center gap-1",
+                  multiline ? "row-start-2" : "row-start-1",
+                )}
+              >
+                <ModelPicker />
+                {sendButton}
+              </div>
             </div>
           </div>
         </m.div>
 
-        {(showDisclaimer || longLength > 0 || !mobile) && (
-          <div className="mt-1 flex min-h-6 flex-wrap items-center gap-x-2 px-1 text-xs text-muted-foreground">
-            {showDisclaimer && <p>AI kan göra misstag. Kontrollera svar.</p>}
-            <div className="ml-auto flex items-center gap-2">
-              {longLength > 0 && (
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    tooLong && "font-medium text-destructive",
-                  )}
-                >
-                  {longLength.toLocaleString("sv-SE")} /{" "}
-                  {MAX_LENGTH.toLocaleString("sv-SE")}
-                </span>
-              )}
-              {!mobile && <ModelPicker />}
-            </div>
-          </div>
+        {longLength > 0 && (
+          <p
+            className={cn(
+              "mt-1 px-1 text-right text-xs text-muted-foreground tabular-nums",
+              tooLong && "font-medium text-destructive",
+            )}
+          >
+            {longLength.toLocaleString("sv-SE")} /{" "}
+            {MAX_LENGTH.toLocaleString("sv-SE")}
+          </p>
         )}
 
         {mention && (
@@ -807,11 +783,13 @@ function ModelPicker() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
-          className="text-muted-foreground"
+          className="max-w-24 rounded-full text-sm @md:max-w-52"
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >
-          {modelLabel} {effortLabel}
+          <span className="truncate">{modelLabel}</span>{" "}
+          <span className="hidden text-muted-foreground @md:inline">
+            {effortLabel}
+          </span>
           <CaretDownIcon className="transition-transform group-aria-expanded/button:rotate-180 motion-reduce:transition-none" />
         </Button>
       </DropdownMenuTrigger>

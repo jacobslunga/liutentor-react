@@ -4,8 +4,7 @@ import { m } from "framer-motion";
 import {
   CaretDownIcon,
   DotsThreeIcon,
-  PlusIcon,
-  SidebarSimpleIcon,
+  NotePencilIcon,
   TrashIcon,
 } from "@/components/icons";
 import { useEffect, useId, useRef, useState } from "react";
@@ -34,7 +33,7 @@ import {
 import { ChatSettingsMenu } from "./chat-settings-menu";
 import { ChatSearchDialog } from "./chat-search-dialog";
 import { SidebarCourses } from "./sidebar-courses";
-import { SIDEBAR_SHORTCUT } from "./sidebar-shortcut";
+
 import { IconButton } from "@/components/shared/icon-button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import {
@@ -174,7 +173,7 @@ function InlineSidebar({ open }: { open: boolean }) {
 }
 
 function SidebarContent() {
-  const { setOpen, closeDrawer } = useLearnSidebar();
+  const { closeDrawer } = useLearnSidebar();
   const navigate = useNavigate();
   const { conversationId } = useParams({ strict: false });
   const activeId = conversationId ?? null;
@@ -243,7 +242,7 @@ function SidebarContent() {
             >
               <p
                 className={cn(
-                  "truncate text-sm font-medium text-foreground/80",
+                  "truncate text-sm text-foreground/80",
                   item.id === activeId && "text-foreground",
                 )}
               >
@@ -278,15 +277,8 @@ function SidebarContent() {
     );
 
   return (
-    <div className="flex h-full flex-col bg-muted text-foreground dark:[--interaction-hover:color-mix(in_oklab,var(--muted),var(--interaction-selected)_50%)]">
-      <header className="flex h-12 shrink-0 items-center gap-1 px-2">
-        <IconButton
-          aria-label="Stäng sidopanelen"
-          shortcut={SIDEBAR_SHORTCUT}
-          onClick={() => setOpen(false)}
-        >
-          <SidebarSimpleIcon />
-        </IconButton>
+    <div className="flex h-full flex-col bg-background text-foreground">
+      <header className="flex h-14 shrink-0 items-center px-4">
         <Link to="/" className="min-w-0">
           <Logo
             festive={false}
@@ -297,47 +289,49 @@ function SidebarContent() {
       </header>
       <nav
         aria-label="Chattar och kurser"
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-4"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pt-1.5 pb-4"
       >
         <RouterLinkButton
           to="/chatt"
           variant="ghost"
-          className="w-full justify-start gap-2 text-sm"
+          className="h-9 w-full justify-start gap-2 text-sm font-normal"
           onClick={closeDrawer}
         >
-          <PlusIcon />
+          <NotePencilIcon className="size-4" />
           Ny chatt
         </RouterLinkButton>
-        <ChatSearchDialog
-          conversations={conversations}
-          isPending={isPending}
-          isError={isError}
-          onNavigate={closeDrawer}
-        />
         <SidebarCourses onNavigate={closeDrawer} />
-        <section className="mt-3">
-          <h3>
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              className="px-2.5 text-muted-foreground aria-expanded:bg-transparent aria-expanded:hover:bg-hover"
-              aria-expanded={historyOpen}
-              aria-controls={historyId}
-              onClick={toggleHistory}
-            >
-              Senaste
-              <CaretDownIcon
-                className={cn("size-3", !historyOpen && "-rotate-90")}
-              />
-            </Button>
-          </h3>
+        <section className="mt-5">
+          <div className="flex items-center justify-between">
+            <h3>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="px-2.5 text-subtle aria-expanded:bg-transparent aria-expanded:hover:bg-hover"
+                aria-expanded={historyOpen}
+                aria-controls={historyId}
+                onClick={toggleHistory}
+              >
+                Senaste
+                <CaretDownIcon
+                  className={cn("size-3", !historyOpen && "-rotate-90")}
+                />
+              </Button>
+            </h3>
+            <ChatSearchDialog
+              conversations={conversations}
+              isPending={isPending}
+              isError={isError}
+              onNavigate={closeDrawer}
+            />
+          </div>
           <div id={historyId} hidden={!historyOpen} className="mt-2">
             {body}
           </div>
         </section>
       </nav>
-      <footer className="shrink-0 border-t p-1.5">
+      <footer className="shrink-0 p-1.5">
         {isSignedIn ? (
           <UserDropdown sidebar />
         ) : (

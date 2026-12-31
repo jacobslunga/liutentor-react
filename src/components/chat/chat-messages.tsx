@@ -26,7 +26,7 @@ import { useChatMarkdownReady } from "@/hooks/use-chat-markdown";
 import {
   defaultRangeExtractor,
   useVirtualizer,
-  type Range,
+  type Range as VirtualRange,
 } from "@tanstack/react-virtual";
 import {
   hidePendingMath,
@@ -81,11 +81,12 @@ interface ChatMessagesProps {
   scrollRef: RefObject<HTMLElement | null>;
   className?: string;
   onReplyToSelection: (quote: ChatSelection) => void;
+  onComment: (comment: string) => void;
   onScrollDistanceChange?: (distance: number) => void;
   keepRowsMounted?: boolean;
 }
 
-const allRows = (range: Range) =>
+const allRows = (range: VirtualRange) =>
   Array.from({ length: range.count }, (_, index) => index);
 
 export function ChatMessages({
@@ -93,6 +94,7 @@ export function ChatMessages({
   scrollRef,
   className,
   onReplyToSelection,
+  onComment,
   onScrollDistanceChange,
   keepRowsMounted = false,
 }: ChatMessagesProps) {
@@ -147,9 +149,8 @@ export function ChatMessages({
     return () => cancelAnimationFrame(frame);
   }, [scrollRef]);
   const [popover, setPopover] = useState<{
-    x: number;
-    y: number;
-    anchor: number;
+    range: Range;
+    quote: ChatSelection;
   } | null>(null);
   const firstMessageId = ids[0];
   const previousFirstMessageId = useRef(firstMessageId);
@@ -528,68 +529,42 @@ export function ChatMessages({
     };
   }, [captureScrollPosition, scrollRef]);
 
-  useEffect(() => {
-    if (!popover) return;
-    const onSelectionChange = () => {
-      if (!window.getSelection()?.toString().trim()) setPopover(null);
-    };
-    const el = scrollRef.current;
-    const onScroll = () => {
-      if (el && Math.abs(el.scrollTop - popover.anchor) > 80) setPopover(null);
-    };
-    document.addEventListener("selectionchange", onSelectionChange);
-    el?.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      document.removeEventListener("selectionchange", onSelectionChange);
-      el?.removeEventListener("scroll", onScroll);
-    };
-  }, [popover, scrollRef]);
-
   function onMouseUp() {
     setTimeout(() => {
       const selection = window.getSelection();
       if (!selection?.toString().trim() || !selection.rangeCount)
         return setPopover(null);
       const range = selection.getRangeAt(0);
-      const node = range.commonAncestorContainer;
-      const el =
-        node.nodeType === Node.TEXT_NODE
-          ? node.parentElement
-          : (node as Element);
-      if (!el?.closest('[data-role="assistant"]')) return setPopover(null);
-      const rect = range.getBoundingClientRect();
+      // Focusing the comment input can clear the browser selection.
+      const rect = range.getClientRects()[0];
+      if (!rect || !rootRef.current?.contains(range.commonAncestorContainer))
+        return;
+      const text = rangeToMarkdown(range);
+      if (!text) return;
+      const start = range.startContainer;
+      const prose = (
+        start instanceof Element ? start : start.parentElement
+      )?.closest(".chat-prose");
+      if (
+        !prose?.closest('[data-role="assistant"]') ||
+        !prose.contains(range.endContainer)
+      )
+        return;
+      const before = document.createRange();
+      before.selectNodeContents(prose);
+      before.setEnd(range.startContainer, range.startOffset);
+      const after = document.createRange();
+      after.selectNodeContents(prose);
+      after.setStart(range.endContainer, range.endOffset);
+      const surrounding = JSON.stringify({
+        before: rangeToMarkdown(before).slice(-1800),
+        after: rangeToMarkdown(after).slice(0, 1800),
+      });
       setPopover({
-        x: rect.left + rect.width / 2,
-        y: rect.bottom,
-        anchor: scrollRef.current?.scrollTop ?? 0,
+        range: range.cloneRange(),
+        quote: { text, surrounding },
       });
     }, 0);
-  }
-
-  function reply() {
-    const selection = window.getSelection();
-    if (!selection?.rangeCount) return;
-    const range = selection.getRangeAt(0);
-    const text = rangeToMarkdown(range);
-    if (!text) return;
-    const start = range.startContainer;
-    const prose = (
-      start instanceof Element ? start : start.parentElement
-    )?.closest(".chat-prose");
-    if (!prose?.contains(range.endContainer)) return;
-    const before = document.createRange();
-    before.selectNodeContents(prose);
-    before.setEnd(range.startContainer, range.startOffset);
-    const after = document.createRange();
-    after.selectNodeContents(prose);
-    after.setStart(range.endContainer, range.endOffset);
-    const surrounding = JSON.stringify({
-      before: rangeToMarkdown(before).slice(-1800),
-      after: rangeToMarkdown(after).slice(0, 1800),
-    });
-    selection.removeAllRanges();
-    setPopover(null);
-    onReplyToSelection({ text, surrounding });
   }
 
   if (!mdReady) {
@@ -661,7 +636,12 @@ export function ChatMessages({
       </div>
       <CourseFilePreview file={preview} onClose={() => setPreview(null)} />
       {popover && (
-        <SelectionPopover x={popover.x} y={popover.y} onReply={reply} />
+        <SelectionPopover
+          range={popover.range}
+          onDismiss={() => setPopover(null)}
+          onAttach={() => onReplyToSelection(popover.quote)}
+          onComment={onComment}
+        />
       )}
     </>
   );
@@ -831,7 +811,7 @@ const MessageRow = memo(function MessageRow({
         data-role="user"
         className="group/message chat-row flex min-w-0 scroll-mt-20 flex-col items-end pt-2"
       >
-        <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-2 rounded-xl bg-primary/10 px-3 py-2 sm:max-w-[75%] dark:bg-secondary">
+        <div className="flex max-w-[85%] min-w-0 flex-col items-start gap-2 rounded-3xl bg-primary/12 px-4 py-2.5 text-chat-user-foreground sm:max-w-[75%] dark:bg-primary/20">
           {message.selectionContext && (
             <div className="line-clamp-3 border-l-2 border-foreground/30 pl-3 text-sm text-muted-foreground">
               "<SelectionQuote text={message.selectionContext} />"
@@ -861,7 +841,7 @@ const MessageRow = memo(function MessageRow({
   return (
     <div
       data-role="assistant"
-      className="group/message chat-row w-full min-w-0 overflow-hidden pt-2 pb-4"
+      className="group/message chat-row w-full min-w-0 pt-2 pb-4"
     >
       {showStatus && (
         <div
@@ -906,7 +886,7 @@ const MessageRow = memo(function MessageRow({
                 page: match[2] ? Number(match[2]) : undefined,
               });
           }}
-          className="chat-prose prose prose-sm w-full max-w-none min-w-0 text-[0.9375rem] dark:prose-invert prose-li:marker:text-foreground"
+          className="chat-prose prose w-full max-w-none min-w-0 overflow-x-clip dark:prose-invert prose-li:marker:text-foreground [.exam-chat_&]:prose-sm"
         >
           <MarkdownBlocks
             content={message.content}
@@ -947,6 +927,11 @@ const MessageRow = memo(function MessageRow({
             ),
           )}
         </div>
+      )}
+      {isLast && message.content && !isStreaming && (
+        <p className="mt-4 text-xs text-subtle">
+          AI kan göra misstag. Dubbellkolla alltid alla svar
+        </p>
       )}
     </div>
   );
@@ -1032,7 +1017,7 @@ function CollapsibleUserText({ text }: { text: string }) {
       <p
         ref={textRef}
         className={cn(
-          "overflow-hidden text-sm leading-relaxed whitespace-pre-wrap text-inherit sm:text-[0.9375rem]",
+          "overflow-hidden text-base leading-relaxed whitespace-pre-wrap text-inherit [.exam-chat_&]:text-[0.9375rem]",
           // Collapse after 6 rendered rows.
           !expanded && "line-clamp-6",
         )}
