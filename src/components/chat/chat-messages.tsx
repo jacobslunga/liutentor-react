@@ -55,6 +55,11 @@ import {
 } from "@/stores/chat";
 import { SelectionPopover } from "./selection-popover";
 import { SelectionQuote } from "./selection-quote";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/shared/router-link";
 
@@ -901,32 +906,7 @@ const MessageRow = memo(function MessageRow({
         </div>
       )}
       {!!message.sources?.length && (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {message.sources.map((source, index) =>
-            source.type === "file" ? (
-              <FileSourceChip
-                onPreview={onPreview}
-                number={index + 1}
-                key={source.fileId}
-                source={source}
-              />
-            ) : (
-              <ButtonLink
-                variant="outline"
-                key={source.url}
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={source.title}
-                size="sm"
-                className="max-w-56"
-              >
-                <GlobeIcon /> [{index + 1}]
-                <span className="truncate">{sourceLabel(source)}</span>
-              </ButtonLink>
-            ),
-          )}
-        </div>
+        <MessageSources sources={message.sources} onPreview={onPreview} />
       )}
       {isLast && message.content && !isStreaming && (
         <p className="mt-4 text-xs text-subtle">
@@ -937,32 +917,146 @@ const MessageRow = memo(function MessageRow({
   );
 });
 
-function FileSourceChip({
-  source,
-  number,
+function MessageSources({
+  sources,
   onPreview,
 }: {
+  sources: MessageSource[];
   onPreview: (file: PreviewFile) => void;
-  number: number;
-  source: Extract<MessageSource, { type: "file" }>;
 }) {
+  const [mode, setMode] = useState<"hover" | "click" | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const restoreFocus = useRef(false);
+  const cancelClose = () => window.clearTimeout(timer.current);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  function scheduleClose() {
+    cancelClose();
+    timer.current = window.setTimeout(() => {
+      setMode((current) => (current === "hover" ? null : current));
+    }, 180);
+  }
+
+  const grouped = sources.length > 1;
+  function renderSource(source: MessageSource, index: number) {
+    const file = source.type === "file";
+    const label = file ? source.title : sourceLabel(source);
+    const props = {
+      variant: grouped ? ("ghost" as const) : ("outline" as const),
+      size: "sm" as const,
+      className: grouped
+        ? "w-full h-auto min-h-10 justify-start rounded-md gap-2 px-2 py-2 text-left whitespace-normal"
+        : "max-w-56",
+      title: source.title,
+      children: (
+        <>
+          {file ? <FileTextIcon /> : <GlobeIcon />}
+          <span className="tabular-nums">[{index + 1}]</span>
+          <span className={grouped ? "min-w-0 wrap-anywhere" : "truncate"}>
+            {grouped && source.title ? source.title : label}
+          </span>
+        </>
+      ),
+    };
+    return file ? (
+      <Button
+        key={source.fileId}
+        {...props}
+        onClick={() => {
+          setMode(null);
+          onPreview({
+            title: source.title,
+            id: source.fileId,
+            column: "openai_file_id",
+          });
+        }}
+      />
+    ) : (
+      <ButtonLink
+        key={source.url}
+        {...props}
+        href={source.url}
+        target="_blank"
+        rel="noopener noreferrer"
+      />
+    );
+  }
+
+  if (!grouped)
+    return <div className="mt-2 flex">{sources.map(renderSource)}</div>;
+
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      className="max-w-56"
-      title={source.title}
-      onClick={() =>
-        onPreview({
-          title: source.title,
-          id: source.fileId,
-          column: "openai_file_id",
-        })
-      }
+    <Popover
+      open={mode !== null}
+      onOpenChange={(open) => {
+        cancelClose();
+        setMode(open ? "click" : null);
+      }}
     >
-      <FileTextIcon />[{number}]{" "}
-      <span className="truncate">{source.title}</span>
-    </Button>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-2 h-8 gap-2 pl-1.5"
+          onPointerEnter={(event) => {
+            cancelClose();
+            if (event.pointerType === "mouse")
+              setMode((current) => current ?? "hover");
+          }}
+          onPointerLeave={scheduleClose}
+          onClick={(event) => {
+            if (mode === "hover") {
+              event.preventDefault();
+              setMode("click");
+            }
+          }}
+        >
+          <span aria-hidden className="flex -space-x-1.5">
+            {sources.slice(0, 3).map((source, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "grid size-5 place-items-center rounded-full ring-2 ring-background",
+                  [
+                    "bg-secondary text-secondary-foreground",
+                    "bg-muted text-muted-foreground",
+                    "bg-primary text-primary-foreground",
+                  ][index],
+                )}
+              >
+                {source.type === "file" ? (
+                  <FileTextIcon className="size-3" />
+                ) : (
+                  <GlobeIcon className="size-3" />
+                )}
+              </span>
+            ))}
+          </span>
+          {sources.length} källor
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        side="top"
+        collisionPadding={12}
+        aria-label="Källor"
+        className="max-h-[min(22rem,var(--radix-popover-content-available-height))] w-80 max-w-[calc(100vw-1.5rem)] gap-0 overflow-y-auto overscroll-contain p-1.5"
+        onPointerEnter={cancelClose}
+        onPointerLeave={scheduleClose}
+        onOpenAutoFocus={(event) => {
+          restoreFocus.current = mode === "click";
+          if (!restoreFocus.current) event.preventDefault();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!restoreFocus.current) event.preventDefault();
+        }}
+        onFocusCapture={() => {
+          restoreFocus.current = true;
+          setMode("click");
+        }}
+      >
+        {sources.map(renderSource)}
+      </PopoverContent>
+    </Popover>
   );
 }
 
