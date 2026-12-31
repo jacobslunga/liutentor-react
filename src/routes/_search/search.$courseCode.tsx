@@ -1,17 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { CaretDownIcon, CircleNotchIcon, TrayIcon } from "@/components/icons";
-import { lazy, Suspense, useEffect, useMemo } from "react";
+import {
+  CaretDownIcon,
+  CircleNotchIcon,
+  ShuffleIcon,
+  TrayIcon,
+} from "@/components/icons";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { CourseExamsTable } from "@/components/course/course-exams-table";
 import { CourseStatsPanel } from "@/components/course/course-stats-panel";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { HeaderCourseSearch } from "@/components/search/course-search";
 import { ExamUploadForm } from "@/components/upload/exam-upload-form";
+import { getExamPrefix } from "@/lib/exams";
 import { computeCourseStats, passRateClass } from "@/lib/course-stats";
 import { cn } from "@/lib/utils";
 import { useSeo } from "@/hooks/use-seo";
 import { courseExamsQuery } from "@/queries/exams";
 import {
+  sortExams,
   useExamSortPreference,
   type ExamSortBy,
   type ExamSortDirection,
@@ -147,7 +154,7 @@ function CoursePage() {
           <CircleNotchIcon className="size-6 animate-spin text-muted-foreground" />
         </div>
       ) : data ? (
-        <CourseContent courseCode={courseCode} course={data} />
+        <CourseContent key={courseCode} courseCode={courseCode} course={data} />
       ) : (
         <NoExams courseCode={courseCode} />
       )}
@@ -201,6 +208,37 @@ function CourseContent({
     });
   }
 
+  const [activeFilters, setActiveFilters] = useState(() => new Set<string>());
+  const prefixes = useMemo(
+    () => [...new Set(exams.map(getExamPrefix).filter(Boolean))],
+    [exams],
+  );
+
+  const visibleExams = useMemo(() => {
+    const sorted = sortExams(exams, sort.sortBy, sort.sortDirection);
+    return activeFilters.size
+      ? sorted.filter((e) => activeFilters.has(getExamPrefix(e)))
+      : sorted;
+  }, [exams, sort.sortBy, sort.sortDirection, activeFilters]);
+
+  function toggleFilter(prefix: string) {
+    setActiveFilters((current) => {
+      const next = new Set(current);
+      if (next.has(prefix)) next.delete(prefix);
+      else next.add(prefix);
+      return next;
+    });
+  }
+
+  function openRandomExam() {
+    const exam = visibleExams[Math.floor(Math.random() * visibleExams.length)];
+    if (!exam) return;
+    void navigate({
+      to: "/search/$courseCode/$examId",
+      params: { courseCode, examId: String(exam.id) },
+    });
+  }
+
   return (
     <div className="flex w-full flex-col">
       <header className="flex flex-col gap-2">
@@ -249,15 +287,28 @@ function CourseContent({
             <TabsTrigger value="stats">Statistik</TabsTrigger>
             <TabsTrigger value="quiz">Quiz</TabsTrigger>
           </TabsList>
-          {activeTab === "exams" && <SortMenu {...sort} />}
+          {activeTab === "exams" && (
+            <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
+              <Button
+                variant="secondary"
+                disabled={!visibleExams.length}
+                onClick={openRandomExam}
+              >
+                <ShuffleIcon />
+                Slumpa tenta
+              </Button>
+              <SortMenu {...sort} />
+            </div>
+          )}
         </div>
 
         <TabsContent value="exams">
           <CourseExamsTable
             courseCode={courseCode}
-            exams={exams}
-            sortBy={sort.sortBy}
-            sortDirection={sort.sortDirection}
+            visibleExams={visibleExams}
+            prefixes={prefixes}
+            activeFilters={activeFilters}
+            onToggleFilter={toggleFilter}
           />
         </TabsContent>
         <TabsContent value="stats">

@@ -164,7 +164,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  max-height: 28rem;
+  max-height: 36rem;
 }
 
 .chat-prose .code-header {
@@ -234,7 +234,8 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
+  font-size: 0.8125em;
   line-height: 1.6;
   background-color: transparent !important;
 }

@@ -652,7 +652,34 @@ export function ChatMessages({
   );
 }
 
-// Markdown replaces a block's DOM on every delta. Keep the arrival times
+// Keep the scroll container and wrap controls mounted as a fence grows.
+function updateMarkdownBlock(root: HTMLDivElement, html: string) {
+  const block = root.firstElementChild;
+  if (block?.matches(".code-block") && root.childElementCount === 1) {
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const next = template.content.firstElementChild;
+    const pre = block.querySelector("pre");
+    const nextPre = next?.querySelector("pre");
+    if (
+      template.content.childElementCount === 1 &&
+      next?.matches(".code-block") &&
+      block.querySelector(".code-lang")?.textContent ===
+        next.querySelector(".code-lang")?.textContent &&
+      pre &&
+      nextPre &&
+      pre.className === nextPre.className
+    ) {
+      pre.replaceChildren(...nextPre.childNodes);
+      return;
+    }
+    root.replaceChildren(template.content);
+    return;
+  }
+  root.innerHTML = html;
+}
+
+// Markdown replaces a block's text on every delta. Keep the arrival times
 // of recent text so a later delta doesn't restart its fade.
 const MarkdownBlock = memo(function MarkdownBlock({
   html,
@@ -665,6 +692,9 @@ const MarkdownBlock = memo(function MarkdownBlock({
   const recent = useRef<{ start: number; time: number }[]>([]);
   const previous = useRef(0);
   const mathTimes = useRef<number[]>([]);
+  useLayoutEffect(() => {
+    if (root.current) updateMarkdownBlock(root.current, html);
+  }, [html]);
   useLayoutEffect(() => {
     const node = root.current;
     if (
@@ -720,13 +750,7 @@ const MarkdownBlock = memo(function MarkdownBlock({
       offset = end;
     }
   }, [html, streaming]);
-  return (
-    <div
-      ref={root}
-      className="contents"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
+  return <div ref={root} className="contents" />;
 });
 
 type CitationSource =

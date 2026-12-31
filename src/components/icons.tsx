@@ -10,6 +10,7 @@ import {
   IconArrowDown,
   IconArrowLeft,
   IconArrowRight,
+  IconArrowsShuffle,
   IconArrowUp,
   IconArrowUpRight,
   IconBook,
@@ -85,6 +86,7 @@ export const ArrowDownIcon = createIcon(IconArrowDown);
 export const ArrowElbowDownLeftIcon = createIcon(IconCornerDownLeft);
 export const ArrowLeftIcon = createIcon(IconArrowLeft);
 export const ArrowRightIcon = createIcon(IconArrowRight);
+export const ShuffleIcon = createIcon(IconArrowsShuffle);
 export const ArrowUpIcon = createIcon(IconArrowUp);
 export const ArrowUpRightIcon = createIcon(IconArrowUpRight);
 export const ArrowsClockwiseIcon = createIcon(IconRefresh);

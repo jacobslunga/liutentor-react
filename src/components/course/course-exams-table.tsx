@@ -1,16 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { CheckIcon, MinusIcon } from "@/components/icons";
-import { memo, useCallback, useMemo, useState } from "react";
+import { memo, useCallback, useState } from "react";
 import { ExamDownloadMenu } from "./exam-download-menu";
-import { getExamPrefix } from "@/lib/exams";
 import { cn } from "@/lib/utils";
 import { examDetailQuery } from "@/queries/exams";
-import {
-  sortExams,
-  type ExamSortBy,
-  type ExamSortDirection,
-} from "@/stores/exam-sort";
 import type { Exam } from "@/types/exam";
 import { ExamStatsDialog } from "./exam-stats-dialog";
 import { Button } from "@/components/ui/button";
@@ -20,21 +14,22 @@ const GRID_COLS =
 
 interface CourseExamsTableProps {
   courseCode: string;
-  exams: Exam[];
-  sortBy: ExamSortBy;
-  sortDirection: ExamSortDirection;
+  visibleExams: Exam[];
+  prefixes: string[];
+  activeFilters: ReadonlySet<string>;
+  onToggleFilter: (prefix: string) => void;
 }
 
 export function CourseExamsTable({
   courseCode,
-  exams,
-  sortBy,
-  sortDirection,
+  visibleExams,
+  prefixes,
+  activeFilters,
+  onToggleFilter,
 }: CourseExamsTableProps) {
   const navigate = useNavigate();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
 
   const examTarget = useCallback(
     (examId: number) =>
@@ -56,18 +51,6 @@ export function CourseExamsTable({
     [router, queryClient, examTarget],
   );
 
-  const prefixes = useMemo(
-    () => [...new Set(exams.map(getExamPrefix).filter(Boolean))],
-    [exams],
-  );
-
-  const visibleExams = useMemo(() => {
-    const sorted = sortExams(exams, sortBy, sortDirection);
-    return activeFilters.size
-      ? sorted.filter((e) => activeFilters.has(getExamPrefix(e)))
-      : sorted;
-  }, [exams, sortBy, sortDirection, activeFilters]);
-
   const [selection, setSelection] = useState<Set<number> | null>(null);
   const selected = visibleExams.filter((exam) => selection?.has(exam.id));
   const allSelected = selected.length === visibleExams.length;
@@ -80,16 +63,6 @@ export function CourseExamsTable({
       return next;
     });
   }, []);
-
-  function toggleFilter(prefix: string) {
-    setSelection(null);
-    setActiveFilters((current) => {
-      const next = new Set(current);
-      if (next.has(prefix)) next.delete(prefix);
-      else next.add(prefix);
-      return next;
-    });
-  }
 
   return (
     <div
@@ -106,7 +79,10 @@ export function CourseExamsTable({
               key={prefix}
               size="sm"
               variant={activeFilters.has(prefix) ? "default" : "outline"}
-              onClick={() => toggleFilter(prefix)}
+              onClick={() => {
+                setSelection(null);
+                onToggleFilter(prefix);
+              }}
             >
               {prefix}
             </Button>
