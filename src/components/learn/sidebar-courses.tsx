@@ -7,13 +7,14 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import {
+  CaretRightIcon,
   DotsThreeIcon,
   FolderFilledIcon,
   PencilSimpleIcon,
   PlusIcon,
   TrashIcon,
 } from "@/components/icons";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
   createStudyCourse,
@@ -29,11 +30,6 @@ import { CourseNameDialog } from "./course-name-dialog";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/icon-button";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,6 +49,7 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
   );
   const activeId = routeCourseId ?? openChatCourseId;
 
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<StudyCourse | null>(null);
   const [pendingDelete, setPendingDelete] = useState<StudyCourse | null>(null);
@@ -159,12 +156,8 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
       ) : (
         <ul>
           {courses.map((course) => (
-            <CourseHoverList
-              key={course.id}
-              course={course}
-              onNavigate={onNavigate}
-            >
-              <li
+            <li key={course.id}>
+              <div
                 className={cn(
                   "group relative flex items-center rounded-md transition-colors",
                   course.id === activeId
@@ -172,10 +165,29 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                     : "hover:bg-hover",
                 )}
               >
+                <button
+                  type="button"
+                  aria-expanded={!!expanded[course.id]}
+                  aria-label={`Chattar i ${course.name}`}
+                  className="ml-1 grid size-6 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-hover hover:text-foreground"
+                  onClick={() =>
+                    setExpanded((prev) => ({
+                      ...prev,
+                      [course.id]: !prev[course.id],
+                    }))
+                  }
+                >
+                  <CaretRightIcon
+                    className={cn(
+                      "size-3.5 transition-transform",
+                      expanded[course.id] && "rotate-90",
+                    )}
+                  />
+                </button>
                 <Link
                   to="/chatt/kurs/$courseId"
                   params={{ courseId: course.id }}
-                  className="flex min-w-0 flex-1 items-center gap-2 py-2 pr-8 pl-2.5"
+                  className="flex min-w-0 flex-1 items-center gap-2 py-2 pr-8 pl-1"
                   onClick={onNavigate}
                 >
                   <FolderFilledIcon className="size-4 shrink-0 text-brand" />
@@ -209,8 +221,11 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
-              </li>
-            </CourseHoverList>
+              </div>
+              {expanded[course.id] && (
+                <CourseChatList course={course} onNavigate={onNavigate} />
+              )}
+            </li>
           ))}
         </ul>
       )}
@@ -245,46 +260,6 @@ export function SidebarCourses({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-function CourseHoverList({
-  course,
-  onNavigate,
-  children,
-}: {
-  course: StudyCourse;
-  onNavigate: () => void;
-  children: ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <HoverCard
-      open={open}
-      onOpenChange={setOpen}
-      openDelay={250}
-      closeDelay={150}
-    >
-      <HoverCardTrigger asChild>{children}</HoverCardTrigger>
-      <HoverCardContent
-        side="right"
-        align="start"
-        sideOffset={10}
-        collisionPadding={12}
-        className="z-50 flex max-h-[min(24rem,var(--radix-hover-card-content-available-height))] w-72 origin-(--radix-hover-card-content-transform-origin) flex-col overflow-hidden bg-popover text-popover-foreground ring-1 ring-foreground/10 duration-150 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-left-1"
-      >
-        {open && (
-          <CourseChatList
-            course={course}
-            onNavigate={() => {
-              setOpen(false);
-              onNavigate();
-            }}
-          />
-        )}
-      </HoverCardContent>
-    </HoverCard>
-  );
-}
-
 function CourseChatList({
   course,
   onNavigate,
@@ -297,57 +272,43 @@ function CourseChatList({
   });
 
   return (
-    <>
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2">
-        <p className="truncate text-sm font-medium">{course.name}</p>
-        <Link
-          to="/chatt/kurs/$courseId"
-          params={{ courseId: course.id }}
-          className="flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
-          onClick={onNavigate}
-        >
-          <PlusIcon className="size-3" />
-          Ny chatt
-        </Link>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1">
-        {isPending ? (
-          <p className="px-2 py-1.5 text-sm text-muted-foreground">
-            Hämtar chattar...
-          </p>
-        ) : isError ? (
-          <p className="px-2 py-1.5 text-sm text-destructive">
-            Kunde inte hämta chattar.
-          </p>
-        ) : !conversations.length ? (
-          <p className="px-2 py-1.5 text-sm text-muted-foreground">
-            Inga chattar i kursen än.
-          </p>
-        ) : (
-          <ul>
-            {conversations.map((chat) => (
-              <li key={chat.id}>
-                <Link
-                  to="/chatt/$conversationId"
-                  params={{ conversationId: chat.id }}
-                  className="flex items-baseline justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-hover"
-                  onClick={onNavigate}
-                >
-                  <span className="truncate text-sm font-medium">
-                    {chat.title}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted-foreground">
-                    {new Date(chat.createdAt).toLocaleDateString("sv-SE", {
-                      day: "numeric",
-                      month: "short",
-                    })}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
+    <div className="mr-1 ml-10 border-l pl-1">
+      {isPending ? (
+        <p className="px-2 py-1.5 text-sm text-muted-foreground">
+          Hämtar chattar...
+        </p>
+      ) : isError ? (
+        <p className="px-2 py-1.5 text-sm text-destructive">
+          Kunde inte hämta chattar.
+        </p>
+      ) : !conversations.length ? (
+        <p className="px-2 py-1.5 text-sm text-muted-foreground">
+          Inga chattar i kursen än.
+        </p>
+      ) : (
+        <ul>
+          {conversations.map((chat) => (
+            <li key={chat.id}>
+              <Link
+                to="/chatt/$conversationId"
+                params={{ conversationId: chat.id }}
+                className="block truncate rounded-md px-2 py-1.5 text-sm transition-colors"
+                activeProps={{
+                  className: "bg-selected hover:bg-selected-hover",
+                }}
+                inactiveProps={{
+                  className:
+                    "text-muted-foreground hover:bg-hover hover:text-foreground",
+                }}
+                title={chat.title}
+                onClick={onNavigate}
+              >
+                {chat.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
