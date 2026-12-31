@@ -73,6 +73,7 @@ export function loadMessages(id: string): Promise<Message[]> {
 }
 
 export interface LoadedConversation {
+  memoryDisabled?: boolean;
   title: string;
 
   courseId: string | null;

@@ -1,3 +1,5 @@
+import { useLearnMemory } from "@/queries/learn-memory";
+import { Button } from "@/components/ui/button";
 import type { ChatSelection } from "@/stores/chat";
 import { ChatComposerOverlay } from "@/components/chat/chat-composer-overlay";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -81,6 +83,8 @@ export function LearnChat({
         0,
       ) <= 20_000,
   );
+  const memory = useLearnMemory();
+  const memoryDisabled = useChatStore((s) => s.memoryDisabled);
   const currentId = useChatStore((s) => s.currentConversationId);
 
   const { selectedModelId, selectedEffort } = useSelectedModel();
@@ -180,6 +184,7 @@ export function LearnChat({
             : conversation.messages,
           currentConversationId: conversationId,
           currentCourseId: conversation.courseId,
+          memoryDisabled: conversation.memoryDisabled ?? false,
           currentConversationTitle: conversation.title,
           isConversationTitleReady: true,
 
@@ -451,6 +456,22 @@ export function LearnChat({
           {loadState === "ready" && <CourseCrumb courseId={courseId} />}
         </div>
 
+        {loadState === "ready" &&
+          (memoryDisabled || (memory.data && !hasMessages && !currentId)) && (
+            <Button
+              size="sm"
+              variant={memoryDisabled ? "secondary" : "ghost"}
+              className="absolute top-3 right-2 z-20 rounded-full text-xs"
+              aria-pressed={memoryDisabled}
+              title="Chatten sparas i historiken men använder eller sparar inga minnen."
+              disabled={hasMessages || !!currentId}
+              onClick={() =>
+                chatStore.setState({ memoryDisabled: !memoryDisabled })
+              }
+            >
+              Utan minne
+            </Button>
+          )}
         {body}
       </m.div>
     </div>

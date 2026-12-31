@@ -62,6 +62,7 @@ export interface ChatState {
   currentExamId: string | null;
   currentConversationId: string | null;
 
+  memoryDisabled: boolean;
   currentCourseId: string | null;
   currentConversationTitle: string | null;
   isConversationTitleReady: boolean;
@@ -109,6 +110,7 @@ export const createChatStore = () =>
     currentExamId: null,
     currentConversationId: null,
     currentCourseId: null,
+    memoryDisabled: false,
     currentConversationTitle: null,
     isConversationTitleReady: false,
     titleTypingStartedAt: null,
@@ -175,6 +177,7 @@ export const createChatStore = () =>
         currentExamId: null,
         currentConversationId: null,
         currentCourseId: null,
+        memoryDisabled: false,
         currentConversationTitle: null,
         isConversationTitleReady: false,
         titleTypingStartedAt: null,

@@ -1,3 +1,4 @@
+import { MemorySettings } from "./memory-settings";
 import { DialogPresence } from "@/components/shared/dialog-presence";
 import { MAX_ATTACHMENTS } from "@/lib/chat-attachments";
 import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/chat-limits";
@@ -169,6 +170,7 @@ function SettingsContent() {
               </Row>
             </Section>
 
+            <MemorySettings />
             <Section title="Historik">
               <Row
                 label="Senaste sökningar"

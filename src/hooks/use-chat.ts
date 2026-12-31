@@ -241,6 +241,9 @@ export function useChat(
             title,
             kind: currentTransport().kind,
             course_id: currentTransport().courseId ?? null,
+            ...(state.memoryDisabled && currentTransport().kind === "learn"
+              ? { memory_disabled: true }
+              : {}),
           })
           .select("id")
           .single();

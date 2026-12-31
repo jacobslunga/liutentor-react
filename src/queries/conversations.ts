@@ -152,17 +152,23 @@ export async function loadConversationMessages(
   });
 }
 
-export async function loadConversationInfo(
-  conversationId: string,
-): Promise<{ title: string; courseId: string | null } | null> {
+export async function loadConversationInfo(conversationId: string): Promise<{
+  title: string;
+  memoryDisabled: boolean;
+  courseId: string | null;
+} | null> {
   const { data, error } = await supabase
     .from("conversations")
-    .select("title, course_id")
+    .select("title, course_id, memory_disabled")
     .eq("id", conversationId)
     .maybeSingle();
   if (error) throw error;
   return data
-    ? { title: data.title || "Ny chatt", courseId: data.course_id ?? null }
+    ? {
+        title: data.title || "Ny chatt",
+        courseId: data.course_id ?? null,
+        memoryDisabled: data.memory_disabled,
+      }
     : null;
 }
 

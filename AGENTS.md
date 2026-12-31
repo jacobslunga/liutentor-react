@@ -73,6 +73,10 @@ course study material, and user accounts.
   chat and sent as `courseExams: true`. Keep it off for ordinary messages and
   selection shortcuts. The Hono backend caches exam outlines and supplies
   coverage, topic counts, and PDF sources across all chat providers.
+- Learn chat uses opt-in memory for signed-in users. Hono matches fixed topic
+  and explanation-style labels locally. Study topics stay within the same
+  course or standalone chats. Chats marked `memory_disabled` still save
+  history. Apply Hono migration `009_learn_memory.sql` before deployment.
 - Netlify hosts the built `dist/` directory. `netlify/functions/` contains upload,
   feedback, sitemap, and revalidation handlers; `netlify/edge-functions/seo.ts`
   handles initial-response SEO metadata.
