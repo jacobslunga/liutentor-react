@@ -15,7 +15,6 @@
         "@embedpdf/plugin-selection": "^2.15.1",
         "@embedpdf/plugin-viewport": "^2.15.1",
         "@embedpdf/plugin-zoom": "^2.15.1",
-        "@fontsource-variable/menbere": "^6.0.2",
         "@supabase/supabase-js": "^2.118.0",
         "@tabler/icons-react": "^3.62.0",
         "@tanstack/react-query": "^5.104.3",
@@ -169,8 +168,6 @@
     "@floating-ui/react-dom": ["@floating-ui/react-dom@2.1.9", "", { "dependencies": { "@floating-ui/dom": "^1.8.0" }, "peerDependencies": { "react": ">=16.8.0", "react-dom": ">=16.8.0" } }, "sha512-JDjEFGCpImxDCA7JJKviA0M9+RtmJdj0m/NVU5IMgBK+AmZouAQQ7/+2GLH0GXXY0YMw9oXPB8hKdbPYg5QLYg=="],
 
     "@floating-ui/utils": ["@floating-ui/utils@0.2.12", "", {}, "sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww=="],
-
-    "@fontsource-variable/menbere": ["@fontsource-variable/menbere@6.0.2", "", {}, "sha512-+ia8RQIAVy1JqS2jLiEfZvSev3KmASnZUu7xZIaSLM2+5hei28rKTGDrlqHATnxlAr/RNVozk4l6wH90cS82oA=="],
 
     "@hono/node-server": ["@hono/node-server@2.1.5", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q=="],
 

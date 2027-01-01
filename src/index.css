@@ -2,7 +2,6 @@
 @import "tw-animate-css";
 @import "./styles/app.css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/menbere/index.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant keyboard-focus (&:focus-visible:where([data-input-modality="keyboard"] *));
@@ -107,9 +106,7 @@
   --color-selection-border: var(--interaction-selection-border);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
-  --font-sans:
-    "Menbere Variable", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji";
+  --font-sans: system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
   --font-mono: "SF Mono", SFMono-Regular, ui-monospace, monospace;
   --font-logo: "GT Super Text", var(--font-sans);
   --text-2xs: 0.75rem;
@@ -222,24 +219,23 @@
   }
   html {
     @apply bg-background font-sans font-normal antialiased;
-    font-size: 93.75%;
     letter-spacing: 0;
   }
   /* Tailwind is rem-based, so raising the root size scales the whole UI
      (text, spacing, chat column width) on large monitors. */
   @media (min-width: 1536px) {
     html {
-      font-size: 100%;
+      font-size: 106.25%;
     }
   }
   @media (min-width: 1920px) {
     html {
-      font-size: 106.25%;
+      font-size: 112.5%;
     }
   }
   @media (min-width: 2560px) {
     html {
-      font-size: 118.75%;
+      font-size: 125%;
     }
   }
 }
