@@ -16,7 +16,6 @@ import { useSettingsStore } from "@/stores/settings";
 interface PdfPosition {
   y: number;
   x: number;
-  manualZoom?: number;
 }
 
 function takeReloadPosition(key: string): PdfPosition | null {
@@ -35,13 +34,8 @@ function takeReloadPosition(key: string): PdfPosition | null {
     )
       return null;
     const saved = JSON.parse(raw);
-    if (
-      Number.isFinite(saved?.y) &&
-      Number.isFinite(saved?.x) &&
-      (saved.manualZoom === undefined ||
-        (Number.isFinite(saved.manualZoom) && saved.manualZoom > 0))
-    )
-      return saved;
+    if (Number.isFinite(saved?.y) && Number.isFinite(saved?.x))
+      return { x: saved.x, y: saved.y };
   } catch {
     // Storage can be disabled or contain an older format.
   }
@@ -299,10 +293,6 @@ export function PdfZoomController({
             .scrollToPage({ pageNumber: initialPage, behavior: "instant" });
         } else if (positionKey) {
           const saved = takeReloadPosition(positionKey);
-          if (saved?.manualZoom) {
-            lastApplied.current = 0;
-            zoom.requestZoom(saved.manualZoom);
-          }
           view.scrollTo({
             x: saved?.x ?? 0,
             y: saved?.y ? gap + saved.y * zoom.getState().currentZoomLevel : 0,
@@ -315,22 +305,18 @@ export function PdfZoomController({
       });
     });
 
-    // Save in document units so reopening without the chat uses the same line.
+    // Keep the reading position in document units across zoom resets.
     function save() {
       if (!ready || !positionKey) return;
       const { scrollTop, scrollLeft, clientHeight } = view.getMetrics();
       if (!clientHeight) return;
-      const { zoomLevel, currentZoomLevel } = zoom.getState();
+      const { currentZoomLevel } = zoom.getState();
       const position: PdfPosition = {
         x: scrollLeft,
         y: Math.max(0, scrollTop - gap) / currentZoomLevel,
-        manualZoom:
-          typeof zoomLevel === "number" && zoomLevel !== lastApplied.current
-            ? currentZoomLevel
-            : (manualZoom.current ?? undefined),
       };
       try {
-        if (position.y || position.manualZoom)
+        if (position.y || position.x)
           sessionStorage.setItem(positionKey, JSON.stringify(position));
         else sessionStorage.removeItem(positionKey);
       } catch {
