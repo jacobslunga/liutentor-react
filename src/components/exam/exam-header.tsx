@@ -2,15 +2,15 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
   ChatIcon,
-  DotsThreeIcon,
   ExamIcon,
-  FileTextIcon,
-  FileZipIcon,
   GearIcon,
+  MoonIcon,
+  SunIcon,
 } from "@/components/icons";
+import { useTheme } from "next-themes";
 import { memo, useState } from "react";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
-import { downloadBoth, downloadFile } from "@/lib/download";
+import { PdfInvertButton } from "@/components/pdf/pdf-invert-button";
 import { useChatStore } from "@/stores/chat";
 
 import type { Exam } from "@/types/exam";
@@ -18,15 +18,6 @@ import { ExamPicker } from "./exam-picker";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { IconButton } from "@/components/shared/icon-button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 interface ExamHeaderProps {
   facitOpen: boolean;
@@ -34,7 +25,6 @@ interface ExamHeaderProps {
   exams: Exam[];
   examId: string;
   courseCode: string;
-  examPdfUrl: string;
   examDate: string;
   solutionPdfUrl: string | null;
 }
@@ -45,18 +35,17 @@ export const ExamHeader = memo(function ExamHeader({
   exams,
   examId,
   courseCode,
-  examPdfUrl,
   examDate,
   solutionPdfUrl,
 }: ExamHeaderProps) {
   const navigate = useNavigate();
 
   return (
-    <div className="flex h-10 w-full shrink-0 items-center justify-between border-b bg-background px-2 text-xs">
-      <div className="flex items-center gap-1.5">
+    <div className="flex h-11 w-full shrink-0 items-center justify-between border-b bg-background px-3 text-sm">
+      <div className="flex items-center gap-2">
         <IconButton
           variant="ghost"
-          size="icon-xs"
+          size="icon"
           aria-label="Tillbaka till kursen"
           onClick={() =>
             void navigate({ to: "/search/$courseCode", params: { courseCode } })
@@ -64,21 +53,21 @@ export const ExamHeader = memo(function ExamHeader({
         >
           <ArrowLeftIcon />
         </IconButton>
-        <span className="font-medium">{courseCode}</span>
+        <span className="font-semibold">{courseCode}</span>
         <span className="text-muted-foreground">/</span>
         <ExamPicker
           exams={exams}
           examId={examId}
           courseCode={courseCode}
-          triggerSize="xs"
+          triggerSize="sm"
         >
           <span>{examDate}</span>
         </ExamPicker>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         <Button
-          size="xs"
+          size="sm"
           variant="ghost"
           className="aria-pressed:bg-selected aria-pressed:hover:bg-selected-hover"
           aria-pressed={facitOpen}
@@ -86,19 +75,14 @@ export const ExamHeader = memo(function ExamHeader({
           disabled={!solutionPdfUrl}
           onClick={onToggleFacit}
         >
-          <ExamIcon />
+          <ExamIcon className="size-4" />
           Facit
           <Kbd aria-hidden className="border">
             E
           </Kbd>
         </Button>
         <ChatToggle />
-        <HeaderActions
-          courseCode={courseCode}
-          examDate={examDate}
-          examPdfUrl={examPdfUrl}
-          solutionPdfUrl={solutionPdfUrl}
-        />
+        <HeaderActions />
       </div>
     </div>
   );
@@ -110,14 +94,14 @@ function ChatToggle() {
 
   return (
     <Button
-      size="xs"
+      size="sm"
       variant="ghost"
       className="aria-pressed:bg-selected aria-pressed:hover:bg-selected-hover"
       aria-pressed={isOpen}
       aria-keyshortcuts="C"
       onClick={toggle}
     >
-      <ChatIcon />
+      <ChatIcon className="size-4" />
       Chatt
       <Kbd aria-hidden className="border">
         C
@@ -126,73 +110,30 @@ function ChatToggle() {
   );
 }
 
-function HeaderActions({
-  courseCode,
-  examDate,
-  examPdfUrl,
-  solutionPdfUrl,
-}: {
-  courseCode: string;
-  examDate: string;
-  examPdfUrl: string;
-  solutionPdfUrl: string | null;
-}) {
+function HeaderActions() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <>
+      <PdfInvertButton />
+      <IconButton
+        size="icon"
+        aria-label={dark ? "Byt till ljust tema" : "Byt till mörkt tema"}
+        onClick={() => setTheme(dark ? "light" : "dark")}
+      >
+        {dark ? <SunIcon /> : <MoonIcon />}
+      </IconButton>
+      <IconButton
+        size="icon"
+        aria-label="Inställningar"
+        aria-haspopup="dialog"
+        onClick={() => setSettingsOpen(true)}
+      >
+        <GearIcon />
+      </IconButton>
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-xs" aria-label="Fler alternativ">
-            <DotsThreeIcon />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuItem onSelect={() => setSettingsOpen(true)}>
-            <GearIcon />
-            Inställningar
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuLabel>Ladda ned</DropdownMenuLabel>
-          <DropdownMenuItem
-            onSelect={() =>
-              void downloadFile(
-                examPdfUrl,
-                `${courseCode}_${examDate}_EXAM.pdf`,
-              )
-            }
-          >
-            <FileTextIcon />
-            Tenta
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!solutionPdfUrl}
-            onSelect={() =>
-              solutionPdfUrl &&
-              void downloadFile(
-                solutionPdfUrl,
-                `${courseCode}_${examDate}_SOLUTION.pdf`,
-              )
-            }
-          >
-            <ExamIcon />
-            Facit
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={!solutionPdfUrl}
-            onSelect={() =>
-              solutionPdfUrl &&
-              downloadBoth(courseCode, examDate, examPdfUrl, solutionPdfUrl)
-            }
-          >
-            <FileZipIcon />
-            Tenta och facit
-            <DropdownMenuShortcut>.zip</DropdownMenuShortcut>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
     </>
   );
 }

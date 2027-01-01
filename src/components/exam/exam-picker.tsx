@@ -7,6 +7,12 @@ import {
   CheckIcon,
 } from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { getExamPrefix } from "@/lib/exams";
 import { cn } from "@/lib/utils";
 import { sortExams, useExamSortPreference } from "@/stores/exam-sort";
@@ -79,33 +85,57 @@ export function ExamPicker({
 
   const DirectionIcon = sortDirection === "desc" ? ArrowDownIcon : ArrowUpIcon;
 
+  async function copyExamLink() {
+    try {
+      await navigator.clipboard.writeText(location.origin + location.pathname);
+      toast.success("Länken till tentan har kopierats");
+    } catch {
+      toast.error("Kunde inte kopiera länken");
+    }
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button variant="outline" size={triggerSize} aria-label="Byt tenta">
-          {children}
-          <CaretDownIcon
-            className={cn(
-              "text-muted-foreground transition-transform duration-200",
-              open && "rotate-180",
-            )}
-          />
-        </Button>
-      </PopoverTrigger>
+      <div role="group" aria-label="Tenta" className="inline-flex items-center">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="secondary"
+              size={triggerSize}
+              className="rounded-r-none border-r-0 tabular-nums focus-visible:z-10"
+              onClick={copyExamLink}
+            >
+              {children}
+              <span className="sr-only">Kopiera länk till tentan</span>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Kopiera länk till tentan</TooltipContent>
+        </Tooltip>
+        <PopoverTrigger asChild>
+          <Button
+            variant="secondary"
+            size={triggerSize}
+            className="relative rounded-l-none border-l-0 px-2 transition-none before:absolute before:inset-y-1 before:left-0 before:w-px before:bg-input"
+            aria-label="Byt tenta"
+          >
+            <CaretDownIcon />
+          </Button>
+        </PopoverTrigger>
+      </div>
       <PopoverContent
         align={align}
-        className="w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0"
+        aria-label="Byt tenta"
+        className="w-max max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-lg border bg-popover p-0 shadow-lg ring-0 dark:bg-card"
       >
         <div className="flex items-center justify-between border-b py-1.5 pr-2 pl-3">
-          <span className="text-xs font-medium">
-            Tentor{" "}
-            <span className="ml-1 text-muted-foreground">{sorted.length}</span>
+          <span className="text-sm text-muted-foreground">
+            Tentor ({sorted.length})
           </span>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                size="xs"
+                size="sm"
                 className="text-muted-foreground"
                 aria-label="Sortera tentor"
               >
@@ -113,7 +143,10 @@ export function ExamPicker({
                 {sortBy === "date" ? "Datum" : "Godkänd"}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-48">
+            <DropdownMenuContent
+              align="end"
+              className="min-w-48 animate-none! rounded-lg border ring-0"
+            >
               <DropdownMenuLabel>Sortera efter</DropdownMenuLabel>
               <DropdownMenuRadioGroup
                 value={sortBy}
@@ -147,9 +180,9 @@ export function ExamPicker({
 
         <div
           ref={listRef}
-          className="max-h-[min(20rem,60dvh)] overflow-y-auto overscroll-contain"
+          className="max-h-[min(60dvh,var(--radix-popover-content-available-height)-3rem)] [scrollbar-width:none] overflow-y-auto overscroll-contain [&::-webkit-scrollbar]:hidden"
         >
-          <div className="p-1">
+          <div className="grid grid-cols-[max-content_max-content_1fr_max-content_max-content] gap-x-4 p-1">
             {sorted.map((exam) => {
               const current = String(exam.id) === examId;
               return (
@@ -158,16 +191,13 @@ export function ExamPicker({
                   type="button"
                   data-current={current}
                   aria-current={current ? "page" : undefined}
-                  className={cn(
-                    "grid h-9 w-full grid-cols-[1rem_5.5rem_1fr_1rem_3.5rem] items-center gap-2 rounded-lg px-2 text-left text-xs tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    current
-                      ? "bg-selected hover:bg-selected-hover focus-visible:bg-selected-hover"
-                      : "hover:bg-hover focus-visible:bg-hover",
-                  )}
+                  className="col-span-full grid grid-cols-subgrid items-center rounded-md px-2 py-2 text-left text-sm whitespace-nowrap tabular-nums outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => pick(exam)}
                 >
-                  {current && <CheckIcon className="size-4 text-primary" />}
-                  <span className="col-start-2 text-sm font-medium">
+                  {current && <CheckIcon className="size-4" />}
+                  <span
+                    className={cn("col-start-2", current && "font-semibold")}
+                  >
                     {exam.exam_date}
                   </span>
                   <span className="truncate text-muted-foreground">

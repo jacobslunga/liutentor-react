@@ -23,6 +23,7 @@ import { useContext, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ResetZoomContext, useLiveZoomScale } from "./pdf-zoom-context";
 import { IconButton } from "@/components/shared/icon-button";
+import { PdfInvertButton } from "./pdf-invert-button";
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 10;
@@ -78,10 +79,10 @@ export function PdfPageControls({
         role="group"
         aria-label="PDF-verktyg"
         className={cn(
-          "flex items-center justify-between gap-1 text-xs tabular-nums @lg:grid @lg:grid-cols-[1fr_auto_1fr]",
+          "flex items-center justify-between gap-1 tabular-nums @lg:grid @lg:grid-cols-[1fr_auto_1fr]",
           isMobile
-            ? "h-12 px-1 min-[360px]:px-2 [&_button]:h-9 [&_button]:min-w-8 min-[360px]:[&_button]:min-w-9 [&_svg]:size-4"
-            : "h-9 px-2",
+            ? "h-12 px-1 text-xs min-[360px]:px-2 [&_button]:h-9 [&_button]:min-w-8 min-[360px]:[&_button]:min-w-9 [&_svg]:size-4"
+            : "h-10 px-2 text-sm @max-lg:[&_button]:w-6 @lg:[&_button]:size-8",
         )}
       >
         <div className="flex items-center gap-0.5">
@@ -110,7 +111,7 @@ export function PdfPageControls({
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  size={isMobile ? "xs" : "icon-xs"}
+                  size={isMobile ? "xs" : "icon-sm"}
                   className={isMobile ? "px-1 text-sm" : undefined}
                   aria-label="Välj zoomnivå"
                 >
@@ -155,6 +156,7 @@ export function PdfPageControls({
           </IconButton>
         </div>
         <div className="flex items-center justify-end">
+          {isMobile && <PdfInvertButton />}
           <IconButton
             variant="ghost"
             size="icon-sm"
@@ -214,7 +216,7 @@ function ZoomInput({
       type="text"
       inputMode="numeric"
       aria-label="Zoomnivå i procent"
-      className="w-11 rounded-md bg-transparent py-1 text-center text-xs tabular-nums transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground focus:outline-none"
+      className="w-12 rounded-md bg-transparent py-1 text-center tabular-nums transition-colors hover:bg-muted hover:text-foreground focus:bg-muted focus:text-foreground focus:outline-none @lg:w-14"
       onFocus={() => {
         setDraft(String(Math.round(currentZoom * 100)));
         requestAnimationFrame(() => inputRef.current?.select());
@@ -261,7 +263,7 @@ function PageNavigation({ documentId }: { documentId: string }) {
       <input
         aria-label="Sidnummer"
         inputMode="numeric"
-        className="h-8 w-8 rounded border bg-background text-center text-base lg:h-6 lg:w-9 lg:text-xs"
+        className="h-8 w-8 rounded border bg-background text-center text-base lg:h-7 lg:w-9 lg:text-sm"
         value={draft ?? currentPage}
         onChange={(e) => setDraft(e.target.value)}
         onFocus={(e) => e.target.select()}
@@ -279,7 +281,7 @@ function PageNavigation({ documentId }: { documentId: string }) {
           }
         }}
       />
-      <span className="mx-1 whitespace-nowrap text-muted-foreground">
+      <span className="mx-1 whitespace-nowrap text-muted-foreground lg:@max-sm:sr-only">
         av {totalPages}
       </span>
       <IconButton

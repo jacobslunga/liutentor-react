@@ -28,6 +28,7 @@ import {
   IconDeviceDesktop,
   IconDots,
   IconDownload,
+  IconDropletHalf2,
   IconEdit,
   IconEye,
   IconEyeOff,
@@ -112,6 +113,7 @@ export const CursorIcon = createIcon(IconPointer);
 export const DotsSixVerticalIcon = createIcon(IconGripVertical);
 export const DotsThreeIcon = createIcon(IconDots);
 export const DownloadSimpleIcon = createIcon(IconDownload);
+export const DropletIcon = createIcon(IconDropletHalf2);
 export const EnvelopeIcon = createIcon(IconMail);
 export const ExamIcon = createIcon(IconClipboardText);
 export const EyeIcon = createIcon(IconEye);

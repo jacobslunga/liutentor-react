@@ -216,7 +216,6 @@ export function DesktopExamView({
         exams={exams}
         examId={examId}
         courseCode={courseCode}
-        examPdfUrl={examPdfUrl}
         examDate={examDate}
         solutionPdfUrl={solutionPdfUrl}
         facitOpen={facitOpen}

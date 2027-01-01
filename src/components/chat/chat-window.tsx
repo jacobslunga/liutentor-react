@@ -303,7 +303,7 @@ export default function ChatWindow({
         <div
           className={cn(
             "pointer-events-none relative isolate flex items-center justify-between gap-2 px-3",
-            mobile ? "h-12" : "h-9",
+            mobile ? "h-12" : "h-10",
           )}
         >
           <div className="flex min-w-0 items-center gap-1">
