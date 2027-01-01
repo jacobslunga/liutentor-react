@@ -293,8 +293,19 @@ export default function ChatWindow({
     >
       {isOverDrop && <ChatDropOverlay />}
 
-      <div className="viewer-header pointer-events-none absolute inset-x-0 top-0 z-20">
-        <div className="pointer-events-none relative isolate flex h-12 items-center justify-between gap-2 px-3">
+      <div
+        className={
+          mobile
+            ? "viewer-header pointer-events-none absolute inset-x-0 top-0 z-20"
+            : "shrink-0 border-b bg-muted/60 dark:bg-muted"
+        }
+      >
+        <div
+          className={cn(
+            "pointer-events-none relative isolate flex items-center justify-between gap-2 px-3",
+            mobile ? "h-12" : "h-9",
+          )}
+        >
           <div className="flex min-w-0 items-center gap-1">
             {mobile ? (
               <p className="truncate text-sm font-normal">
@@ -347,9 +358,8 @@ export default function ChatWindow({
         {hasMessages ? (
           <ChatMessages
             ref={transcriptRef}
-            keepRowsMounted
             scrollRef={scrollRef}
-            className="pt-20"
+            className={mobile ? "pt-20" : "pt-6"}
             onReplyToSelection={setSelection}
             onComment={(comment) => inputRef.current?.appendComment(comment)}
             onScrollDistanceChange={updateScrollDistance}

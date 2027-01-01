@@ -33,34 +33,41 @@ import {
 } from "@embedpdf/plugin-zoom/react";
 import { CircleNotchIcon } from "@/components/icons";
 import {
+  Activity,
   memo,
   useCallback,
   useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
   useMemo,
   useState,
-  type ReactNode,
 } from "react";
 import { useLatest } from "@/hooks/use-latest";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { usePageLoadingTask } from "@/stores/page-loading";
 import { PdfCopyShortcut } from "./pdf-copy-shortcut";
-import { PdfPageControls, PdfZoomControls } from "./pdf-page-controls";
-import { MAX_EXAM_ONLY_PAGE_WIDTH } from "./pdf-panel-transition";
+import { PdfPageControls } from "./pdf-page-controls";
+import {
+  MAX_EXAM_ONLY_PAGE_WIDTH,
+  previewPdfResize,
+} from "./pdf-panel-transition";
 import { PdfScrollbars } from "./pdf-scrollbars";
 import { PdfSelectionMenu } from "./pdf-selection-menu";
 import { PdfWheelZoom } from "./pdf-wheel-zoom";
 import { createLiveZoomStore, LiveZoomContext } from "./pdf-zoom-context";
 import { PdfZoomController } from "./pdf-zoom-controller";
-import { PdfPageSidebar } from "./pdf-page-sidebar";
+import { PdfPageSidebar, PageThumbnails } from "./pdf-page-sidebar";
 import "./pdf.css";
 
-export type PdfLayoutMode = "exam-only" | "exam-with-facit" | "default";
+import { useSettingsStore } from "@/stores/settings";
+import { downloadFile } from "@/lib/download";
 
 export type PdfRendererProps = PdfSource & {
   initialPage?: number;
-  mobileToolbarActions?: ReactNode;
-  layoutMode?: PdfLayoutMode;
+  examFileName?: string;
+  sidebarSide?: "left" | "right";
   explainEnabled?: boolean;
   onExplain?: (text: string, page: number) => void;
 };
@@ -81,11 +88,11 @@ function PageLoadingTask({ pending }: { pending: boolean }) {
 }
 
 export const PdfRenderer = memo(function PdfRenderer({
-  layoutMode = "default",
+  examFileName,
+  sidebarSide = "left",
   explainEnabled = false,
   onExplain,
   initialPage,
-  mobileToolbarActions,
   ...source
 }: PdfRendererProps) {
   const { engine, isLoading } = usePdfiumEngine();
@@ -94,14 +101,16 @@ export const PdfRenderer = memo(function PdfRenderer({
 
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const [liveZoom] = useState(createLiveZoomStore);
-  const maxPageWidth =
-    layoutMode === "exam-only"
-      ? MAX_EXAM_ONLY_PAGE_WIDTH
-      : layoutMode === "exam-with-facit"
-        ? Infinity
-        : null;
-
+  const invertPdf = useSettingsStore((s) => s.invertPdf);
+  const maxPageWidth = examFileName ? MAX_EXAM_ONLY_PAGE_WIDTH : null;
   const preview = "courseFile" in source;
+  const [initialZoom] = useState(() => {
+    if (preview) return ZoomMode.FitPage;
+    const preference = examFileName && useSettingsStore.getState().pdfZoom;
+    if (preference === "page") return ZoomMode.FitPage;
+    if (preference === "100") return 1;
+    return ZoomMode.FitWidth;
+  });
   const plugins = useMemo(
     () => [
       createPluginRegistration(DocumentManagerPluginPackage, {
@@ -110,13 +119,19 @@ export const PdfRenderer = memo(function PdfRenderer({
           ? [{ buffer: pdf.slice(0), name: "document.pdf" }]
           : [],
       }),
-      createPluginRegistration(ViewportPluginPackage),
+      createPluginRegistration(
+        ViewportPluginPackage,
+        examFileName ? { viewportGap: 16 } : {},
+      ),
       // Keep one adjacent page ready in each direction at high zoom.
-      createPluginRegistration(ScrollPluginPackage, { defaultBufferSize: 1 }),
+      createPluginRegistration(ScrollPluginPackage, {
+        defaultBufferSize: 1,
+        ...(examFileName ? { defaultPageGap: 14 } : {}),
+      }),
       createPluginRegistration(RenderPluginPackage),
       createPluginRegistration(RotatePluginPackage),
       createPluginRegistration(ZoomPluginPackage, {
-        defaultZoomLevel: preview ? ZoomMode.FitPage : ZoomMode.FitWidth,
+        defaultZoomLevel: initialZoom,
       }),
       createPluginRegistration(InteractionManagerPluginPackage),
       createPluginRegistration(SelectionPluginPackage, {
@@ -124,7 +139,7 @@ export const PdfRenderer = memo(function PdfRenderer({
         minSelectionDragDistance: 5,
       }),
     ],
-    [pdf, preview],
+    [pdf, initialZoom, examFileName],
   );
 
   const onExplainRef = useLatest(onExplain);
@@ -134,7 +149,10 @@ export const PdfRenderer = memo(function PdfRenderer({
   );
 
   return (
-    <div className="group/pdf relative isolate h-full w-full overflow-hidden bg-background">
+    <div
+      data-invert-pdf={invertPdf}
+      className="group/pdf relative isolate h-full w-full overflow-hidden bg-background"
+    >
       {isError ? (
         <div
           role="alert"
@@ -161,6 +179,12 @@ export const PdfRenderer = memo(function PdfRenderer({
                   )}
                   <div className="relative min-w-0 flex-1">
                     <PdfDocument
+                      sidebarSide={sidebarSide}
+                      onDownload={
+                        examFileName && "pdfUrl" in source
+                          ? () => void downloadFile(source.pdfUrl, examFileName)
+                          : undefined
+                      }
                       positionKey={
                         "pdfUrl" in source
                           ? `pdf-position:${source.pdfUrl}`
@@ -170,7 +194,6 @@ export const PdfRenderer = memo(function PdfRenderer({
                       initialPage={initialPage}
                       documentId={activeDocumentId}
                       isMobile={isMobile}
-                      mobileToolbarActions={mobileToolbarActions}
                       maxPageWidth={maxPageWidth}
                       onExplain={explainEnabled ? explain : undefined}
                     />
@@ -186,10 +209,11 @@ export const PdfRenderer = memo(function PdfRenderer({
 });
 
 interface PdfDocumentProps {
+  sidebarSide: "left" | "right";
+  onDownload?: () => void;
   positionKey?: string;
   fitPage: boolean;
   initialPage?: number;
-  mobileToolbarActions?: ReactNode;
   documentId: string;
   isMobile: boolean;
   maxPageWidth: number | null;
@@ -197,15 +221,49 @@ interface PdfDocumentProps {
 }
 
 function PdfDocument({
+  sidebarSide,
+  onDownload,
   positionKey,
   fitPage,
   documentId,
   isMobile,
   maxPageWidth,
   initialPage,
-  mobileToolbarActions,
   onExplain,
 }: PdfDocumentProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const sidebarId = useId();
+  const paneRef = useRef<HTMLDivElement>(null);
+  const finishDrawerResize = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => {
+    const pane = paneRef.current;
+    if (!pane || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const finish = previewPdfResize(pane);
+    finishDrawerResize.current = finish;
+    if (!finish) return;
+    const timeout = window.setTimeout(finish, 250);
+    return () => {
+      window.clearTimeout(timeout);
+      finish();
+    };
+  }, [sidebarOpen]);
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    function dismissOutside(event: MouseEvent) {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (
+        target.closest("nav")?.id === sidebarId ||
+        target.closest("[aria-controls]")?.getAttribute("aria-controls") ===
+          sidebarId
+      )
+        return;
+      setSidebarOpen(false);
+    }
+    document.addEventListener("click", dismissOutside, true);
+    return () => document.removeEventListener("click", dismissOutside, true);
+  }, [sidebarOpen, sidebarId]);
   const renderPage = useCallback(
     (page: PageLayout) => (
       <PdfPage
@@ -219,85 +277,113 @@ function PdfDocument({
   );
 
   return (
-    <>
+    <div className="flex size-full flex-col">
       <PdfZoomController
+        paneRef={paneRef}
         positionKey={positionKey}
         fitPage={fitPage}
         initialPage={initialPage}
         documentId={documentId}
         maxPageWidth={maxPageWidth}
       >
-        {!isMobile && !mobileToolbarActions && (
-          <PdfPageControls
-            documentId={documentId}
-            className="absolute bottom-4 left-1/2 z-30 -translate-x-1/2"
-          />
-        )}
+        <PdfPageControls
+          sidebarSide={sidebarSide}
+          isMobile={isMobile}
+          documentId={documentId}
+          onDownload={onDownload}
+          sidebarOpen={sidebarOpen}
+          sidebarId={sidebarId}
+          onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        />
       </PdfZoomController>
 
-      {(isMobile || mobileToolbarActions) && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-end justify-between gap-3 bg-[linear-gradient(to_top,var(--background)_0%,var(--background)_25%,transparent_100%)] px-4 pt-12 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
-          <PdfZoomControls
-            documentId={documentId}
+      <div className="relative flex min-h-0 flex-1 overflow-hidden bg-pdf-canvas">
+        {onDownload && (
+          <nav
+            id={sidebarId}
+            aria-label="PDF-sidor"
+            inert={!sidebarOpen}
+            onTransitionEnd={(event) => {
+              if (
+                event.target === event.currentTarget &&
+                event.propertyName === "width"
+              )
+                finishDrawerResize.current?.();
+            }}
             className={cn(
-              "pointer-events-auto",
-              !mobileToolbarActions && "mx-auto",
+              "relative shrink-0 overflow-clip transition-[width,visibility] duration-200 motion-reduce:transition-none",
+              sidebarSide === "right" && "order-last",
+              sidebarOpen ? "w-32" : "invisible w-0",
             )}
-          />
-          {mobileToolbarActions && (
-            <div className="pointer-events-auto">{mobileToolbarActions}</div>
-          )}
-        </div>
-      )}
-
-      <DocumentContent documentId={documentId}>
-        {({ isLoaded, isError }) =>
-          isError ? (
-            <p role="alert" className="p-4">
-              Kunde inte visa PDF-filen.
-            </p>
-          ) : (
-            <>
-              <PageLoadingTask pending={!isLoaded} />
-              {!isLoaded ? (
-                <Spinner />
-              ) : (
-                <div className="h-full w-full">
-                  <Viewport
-                    documentId={documentId}
-                    className="pdf-viewport bg-background"
-                  >
-                    <PdfScrollbars keepCenter={maxPageWidth !== null} />
-                    <PdfCopyShortcut />
-                    {isMobile ? (
-                      <Scroller
+          >
+            <div
+              className={cn(
+                "absolute inset-y-0 flex w-32 flex-col bg-muted pt-2",
+                sidebarSide === "right"
+                  ? "left-0 border-l"
+                  : "right-0 border-r",
+              )}
+            >
+              <Activity mode={sidebarOpen ? "visible" : "hidden"}>
+                <PageThumbnails documentId={documentId} />
+              </Activity>
+            </div>
+          </nav>
+        )}
+        <DocumentContent documentId={documentId}>
+          {({ isLoaded, isError }) =>
+            isError ? (
+              <p role="alert" className="p-4">
+                Kunde inte visa PDF-filen.
+              </p>
+            ) : (
+              <>
+                <PageLoadingTask pending={!isLoaded} />
+                {!isLoaded ? (
+                  <Spinner />
+                ) : (
+                  <div className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+                    <div
+                      ref={paneRef}
+                      className="pdf-pane relative left-1/2 h-full w-full -translate-x-1/2"
+                    >
+                      <Viewport
                         documentId={documentId}
-                        renderPage={renderPage}
-                      />
-                    ) : (
-                      <>
-                        <PdfWheelZoom />
-                        <ZoomGestureWrapper
-                          documentId={documentId}
-                          enablePinch={false}
-                          enableWheel
-                          className="pdf-zoom-gesture"
-                        >
+                        className="pdf-viewport bg-pdf-canvas"
+                      >
+                        <PdfScrollbars keepCenter={maxPageWidth !== null} />
+                        <PdfCopyShortcut />
+                        {isMobile ? (
                           <Scroller
                             documentId={documentId}
                             renderPage={renderPage}
                           />
-                        </ZoomGestureWrapper>
-                      </>
-                    )}
-                  </Viewport>
-                </div>
-              )}
-            </>
-          )
-        }
-      </DocumentContent>
-    </>
+                        ) : (
+                          <>
+                            <PdfWheelZoom documentId={documentId} />
+                            <ZoomGestureWrapper
+                              documentId={documentId}
+                              enablePinch={false}
+                              enableWheel={false}
+                              className="pdf-zoom-gesture"
+                            >
+                              <Scroller
+                                documentId={documentId}
+                                renderPage={renderPage}
+                              />
+                            </ZoomGestureWrapper>
+                          </>
+                        )}
+                      </Viewport>
+                    </div>
+                  </div>
+                )}
+              </>
+            )
+          }
+        </DocumentContent>
+      </div>
+    </div>
   );
 }
 
@@ -349,7 +435,7 @@ interface PdfPageProps {
 function PdfPage({ documentId, page, isMobile, onExplain }: PdfPageProps) {
   return (
     <div
-      className="pdf-page relative mx-auto my-4"
+      className="pdf-page relative mx-auto shadow-sm"
       style={{ width: page.rotatedWidth, height: page.rotatedHeight }}
     >
       <PagePointerProvider
@@ -361,7 +447,7 @@ function PdfPage({ documentId, page, isMobile, onExplain }: PdfPageProps) {
           documentId={documentId}
           pageIndex={page.pageIndex}
 
-          className="bg-background"
+          className="bg-white"
           style={{ width: page.width, height: page.height }}
         >
           <div className="pdf-render-surface absolute inset-0 z-0">

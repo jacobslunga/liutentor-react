@@ -22,12 +22,12 @@ import { useUser } from "@/stores/auth";
 
 export const DEFAULT_CHAT_SIDEBAR_WIDTH = 256;
 
-export type LayoutMode = "exam-with-facit" | "exam-only";
+export type PdfZoomPreference = "auto" | "width" | "page" | "100";
 
 interface SettingsState {
-  layoutMode: LayoutMode;
+  pdfZoom: PdfZoomPreference;
   showExplainPopover: boolean;
-  blurFacitUntilHover: boolean;
+  invertPdf: boolean;
   selectedModelId: ChatModelId;
   selectedEffort: ChatEffort;
 
@@ -38,9 +38,9 @@ interface SettingsState {
   chatSidebarOpen: boolean;
 
   chatSidebarWidth: number;
-  setLayoutMode: (mode: LayoutMode) => void;
+  setPdfZoom: (mode: PdfZoomPreference) => void;
   setShowExplainPopover: (value: boolean) => void;
-  setBlurFacitUntilHover: (value: boolean) => void;
+  setInvertPdf: (value: boolean) => void;
   setSelectedModelId: (id: ChatModelId) => void;
   setSelectedEffort: (effort: ChatEffort) => void;
   setAvatarColor: (color: string) => void;
@@ -52,20 +52,19 @@ interface SettingsState {
 export const useSettingsStore = create<SettingsState>()(
   persist<SettingsState, [], [], Partial<SettingsState>>(
     (set) => ({
-      layoutMode: "exam-with-facit",
+      pdfZoom: "auto",
       showExplainPopover: true,
-      blurFacitUntilHover: true,
+      invertPdf: false,
       selectedModelId: readChatModel(),
       selectedEffort: readChatEffort(),
       avatarColor: randomAvatarColor(),
       quizDifficulty: DEFAULT_QUIZ_DIFFICULTY,
       chatSidebarOpen: true,
       chatSidebarWidth: DEFAULT_CHAT_SIDEBAR_WIDTH,
-      setLayoutMode: (layoutMode) => set({ layoutMode }),
+      setPdfZoom: (pdfZoom) => set({ pdfZoom }),
       setShowExplainPopover: (showExplainPopover) =>
         set({ showExplainPopover }),
-      setBlurFacitUntilHover: (blurFacitUntilHover) =>
-        set({ blurFacitUntilHover }),
+      setInvertPdf: (invertPdf) => set({ invertPdf }),
       setSelectedModelId: (selectedModelId) => {
         saveChatModel(selectedModelId);
         set({ selectedModelId });
@@ -81,7 +80,7 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "liutentor-settings",
-      version: 10,
+      version: 11,
       partialize: ({
         selectedModelId: _selectedModelId,
         selectedEffort: _selectedEffort,
@@ -95,12 +94,16 @@ export const useSettingsStore = create<SettingsState>()(
       }),
       migrate: (persistedState, version) => {
         const {
+          layoutMode: _layoutMode,
+          blurFacitUntilHover: _blurFacitUntilHover,
           responseFont: _responseFont,
           uiFont: _uiFont,
           setUiFont: _setUiFont,
           themePalette: _themePalette,
           ...settings
         } = persistedState as Partial<SettingsState> & {
+          layoutMode?: unknown;
+          blurFacitUntilHover?: unknown;
           responseFont?: unknown;
           uiFont?: unknown;
           setUiFont?: unknown;

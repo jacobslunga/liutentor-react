@@ -75,14 +75,6 @@ export function LearnChat({
   const transcriptRef = useRef<ChatTranscriptApi>(null);
 
   const hasMessages = useChatStore((s) => s.messages.length > 0);
-  const keepRowsMounted = useChatStore(
-    (s) =>
-      s.messages.length <= 12 &&
-      s.messages.reduce(
-        (length, message) => length + message.content.length,
-        0,
-      ) <= 20_000,
-  );
   const memory = useLearnMemory();
   const memoryDisabled = useChatStore((s) => s.memoryDisabled);
   const currentId = useChatStore((s) => s.currentConversationId);
@@ -400,7 +392,6 @@ export function LearnChat({
             onReplyToSelection={setQuote}
             onComment={(comment) => inputRef.current?.appendComment(comment)}
             onScrollDistanceChange={updateScrollDistance}
-            keepRowsMounted={keepRowsMounted}
           />
         </m.div>
         <ChatComposerOverlay>

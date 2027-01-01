@@ -67,30 +67,15 @@ export function ResizeHandle({
 
   return (
     <div
-      className="group absolute inset-y-0 left-0 z-40 flex w-5 -translate-x-1/2 cursor-col-resize touch-none items-center justify-center outline-none select-none"
+      className={cn(
+        "absolute inset-y-0 left-0 z-40 flex w-3 -translate-x-1/2 cursor-col-resize touch-none items-center justify-center border-x bg-background transition-colors select-none",
+        isResizing
+          ? "text-primary"
+          : "text-muted-foreground hover:text-foreground",
+      )}
       onMouseDown={start}
     >
-      <div
-        className={cn(
-          "absolute inset-y-0 w-px transition-colors duration-200 group-hover:w-0.5",
-          isResizing ? "bg-primary" : "bg-border group-hover:bg-primary/50",
-        )}
-      />
-      <div
-        className={cn(
-          "relative flex h-8 w-4 items-center justify-center rounded-sm border bg-background shadow transition-colors duration-200 dark:bg-muted",
-          isResizing
-            ? "scale-110 border-primary"
-            : "group-hover:border-primary/50",
-        )}
-      >
-        <DotsSixVerticalIcon
-          className={cn(
-            "size-3.5",
-            isResizing ? "text-primary" : "text-muted-foreground",
-          )}
-        />
-      </div>
+      <DotsSixVerticalIcon className="size-4 shrink-0" />
     </div>
   );
 }

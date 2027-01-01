@@ -10,7 +10,7 @@ interface LogoProps {
 }
 
 export function Logo({
-  festive = true,
+  festive = false,
   showIcon = true,
   className,
   iconClassName,

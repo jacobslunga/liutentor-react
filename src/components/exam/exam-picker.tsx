@@ -2,17 +2,16 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
+  BookIcon,
   CaretDownIcon,
   CheckIcon,
 } from "@/components/icons";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { passRateClass } from "@/lib/course-stats";
 import { getExamPrefix } from "@/lib/exams";
 import { cn } from "@/lib/utils";
 import { sortExams, useExamSortPreference } from "@/stores/exam-sort";
 import type { Exam } from "@/types/exam";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   Popover,
   PopoverContent,
@@ -38,7 +37,7 @@ interface ExamPickerProps {
   courseCode: string;
 
   children: React.ReactNode;
-  triggerSize?: "sm" | "default";
+  triggerSize?: "xs" | "sm" | "default";
   align?: "start" | "center" | "end";
 }
 
@@ -93,58 +92,64 @@ export function ExamPicker({
           />
         </Button>
       </PopoverTrigger>
-      <PopoverContent align={align} className="w-auto gap-0 p-0">
-        <div className="flex items-center justify-between gap-3 border-b px-3 py-2">
-          <span className="text-xs font-semibold">Alla tentor</span>
-          <div className="flex items-center gap-1.5">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" aria-label="Sortera tentor">
-                  <DirectionIcon />
-                  {sortBy === "date" ? "Datum" : "Godkänd"}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-48">
-                <DropdownMenuLabel>Sortera efter</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={sortBy}
-                  onValueChange={(value) => setSortBy(value as typeof sortBy)}
-                >
-                  <DropdownMenuRadioItem value="date">
-                    Datum
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="pass-rate">
-                    Godkänd
-                  </DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>Ordning</DropdownMenuLabel>
-                <DropdownMenuRadioGroup
-                  value={sortDirection}
-                  onValueChange={(value) =>
-                    setSortDirection(value as typeof sortDirection)
-                  }
-                >
-                  <DropdownMenuRadioItem value="desc">
-                    Fallande
-                  </DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="asc">
-                    Stigande
-                  </DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <span className="rounded-sm bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-              {sorted.length} st
-            </span>
-          </div>
+      <PopoverContent
+        align={align}
+        className="w-80 max-w-[calc(100vw-2rem)] gap-0 overflow-hidden rounded-xl p-0"
+      >
+        <div className="flex items-center justify-between border-b py-1.5 pr-2 pl-3">
+          <span className="text-xs font-medium">
+            Tentor{" "}
+            <span className="ml-1 text-muted-foreground">{sorted.length}</span>
+          </span>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="xs"
+                className="text-muted-foreground"
+                aria-label="Sortera tentor"
+              >
+                <DirectionIcon />
+                {sortBy === "date" ? "Datum" : "Godkänd"}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-48">
+              <DropdownMenuLabel>Sortera efter</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={sortBy}
+                onValueChange={(value) => setSortBy(value as typeof sortBy)}
+              >
+                <DropdownMenuRadioItem value="date">
+                  Datum
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="pass-rate">
+                  Godkänd
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>Ordning</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                value={sortDirection}
+                onValueChange={(value) =>
+                  setSortDirection(value as typeof sortDirection)
+                }
+              >
+                <DropdownMenuRadioItem value="desc">
+                  Fallande
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="asc">
+                  Stigande
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <div
           ref={listRef}
-          className="max-h-[min(20rem,60dvh)] max-w-[calc(100vw-2rem)] overflow-y-auto"
+          className="max-h-[min(20rem,60dvh)] overflow-y-auto overscroll-contain"
         >
-          <div className="space-y-0.5 p-1.5">
+          <div className="p-1">
             {sorted.map((exam) => {
               const current = String(exam.id) === examId;
               return (
@@ -154,47 +159,34 @@ export function ExamPicker({
                   data-current={current}
                   aria-current={current ? "page" : undefined}
                   className={cn(
-                    "relative grid w-full grid-cols-[3.25rem_6.75rem_3.75rem_3.5rem_1rem] items-center gap-x-2 rounded-md px-3 py-2 text-left text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "grid h-9 w-full grid-cols-[1rem_5.5rem_1fr_1rem_3.5rem] items-center gap-2 rounded-lg px-2 text-left text-xs tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     current
-                      ? "bg-selected font-semibold hover:bg-selected-hover focus-visible:bg-selected-hover"
+                      ? "bg-selected hover:bg-selected-hover focus-visible:bg-selected-hover"
                       : "hover:bg-hover focus-visible:bg-hover",
                   )}
                   onClick={() => pick(exam)}
                 >
-                  <span className="truncate text-sm font-normal">
-                    {getExamPrefix(exam)}
-                  </span>
-                  <span className="text-sm font-semibold tabular-nums">
+                  {current && <CheckIcon className="size-4 text-primary" />}
+                  <span className="col-start-2 text-sm font-medium">
                     {exam.exam_date}
                   </span>
-                  {exam.has_solution ? (
-                    <Badge
-                      variant="default"
-                      className="col-start-3 justify-self-start"
-                    >
-                      Facit
-                    </Badge>
-                  ) : (
-                    <span />
+                  <span className="truncate text-muted-foreground">
+                    {getExamPrefix(exam)}
+                  </span>
+                  {exam.has_solution && (
+                    <span title="Facit finns" className="text-primary">
+                      <BookIcon className="size-4" />
+                      <span className="sr-only">Facit finns</span>
+                    </span>
                   )}
                   <span
-                    className={cn(
-                      "col-start-4 justify-self-end text-xs tabular-nums",
-                      current ? "font-semibold" : "font-medium",
-                      hasPassRate(exam)
-                        ? passRateClass(exam.pass_rate)
-                        : "text-muted-foreground/50",
-                    )}
+                    title="Andel godkända"
+                    className="col-start-5 text-right text-muted-foreground"
                   >
                     {hasPassRate(exam)
                       ? `${Number(exam.pass_rate).toFixed(1)}%`
                       : "–"}
                   </span>
-                  {current ? (
-                    <CheckIcon className="col-start-5 size-4 text-primary" />
-                  ) : (
-                    <span className="col-start-5 size-4" aria-hidden />
-                  )}
                 </button>
               );
             })}

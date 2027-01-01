@@ -12,12 +12,11 @@
 }
 
 .pdf-render-surface {
-  mix-blend-mode: multiply;
+  background: white;
 }
 
-.dark .pdf-render-surface {
-  filter: invert(1) hue-rotate(180deg) brightness(0.92);
-  mix-blend-mode: screen;
+.dark [data-invert-pdf="true"] .pdf-render-surface {
+  filter: invert(1) hue-rotate(180deg) contrast(0.78) brightness(1.06);
 }
 
 .pdf-selection-surface > div[style*="mix-blend-mode"] {

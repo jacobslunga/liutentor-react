@@ -15,7 +15,7 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { useRecentSearches } from "@/stores/recent-searches";
-import { useSettingsStore, type LayoutMode } from "@/stores/settings";
+import { useSettingsStore, type PdfZoomPreference } from "@/stores/settings";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/shared/icon-button";
 import { AppDialog } from "@/components/shared/app-dialog";
@@ -30,15 +30,6 @@ const SHORTCUT_GROUPS = [
       { action: "Visa eller dölj facit på mobil", keys: ["F"] },
       { action: "Visa eller dölj AI-chatten", keys: ["C"] },
       { action: "Stäng chatt och facit", keys: ["Escape"] },
-    ],
-  },
-  {
-    label: "Layout",
-    shortcuts: [
-      {
-        action: "Flytta delningslinjen i delad vy",
-        keys: ["ArrowLeft", "ArrowRight"],
-      },
     ],
   },
   {
@@ -119,10 +110,10 @@ function SettingsContent() {
   const [active, setActive] =
     useState<(typeof SECTIONS)[number]["title"]>("Allmänt");
   const { theme = "system", setTheme } = useTheme();
-  const layoutMode = useSettingsStore((s) => s.layoutMode);
-  const setLayoutMode = useSettingsStore((s) => s.setLayoutMode);
-  const blurFacit = useSettingsStore((s) => s.blurFacitUntilHover);
-  const setBlurFacit = useSettingsStore((s) => s.setBlurFacitUntilHover);
+  const pdfZoom = useSettingsStore((s) => s.pdfZoom);
+  const setPdfZoom = useSettingsStore((s) => s.setPdfZoom);
+  const invertPdf = useSettingsStore((s) => s.invertPdf);
+  const setInvertPdf = useSettingsStore((s) => s.setInvertPdf);
   const showExplain = useSettingsStore((s) => s.showExplainPopover);
   const setShowExplain = useSettingsStore((s) => s.setShowExplainPopover);
   const recentSearches = useRecentSearches((s) => s.latest);
@@ -198,29 +189,31 @@ function SettingsContent() {
         {active === "Läsvy" && (
           <Section title="Läsvy">
             <Row
-              label="Standardvy"
-              description="Hur en tenta öppnas. Du kan alltid byta i tentavyn."
+              label="Standardzoom"
+              description="Zoomnivå för tentor och facit på datorn."
             >
               <SettingsSelect
-                aria-label="Standardvy"
-                value={layoutMode}
+                aria-label="Standardzoom"
+                value={pdfZoom}
                 onChange={(event) =>
-                  setLayoutMode(event.target.value as LayoutMode)
+                  setPdfZoom(event.target.value as PdfZoomPreference)
                 }
               >
-                <option value="exam-with-facit">Tenta och facit</option>
-                <option value="exam-only">Endast tenta</option>
+                <option value="auto">Automatisk</option>
+                <option value="width">Sidbredd</option>
+                <option value="page">Hela sidan</option>
+                <option value="100">100 %</option>
               </SettingsSelect>
             </Row>
             <Row
-              id="setting-blur-facit"
-              label="Dölj facit tills du pekar på det"
-              description="Gäller delad vy. Med detta av ligger facit framme direkt."
+              id="setting-invert-pdf"
+              label="Invertera PDF i mörkt läge"
+              description="Visa PDF-dokument med mörk bakgrund och ljus text."
             >
               <Switch
-                checked={blurFacit}
-                onCheckedChange={setBlurFacit}
-                aria-labelledby="setting-blur-facit"
+                checked={invertPdf}
+                onCheckedChange={setInvertPdf}
+                aria-labelledby="setting-invert-pdf"
               />
             </Row>
             <Row

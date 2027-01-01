@@ -27,11 +27,11 @@ export function ChatComposerOverlay({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
     >
       <div
-        aria-hidden="true"
-        className="absolute inset-x-0 -top-[20px] bottom-0 -z-10 bg-linear-to-b from-transparent via-background to-background"
+        aria-hidden
+        className="absolute inset-x-0 top-4 bottom-0 -z-10 bg-linear-to-b from-transparent to-background to-[2.5rem]"
       />
       {children}
     </div>
