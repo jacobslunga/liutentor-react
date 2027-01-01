@@ -54,12 +54,12 @@ export function SelectionPopover({
         updatePositionStrategy="always"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => event.preventDefault()}
-        className="w-fit max-w-[calc(100vw-1rem)] rounded-[22px] border border-input bg-card p-0 shadow-dialog ring-0"
+        className="w-fit max-w-[calc(100vw-1rem)] rounded-lg border border-input bg-card p-0 shadow-dialog ring-0"
       >
         {!editing ? (
           <Button
             variant="ghost"
-            className="rounded-full bg-clip-border px-3"
+            className="bg-clip-border px-3"
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => {
               onAttach();

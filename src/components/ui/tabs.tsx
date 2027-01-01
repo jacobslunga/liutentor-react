@@ -22,9 +22,9 @@ function Tabs({
 }
 
 export const segmentedListClass =
-  "relative isolate inline-flex h-8 items-center rounded-full bg-tab-list";
+  "relative isolate inline-flex h-8 items-center rounded-lg bg-tab-list";
 export const segmentedItemClass =
-  "relative inline-flex h-full items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 transition-colors [&_svg]:size-4 [&_svg]:shrink-0";
+  "relative inline-flex h-full items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/50 transition-colors [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Slides behind the active item. Render it inside a `segmentedListClass` list. */
 export function SegmentedPill() {
@@ -71,7 +71,7 @@ export function SegmentedPill() {
     <span
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 -z-10 rounded-full bg-tab-active inset-ring inset-ring-tab-border transition-[translate,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+      className="pointer-events-none absolute top-0 left-0 -z-10 rounded-lg bg-tab-active inset-ring inset-ring-tab-border transition-[translate,width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
     />
   );
 }

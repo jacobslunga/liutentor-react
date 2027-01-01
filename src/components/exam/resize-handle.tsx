@@ -68,7 +68,7 @@ export function ResizeHandle({
   return (
     <div
       className={cn(
-        "absolute inset-y-0 left-0 z-40 flex w-3 -translate-x-1/2 cursor-col-resize touch-none items-center justify-center border-x bg-background transition-colors select-none",
+        "absolute inset-y-0 left-0 z-40 flex w-3 -translate-x-1/2 cursor-col-resize touch-none items-center justify-center border-x bg-pdf-toolbar transition-colors select-none",
         isResizing
           ? "text-primary"
           : "text-muted-foreground hover:text-foreground",

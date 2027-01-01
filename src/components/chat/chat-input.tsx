@@ -342,7 +342,7 @@ export function ChatInput({
     <IconButton
       type="button"
       variant="default"
-      className="size-8 rounded-[9px]"
+      className="size-8"
       aria-label={isLoading ? "Avbryt svar" : "Skicka meddelande"}
       hideTooltip
       disabled={!isLoading && !canSend}
@@ -514,7 +514,7 @@ export function ChatInput({
                 <IconButton
                   type="button"
                   variant="ghost"
-                  className="size-8 rounded-[9px] text-muted-foreground hover:text-foreground"
+                  className="size-8 text-muted-foreground hover:text-foreground"
                   aria-label="Lägg till i meddelandet"
                   hideTooltip
                   disabled={isLoading}
@@ -611,7 +611,7 @@ function ModelPicker() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="min-w-0 shrink gap-1.5 rounded-[9px] px-1.5 text-sm font-normal"
+          className="min-w-0 shrink gap-1.5 px-1.5 text-sm font-normal"
           aria-label={`Modell: ${modelLabel}, tankenivå: ${effortLabel}`}
         >
           <span className="hidden text-muted-foreground @sm:inline">

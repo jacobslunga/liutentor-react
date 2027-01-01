@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./styles/app.css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/menbere/index.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant keyboard-focus (&:focus-visible:where([data-input-modality="keyboard"] *));
@@ -107,7 +108,8 @@
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --font-sans:
-    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    "Menbere Variable", ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
   --font-mono: "SF Mono", SFMono-Regular, ui-monospace, monospace;
   --font-logo: "GT Super Text", var(--font-sans);
   --text-2xs: 0.75rem;
@@ -135,6 +137,7 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-pdf-canvas: var(--pdf-canvas);
+  --color-pdf-toolbar: var(--pdf-toolbar);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -146,27 +149,28 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.75rem;
-  --background: #fefefe;
+  --radius: 0.5rem;
+  --background: #ffffff;
   --pdf-canvas: var(--color-neutral-200);
-  --foreground: #0d0d0d;
-  --card: oklch(1 0 0);
-  --card-foreground: #0d0d0d;
-  --popover: #fafafa;
-  --popover-foreground: #0d0d0d;
+  --pdf-toolbar: color-mix(in srgb, var(--muted) 60%, var(--background));
+  --foreground: #171717;
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
   --primary: oklch(0.6193 0.1154 172.06);
   --primary-foreground: oklch(0.982 0.018 155.826);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --subtle: #8f8f8f;
-  --muted-foreground: #5d5d5d;
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: #dc2626;
-  --border: #ededed;
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --muted: #f5f5f5;
+  --subtle: #666666;
+  --muted-foreground: #525252;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: #b91c1c;
+  --border: #e4e4e4;
+  --input: #cccccc;
+  --ring: #737373;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -178,8 +182,8 @@
   --brand-foreground: var(--primary-foreground);
   --overlay: var(--color-black);
   --avatar-foreground: var(--color-white);
-  --success: var(--color-emerald-600);
-  --warning: var(--color-amber-600);
+  --success: var(--color-emerald-700);
+  --warning: var(--color-amber-700);
   --tab-list: var(--muted);
   --tab-border: var(--border);
   --tab-active: var(--card);
@@ -218,23 +222,24 @@
   }
   html {
     @apply bg-background font-sans font-normal antialiased;
+    font-size: 93.75%;
     letter-spacing: 0;
   }
   /* Tailwind is rem-based, so raising the root size scales the whole UI
      (text, spacing, chat column width) on large monitors. */
   @media (min-width: 1536px) {
     html {
-      font-size: 106.25%;
+      font-size: 100%;
     }
   }
   @media (min-width: 1920px) {
     html {
-      font-size: 112.5%;
+      font-size: 106.25%;
     }
   }
   @media (min-width: 2560px) {
     html {
-      font-size: 125%;
+      font-size: 118.75%;
     }
   }
 }
@@ -252,6 +257,7 @@
   color-scheme: dark;
   --background: #1c1c1c;
   --pdf-canvas: #333333;
+  --pdf-toolbar: var(--muted);
   --foreground: #f2f2f2;
   --card: #252525;
   --card-foreground: var(--foreground);

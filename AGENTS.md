@@ -39,13 +39,14 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color and typography tokens and base styles; `src/styles/app.css`
-  contains additional app styles. Use the system sans-serif font (`font-sans`)
-  for UI and reading, and system monospace (`font-mono`, SF Mono on macOS)
+  contains additional app styles. Use self-hosted Menbere Variable (`font-sans`)
+  from Fontsource for UI and reading, and system monospace (`font-mono`, SF Mono on macOS)
   for code. Reserve GT Super Text (`font-logo`) for the LiU Tentor wordmark.
   Features also have local CSS where needed.
   Use existing tokens and the `cn` helper in `src/lib/utils.ts`.
   The app uses shadcn Neutral with custom primary colors and a reference-matched
-  dark palette in `src/index.css`; there is no palette picker. Grade colors are
+  dark palette in `src/index.css`; there is no palette picker. Preserve the
+  primary colors and their interaction states when adjusting themes. Grade colors are
   shades of `--brand` (`--grade-*`). Components use semantic tokens (`bg-hover`, `bg-selected`,
   `bg-selected-hover`) for interactive states instead of raw colors or foreground
   opacity blends.

@@ -113,7 +113,7 @@ function Thumbnail({
     <span
       ref={ref}
       aria-hidden
-      className="relative block w-full max-w-24 overflow-hidden shadow-sm"
+      className="relative block w-full max-w-30 overflow-hidden shadow-sm"
       style={{ aspectRatio: size ? size.width / size.height : 0.707 }}
     >
       {visible && (

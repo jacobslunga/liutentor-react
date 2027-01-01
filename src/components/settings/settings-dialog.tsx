@@ -131,7 +131,7 @@ function SettingsContent() {
             variant="ghost"
             aria-current={active === title ? "page" : undefined}
             onClick={() => setActive(title)}
-            className="shrink-0 justify-center rounded-full px-1 text-xs aria-[current=page]:bg-selected sm:h-9 sm:justify-start sm:rounded-md sm:px-2.5 sm:text-sm"
+            className="shrink-0 justify-center px-1 text-xs aria-[current=page]:bg-selected sm:h-9 sm:justify-start sm:rounded-md sm:px-2.5 sm:text-sm"
           >
             <Icon className="hidden sm:block" />
             {title}

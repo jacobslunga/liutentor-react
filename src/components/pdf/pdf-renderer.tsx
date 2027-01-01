@@ -313,12 +313,12 @@ function PdfDocument({
             className={cn(
               "relative shrink-0 overflow-clip transition-[width,visibility] duration-200 motion-reduce:transition-none",
               sidebarSide === "right" && "order-last",
-              sidebarOpen ? "w-32" : "invisible w-0",
+              sidebarOpen ? "w-38" : "invisible w-0",
             )}
           >
             <div
               className={cn(
-                "absolute inset-y-0 flex w-32 flex-col bg-muted pt-2",
+                "absolute inset-y-0 flex w-38 flex-col bg-muted pt-2",
                 sidebarSide === "right"
                   ? "left-0 border-l"
                   : "right-0 border-r",
@@ -352,7 +352,6 @@ function PdfDocument({
                         className="pdf-viewport bg-pdf-canvas"
                       >
                         <PdfScrollbars keepCenter={maxPageWidth !== null} />
-                        <PdfCopyShortcut />
                         {isMobile ? (
                           <Scroller
                             documentId={documentId}
@@ -360,6 +359,7 @@ function PdfDocument({
                           />
                         ) : (
                           <>
+                            <PdfCopyShortcut />
                             <PdfWheelZoom documentId={documentId} />
                             <ZoomGestureWrapper
                               documentId={documentId}
@@ -433,49 +433,56 @@ interface PdfPageProps {
 }
 
 function PdfPage({ documentId, page, isMobile, onExplain }: PdfPageProps) {
+  const content = (
+    <Rotate
+      documentId={documentId}
+      pageIndex={page.pageIndex}
+      className="bg-white"
+      style={{ width: page.width, height: page.height }}
+    >
+      <div className="pdf-render-surface absolute inset-0 z-0">
+        <PdfBitmap documentId={documentId} pageIndex={page.pageIndex} />
+      </div>
+      {!isMobile && (
+        <div className="pdf-selection-surface absolute inset-0 z-10">
+          <SelectionLayer
+            documentId={documentId}
+            pageIndex={page.pageIndex}
+            selectionMenu={
+              onExplain
+                ? ({ menuWrapperProps, placement }) => (
+                    <div {...menuWrapperProps}>
+                      <PdfSelectionMenu
+                        documentId={documentId}
+                        above={placement.suggestTop}
+                        onExplain={(text) =>
+                          onExplain(text, page.pageIndex + 1)
+                        }
+                      />
+                    </div>
+                  )
+                : undefined
+            }
+          />
+        </div>
+      )}
+    </Rotate>
+  );
   return (
     <div
-      className="pdf-page relative mx-auto shadow-sm"
+      className={cn(
+        "pdf-page relative mx-auto shadow-sm",
+        isMobile && "pointer-events-none select-none",
+      )}
       style={{ width: page.rotatedWidth, height: page.rotatedHeight }}
     >
-      <PagePointerProvider
-        documentId={documentId}
-        pageIndex={page.pageIndex}
-        className={cn(isMobile && "pdf-mobile-pointer")}
-      >
-        <Rotate
-          documentId={documentId}
-          pageIndex={page.pageIndex}
-
-          className="bg-white"
-          style={{ width: page.width, height: page.height }}
-        >
-          <div className="pdf-render-surface absolute inset-0 z-0">
-            <PdfBitmap documentId={documentId} pageIndex={page.pageIndex} />
-          </div>
-          <div className="pdf-selection-surface absolute inset-0 z-10">
-            <SelectionLayer
-              documentId={documentId}
-              pageIndex={page.pageIndex}
-              selectionMenu={
-                onExplain
-                  ? ({ menuWrapperProps, placement }) => (
-                      <div {...menuWrapperProps}>
-                        <PdfSelectionMenu
-                          documentId={documentId}
-                          above={placement.suggestTop}
-                          onExplain={(text) =>
-                            onExplain(text, page.pageIndex + 1)
-                          }
-                        />
-                      </div>
-                    )
-                  : undefined
-              }
-            />
-          </div>
-        </Rotate>
-      </PagePointerProvider>
+      {isMobile ? (
+        content
+      ) : (
+        <PagePointerProvider documentId={documentId} pageIndex={page.pageIndex}>
+          {content}
+        </PagePointerProvider>
+      )}
     </div>
   );
 }

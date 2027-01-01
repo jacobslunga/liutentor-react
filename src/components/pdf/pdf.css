@@ -24,10 +24,6 @@
   opacity: 0.35;
 }
 
-.pdf-mobile-pointer {
-  touch-action: pan-x pan-y pinch-zoom !important;
-}
-
 /* Center the preview until EmbedPDF updates the page width and margins. */
 .pdf-panel-commit .pdf-zoom-gesture {
   position: relative;

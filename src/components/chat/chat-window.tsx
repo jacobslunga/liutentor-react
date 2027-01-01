@@ -297,7 +297,7 @@ export default function ChatWindow({
         className={
           mobile
             ? "viewer-header pointer-events-none absolute inset-x-0 top-0 z-20"
-            : "shrink-0 border-b bg-muted/60 dark:bg-muted"
+            : "shrink-0 border-b bg-pdf-toolbar"
         }
       >
         <div

@@ -68,7 +68,7 @@ export function PdfPageControls({
   return (
     <div
       className={cn(
-        "@container shrink-0 bg-muted/60 dark:bg-muted",
+        "@container shrink-0 bg-pdf-toolbar",
         isMobile
           ? "order-last border-t pb-[env(safe-area-inset-bottom,0px)]"
           : "border-b",
