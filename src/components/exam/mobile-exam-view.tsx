@@ -1,6 +1,7 @@
 import {
   ArrowLeftIcon,
   BookIcon,
+  ChatIcon,
   CircleNotchIcon,
   DownloadSimpleIcon,
   FileZipIcon,
@@ -28,11 +29,6 @@ const PdfRenderer = lazy(() =>
   })),
 );
 
-const HEADER_HEIGHT = 57;
-const PDF_BOX_STYLE = {
-  paddingTop: `calc(${HEADER_HEIGHT}px + env(safe-area-inset-top, 0px))`,
-};
-
 interface MobileExamViewProps {
   exams: Exam[];
   examId: string;
@@ -52,8 +48,8 @@ function Spinner() {
 
 function MobileHeader({ children }: { children: ReactNode }) {
   return (
-    <div className="absolute inset-x-0 top-0 z-10 border-b bg-background pt-[env(safe-area-inset-top,0px)]">
-      <div className="flex h-14 shrink-0 items-center gap-3 px-3">
+    <div className="shrink-0 border-b bg-background pt-[env(safe-area-inset-top,0px)]">
+      <div className="flex h-12 items-center gap-1 px-2 sm:gap-2 sm:px-3">
         {children}
       </div>
     </div>
@@ -131,10 +127,10 @@ export function MobileExamView({
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-background">
-      <div className="h-full" inert={chatOpen || showSolution}>
+      <div className="flex h-full flex-col" inert={chatOpen || showSolution}>
         <MobileHeader>
           <RouterLinkButton
-            variant="outline"
+            variant="ghost"
             to="/search/$courseCode"
             params={{ courseCode }}
             aria-label="Gå tillbaka"
@@ -146,7 +142,9 @@ export function MobileExamView({
             <p className="truncate text-sm leading-tight font-semibold">
               {courseCode}
             </p>
-            <p className="truncate text-xs leading-tight text-muted-foreground">
+            <p
+              className={`truncate text-xs leading-tight text-muted-foreground ${exams.length ? "md:hidden" : ""}`}
+            >
               {examDate}
             </p>
           </div>
@@ -164,11 +162,7 @@ export function MobileExamView({
           )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <IconButton
-                variant="outline"
-                size="icon-sm"
-                aria-label="Ladda ned"
-              >
+              <IconButton variant="ghost" size="icon-lg" aria-label="Ladda ned">
                 <DownloadSimpleIcon />
               </IconButton>
             </DropdownMenuTrigger>
@@ -210,29 +204,33 @@ export function MobileExamView({
             </DropdownMenuContent>
           </DropdownMenu>
           {solutionPdfUrl && (
-            <Button variant="outline" size="sm" onClick={openSolution}>
-              <BookIcon className="text-primary" />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-9 px-2"
+              onClick={openSolution}
+            >
+              <BookIcon className="hidden sm:block" />
               Facit
             </Button>
           )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 px-2"
+            onClick={() => {
+              setChatMounted(true);
+              examChatStore.getState().open();
+            }}
+          >
+            <ChatIcon className="hidden sm:block" />
+            Chatt
+          </Button>
         </MobileHeader>
 
-        <div className="h-full w-full overflow-hidden" style={PDF_BOX_STYLE}>
+        <div className="min-h-0 flex-1 overflow-hidden">
           <Suspense fallback={<Spinner />}>
-            <PdfRenderer
-              pdfUrl={examPdfUrl}
-              mobileToolbarActions={
-                <Button
-                  size="lg"
-                  onClick={() => {
-                    setChatMounted(true);
-                    examChatStore.getState().open();
-                  }}
-                >
-                  Chatt
-                </Button>
-              }
-            />
+            <PdfRenderer pdfUrl={examPdfUrl} />
           </Suspense>
         </div>
       </div>
@@ -256,7 +254,7 @@ export function MobileExamView({
           aria-hidden={!showSolution}
           inert={!showSolution}
           data-state={showSolution ? "open" : "closed"}
-          className="mobile-exam-overlay fixed inset-0 z-40 h-dvh w-screen overflow-hidden bg-background"
+          className="mobile-exam-overlay fixed inset-0 z-40 flex h-dvh w-screen flex-col overflow-hidden bg-background"
         >
           <MobileHeader>
             <div className="min-w-0 flex-1">
@@ -268,15 +266,15 @@ export function MobileExamView({
               </p>
             </div>
             <IconButton
-              variant="outline"
-              size="icon-sm"
+              variant="ghost"
+              size="icon-lg"
               aria-label="Stäng"
               onClick={() => setShowSolution(false)}
             >
               <XIcon />
             </IconButton>
           </MobileHeader>
-          <div className="h-full w-full overflow-hidden" style={PDF_BOX_STYLE}>
+          <div className="min-h-0 flex-1 overflow-hidden">
             <Suspense fallback={<Spinner />}>
               <PdfRenderer pdfUrl={solutionPdfUrl} />
             </Suspense>

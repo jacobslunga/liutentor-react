@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
+  ChatIcon,
   DotsThreeIcon,
   ExamIcon,
   FileTextIcon,
@@ -11,10 +12,11 @@ import { memo, useState } from "react";
 import { SettingsDialog } from "@/components/settings/settings-dialog";
 import { downloadBoth, downloadFile } from "@/lib/download";
 import { useChatStore } from "@/stores/chat";
-import { useSettingsStore } from "@/stores/settings";
+
 import type { Exam } from "@/types/exam";
 import { ExamPicker } from "./exam-picker";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { IconButton } from "@/components/shared/icon-button";
 import {
   DropdownMenu,
@@ -25,9 +27,10 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SegmentedControl } from "@/components/shared/segmented-control";
 
 interface ExamHeaderProps {
+  facitOpen: boolean;
+  onToggleFacit: () => void;
   exams: Exam[];
   examId: string;
   courseCode: string;
@@ -37,6 +40,8 @@ interface ExamHeaderProps {
 }
 
 export const ExamHeader = memo(function ExamHeader({
+  facitOpen,
+  onToggleFacit,
   exams,
   examId,
   courseCode,
@@ -47,11 +52,11 @@ export const ExamHeader = memo(function ExamHeader({
   const navigate = useNavigate();
 
   return (
-    <div className="viewer-header relative isolate flex h-11 w-full items-center justify-between px-3">
-      <div className="pointer-events-auto flex flex-row items-center justify-center gap-2">
+    <div className="flex h-10 w-full shrink-0 items-center justify-between border-b bg-background px-2 text-xs">
+      <div className="flex items-center gap-1.5">
         <IconButton
           variant="ghost"
-          size="icon-sm"
+          size="icon-xs"
           aria-label="Tillbaka till kursen"
           onClick={() =>
             void navigate({ to: "/search/$courseCode", params: { courseCode } })
@@ -59,19 +64,35 @@ export const ExamHeader = memo(function ExamHeader({
         >
           <ArrowLeftIcon />
         </IconButton>
+        <span className="font-medium">{courseCode}</span>
+        <span className="text-muted-foreground">/</span>
         <ExamPicker
           exams={exams}
           examId={examId}
           courseCode={courseCode}
-          triggerSize="sm"
+          triggerSize="xs"
         >
           <span>{examDate}</span>
         </ExamPicker>
       </div>
 
-      <div className="pointer-events-auto flex items-center gap-1.5">
+      <div className="flex items-center gap-1">
+        <Button
+          size="xs"
+          variant="ghost"
+          className="aria-pressed:bg-selected aria-pressed:hover:bg-selected-hover"
+          aria-pressed={facitOpen}
+          aria-keyshortcuts="E"
+          disabled={!solutionPdfUrl}
+          onClick={onToggleFacit}
+        >
+          <ExamIcon />
+          Facit
+          <Kbd aria-hidden className="border">
+            E
+          </Kbd>
+        </Button>
         <ChatToggle />
-        <LayoutTabs />
         <HeaderActions
           courseCode={courseCode}
           examDate={examDate}
@@ -88,33 +109,20 @@ function ChatToggle() {
   const toggle = useChatStore((s) => s.toggle);
 
   return (
-    <Button size="sm" onClick={toggle}>
-      {isOpen ? "Stäng" : "Chatt"}
+    <Button
+      size="xs"
+      variant="ghost"
+      className="aria-pressed:bg-selected aria-pressed:hover:bg-selected-hover"
+      aria-pressed={isOpen}
+      aria-keyshortcuts="C"
+      onClick={toggle}
+    >
+      <ChatIcon />
+      Chatt
+      <Kbd aria-hidden className="border">
+        C
+      </Kbd>
     </Button>
-  );
-}
-
-const LAYOUT_TABS = [
-  { value: "exam-with-facit", label: "Tenta och facit" },
-  { value: "exam-only", label: "Endast tenta" },
-] as const;
-
-function LayoutTabs() {
-  const layoutMode = useSettingsStore((s) => s.layoutMode);
-  const setLayoutMode = useSettingsStore((s) => s.setLayoutMode);
-  const closeChat = useChatStore((s) => s.close);
-
-  return (
-    <SegmentedControl
-      aria-label="Layout"
-      size="sm"
-      value={layoutMode}
-      onValueChange={(value) => {
-        setLayoutMode(value);
-        closeChat();
-      }}
-      options={[...LAYOUT_TABS]}
-    />
   );
 }
 
@@ -136,7 +144,7 @@ function HeaderActions({
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="Fler alternativ">
+          <Button variant="ghost" size="icon-xs" aria-label="Fler alternativ">
             <DotsThreeIcon />
           </Button>
         </DropdownMenuTrigger>

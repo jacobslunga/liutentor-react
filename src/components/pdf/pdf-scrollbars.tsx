@@ -112,32 +112,16 @@ export function PdfScrollbars({ keepCenter }: { keepCenter: boolean }) {
       if (trackRef.current) resize.observe(trackRef.current);
       update();
     };
-    let frame = 0;
-    const scheduleUpdate = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        update();
-      });
-    };
-    // Only direct-child changes need re-observing; style churn deeper in the
-    // tree just needs a (coalesced) metrics refresh.
+    // The gesture wrapper's intrinsic width changes on committed zoom.
+    // Ignore temporary transforms and selection changes inside each page.
     const childMutations = new MutationObserver(observeContent);
     childMutations.observe(el, { childList: true });
-    const styleMutations = new MutationObserver(scheduleUpdate);
-    styleMutations.observe(el, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["style"],
-    });
     el.addEventListener("scroll", update, { passive: true });
     observeContent();
 
     return () => {
       resize.disconnect();
       childMutations.disconnect();
-      styleMutations.disconnect();
-      cancelAnimationFrame(frame);
       el.removeEventListener("scroll", update);
     };
   }, [viewportRef, visible]);

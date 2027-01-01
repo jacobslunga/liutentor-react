@@ -30,6 +30,7 @@ import {
 } from "@tanstack/react-virtual";
 import {
   hidePendingMath,
+  renderCachedChatMarkdown,
   renderChatMarkdownBlocks,
   rangeToMarkdown,
   stripCitationMarkers,
@@ -88,7 +89,6 @@ interface ChatMessagesProps {
   onReplyToSelection: (quote: ChatSelection) => void;
   onComment: (comment: string) => void;
   onScrollDistanceChange?: (distance: number) => void;
-  keepRowsMounted?: boolean;
 }
 
 const allRows = (range: VirtualRange) =>
@@ -101,7 +101,6 @@ export function ChatMessages({
   onReplyToSelection,
   onComment,
   onScrollDistanceChange,
-  keepRowsMounted = false,
 }: ChatMessagesProps) {
   const chatStore = useChatStoreApi();
   const [preview, setPreview] = useState<PreviewFile | null>(null);
@@ -111,6 +110,11 @@ export function ChatMessages({
     enabled: !!courseId,
   });
   const ids = useChatStore(useShallow((s) => s.messages.map((m) => m.id)));
+  const keepRowsMounted = useChatStore(
+    (s) =>
+      s.messages.length <= 12 &&
+      s.messages.reduce((total, m) => total + m.content.length, 0) <= 20_000,
+  );
   const [initialPosition] = useState(
     () => chatStore.getState().savedScrollPosition,
   );
@@ -123,7 +127,10 @@ export function ChatMessages({
   const scrollAnimationRef = useRef<number | null>(null);
   const pendingScroll = useRef<(() => void) | null>(null);
   const initialized = useRef(false);
-  const latestPosition = useRef<ChatScrollPosition | null>(initialPosition);
+  const latestPosition = useRef<Omit<
+    ChatScrollPosition,
+    "measurements"
+  > | null>(initialPosition);
   const getItemKey = useCallback((index: number) => ids[index], [ids]);
   // TanStack Virtual owns mutable measurement state and must not be compiler-memoized.
   // oxlint-disable-next-line react/incompatible-library
@@ -133,7 +140,7 @@ export function ChatMessages({
     getItemKey,
     estimateSize: () => 240,
     overscan: 5,
-    // Medium Learn conversations stay measured instead of rebuilding rich
+    // Short conversations stay measured instead of rebuilding rich
     // markdown and correcting estimated heights as the reader scrolls.
     rangeExtractor: keepRowsMounted ? allRows : defaultRangeExtractor,
     gap: 4,
@@ -333,16 +340,14 @@ export function ChatMessages({
       items.find((item) => item.end > el.scrollTop) ?? items.at(-1);
     // A conversation replacement can unmount the old transcript in the same commit.
     if (!items.length || items[0].key !== messages[items[0].index]?.id) return;
-    const saved: ChatScrollPosition = {
+    latestPosition.current = {
       offset: el.scrollTop,
       anchorId: anchor ? (messages[anchor.index]?.id ?? null) : null,
       anchorOffset: anchor ? el.scrollTop - anchor.start : 0,
-      measurements: virtualizer.takeSnapshot(),
       width: rootRef.current.clientWidth,
       reserve: reserveRef.current,
       firstMessageId: messages[0].id,
     };
-    latestPosition.current = saved;
   }, [chatStore, scrollRef, virtualizer]);
 
   const saveCapturedPosition = useCallback(() => {
@@ -351,9 +356,15 @@ export function ChatMessages({
       saved &&
       saved.firstMessageId === chatStore.getState().messages[0]?.id
     ) {
-      chatStore.setState({ savedScrollPosition: saved });
+      // Copy the measurement cache only when saving, never on every scroll.
+      chatStore.setState({
+        savedScrollPosition: {
+          ...saved,
+          measurements: virtualizer.takeSnapshot(),
+        },
+      });
     }
-  }, [chatStore]);
+  }, [chatStore, virtualizer]);
 
   const persistScrollPosition = useCallback(() => {
     captureScrollPosition();
@@ -449,18 +460,18 @@ export function ChatMessages({
         };
       }
       width = root.clientWidth;
-      // Mounted rows observe their own height changes. Clearing their cache
-      // during a drag can temporarily remove the streaming row from the range.
-      if (!keepRowsMounted) {
-        virtualizer.measure();
-        setMeasurementVersion((version) => version + 1);
-      }
-      if (keepRowsMounted && resizeFromBottom)
+      if (resizeFromBottom)
         el.scrollTop = Math.max(0, el.scrollHeight - el.clientHeight);
       // Let text reflow during the drag, then restore the original reading
       // position once. Repeated scroll corrections fight changing row heights.
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
+        // Visible rows measure themselves during a drag. Invalidate offscreen
+        // estimates only once, when the final column width is known.
+        if (!keepRowsMounted) {
+          virtualizer.measure();
+          setMeasurementVersion((version) => version + 1);
+        }
         const saved = resizeAnchor;
         const fromBottom = resizeFromBottom;
         resizeAnchor = null;
@@ -917,11 +928,20 @@ const MessageRow = memo(function MessageRow({
           }}
           className="chat-prose prose w-full max-w-none min-w-0 overflow-x-clip dark:prose-invert prose-li:marker:text-foreground [.exam-chat_&]:prose-sm"
         >
-          <MarkdownBlocks
-            content={message.content}
-            streaming={isStreaming}
-            sources={sources}
-          />
+          {isLast ? (
+            <MarkdownBlocks
+              content={message.content}
+              streaming={isStreaming}
+              sources={sources}
+            />
+          ) : (
+            <MarkdownBlock
+              html={renderCachedChatMarkdown(
+                citedMarkdown(message.content, sources),
+              )}
+              streaming={false}
+            />
+          )}
         </div>
       )}
       {message.content && !isStreaming && (

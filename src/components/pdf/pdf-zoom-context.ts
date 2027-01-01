@@ -1,4 +1,5 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
+import type { PdfZoomPreference } from "@/stores/settings";
 
 export interface LiveZoomStore {
   get: () => number;
@@ -36,4 +37,6 @@ export function useLiveZoomScale(): number {
 const noopSubscribe = () => () => {};
 const one = () => 1;
 
-export const ResetZoomContext = createContext<(() => void) | null>(null);
+export const ResetZoomContext = createContext<
+  ((mode: PdfZoomPreference) => void) | null
+>(null);

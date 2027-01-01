@@ -1,8 +1,17 @@
 import { useScrollCapability } from "@embedpdf/plugin-scroll/react";
+import { useDocumentState } from "@embedpdf/core/react";
 import { useViewportCapability } from "@embedpdf/plugin-viewport/react";
 import { useZoomCapability, ZoomMode } from "@embedpdf/plugin-zoom/react";
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { ResetZoomContext } from "./pdf-zoom-context";
+import { pendingZoomAlignment } from "./pdf-panel-transition";
+import { useSettingsStore } from "@/stores/settings";
 
 interface PdfPosition {
   y: number;
@@ -40,6 +49,7 @@ function takeReloadPosition(key: string): PdfPosition | null {
 }
 
 export function PdfZoomController({
+  paneRef,
   positionKey,
   documentId,
   fitPage,
@@ -47,6 +57,7 @@ export function PdfZoomController({
   initialPage,
   children,
 }: {
+  paneRef: RefObject<HTMLDivElement | null>;
   positionKey?: string;
   documentId: string;
   fitPage: boolean;
@@ -59,7 +70,15 @@ export function PdfZoomController({
   const { provides: scroll } = useScrollCapability();
 
   const lastApplied = useRef(0);
+  // Keep the user's zoom separate from the temporary fit in a narrower pane.
+  const manualZoom = useRef<number | null>(null);
+  const applyingFit = useRef(false);
   const lastWidth = useRef(0);
+  const defaultZoom = useSettingsStore((s) =>
+    maxPageWidth === null ? "auto" : s.pdfZoom,
+  );
+  const automatic = useRef(defaultZoom === "auto");
+  const rotation = useDocumentState(documentId)?.rotation;
 
   const availableWidth = useCallback((): number | null => {
     if (!viewport) return null;
@@ -88,6 +107,67 @@ export function PdfZoomController({
     return widest > 0 ? widest : null;
   }, [scroll, documentId]);
 
+  useEffect(() => {
+    if (!zoomCapability || maxPageWidth === null) return;
+    const zoom = zoomCapability.forDocument(documentId);
+    let cancelPending: (() => void) | undefined;
+    const unsubscribe = zoom.onZoomChange((event) => {
+      cancelPending?.();
+      const pane = paneRef.current;
+      if (!pane || applyingFit.current || typeof event.level !== "number")
+        return;
+      const content = contentWidth();
+      if (!content) return;
+
+      // Record the user's scale before a panel can start its animation.
+      // A temporary fit during resize must never become the new preference.
+      manualZoom.current = event.newZoom;
+      pane.dataset.preferredWidth = String(content * event.newZoom);
+
+      const view = pane.querySelector<HTMLElement>(".pdf-viewport");
+      const pages = view?.querySelector<HTMLElement>(".pdf-zoom-gesture");
+      const scroller = pages?.firstElementChild;
+      if (!view || !pages || !scroller || event.oldZoom === event.newZoom)
+        return;
+
+      // EmbedPDF schedules scrollTo for the next animation frame. Align the
+      // new layout before its first paint, at the same pointer anchor.
+      const align = () => {
+        cancelPending?.();
+        const available = availableWidth();
+        if (available)
+          pages.style.marginLeft = `${Math.max(0, (available - pages.offsetWidth) / 2)}px`;
+        view.scrollTo({
+          left: event.desiredScrollLeft,
+          top: event.desiredScrollTop,
+          behavior: "instant",
+        });
+      };
+      const pending = new MutationObserver(align);
+      pendingZoomAlignment.set(pane, align);
+      cancelPending = () => {
+        pending.disconnect();
+        pendingZoomAlignment.delete(pane);
+        cancelPending = undefined;
+      };
+      pending.observe(scroller, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+    });
+    return () => {
+      cancelPending?.();
+      unsubscribe();
+    };
+  }, [
+    zoomCapability,
+    maxPageWidth,
+    documentId,
+    paneRef,
+    contentWidth,
+    availableWidth,
+  ]);
+
   const apply = useCallback(
     (force = false) => {
       const zoom = zoomCapability?.forDocument(documentId);
@@ -96,14 +176,20 @@ export function PdfZoomController({
       if (!available) return;
       lastWidth.current = available;
       const level = zoom.getState().zoomLevel;
-      if (!force && typeof level === "number" && level !== lastApplied.current)
-        return;
+      if (force) manualZoom.current = null;
+      else if (typeof level === "number" && level !== lastApplied.current) {
+        if (maxPageWidth === null) return;
+        manualZoom.current = level;
+      } else if (!automatic.current && manualZoom.current === null) return;
 
-      // Anchor the first visible line, accounting for the unscaled viewport padding.
+      // Keep the same reading position in the center, except at the top.
       const { scrollTop } = viewport.forDocument(documentId).getMetrics();
       const anchor = {
         vx: 0,
-        vy: scrollTop === 0 ? viewport.getViewportGap() : 0,
+        vy:
+          scrollTop === 0
+            ? viewport.getViewportGap()
+            : viewport.forDocument(documentId).getMetrics().clientHeight / 2,
       };
 
       // Use a numeric fit so we can distinguish automatic zoom from user zoom
@@ -118,13 +204,29 @@ export function PdfZoomController({
         return;
       }
 
-      const target = Math.min(available, maxPageWidth) / content;
-      if (!force && level === Math.floor(target * 1000) / 1000) return;
-      zoom.requestZoom(target, anchor);
-      // EmbedPDF rounds numeric zoom levels internally.
-      lastApplied.current = zoom.getState().currentZoomLevel;
+      // The panel animation needs the same target as EmbedPDF on expansion.
+      const preferredWidth =
+        manualZoom.current === null
+          ? maxPageWidth
+          : manualZoom.current * content;
+      if (paneRef.current)
+        paneRef.current.dataset.preferredWidth = String(preferredWidth);
+      const target = Math.min(available, preferredWidth) / content;
+      if (!force && level === Math.floor(target * 1000) / 1000) {
+        lastApplied.current = level;
+        return;
+      }
+      applyingFit.current = true;
+      try {
+        zoom.requestZoom(target, anchor);
+        // EmbedPDF rounds numeric zoom levels internally.
+        lastApplied.current = zoom.getState().currentZoomLevel;
+      } finally {
+        applyingFit.current = false;
+      }
     },
     [
+      paneRef,
       zoomCapability,
       viewport,
       documentId,
@@ -149,9 +251,35 @@ export function PdfZoomController({
     lastWidth.current = 0;
   }, [documentId]);
 
+  const selectZoom = useCallback(
+    (mode: typeof defaultZoom) => {
+      automatic.current = mode === "auto";
+      manualZoom.current = null;
+      if (paneRef.current) delete paneRef.current.dataset.preferredWidth;
+      lastApplied.current = 0;
+      if (mode === "auto") apply(true);
+      else
+        zoomCapability
+          ?.forDocument(documentId)
+          .requestZoom(
+            mode === "width"
+              ? ZoomMode.FitWidth
+              : mode === "page"
+                ? ZoomMode.FitPage
+                : 1,
+          );
+    },
+    [apply, documentId, zoomCapability, paneRef],
+  );
   useEffect(() => {
-    apply();
-  }, [apply]);
+    selectZoom(defaultZoom);
+  }, [selectZoom, defaultZoom]);
+
+  useEffect(() => {
+    if (rotation === undefined || maxPageWidth === null) return;
+    const frame = requestAnimationFrame(() => applyRef.current());
+    return () => cancelAnimationFrame(frame);
+  }, [rotation, maxPageWidth]);
 
   useEffect(() => {
     if (!scroll || !viewport || !zoomCapability) return;
@@ -199,7 +327,7 @@ export function PdfZoomController({
         manualZoom:
           typeof zoomLevel === "number" && zoomLevel !== lastApplied.current
             ? currentZoomLevel
-            : undefined,
+            : (manualZoom.current ?? undefined),
       };
       try {
         if (position.y || position.manualZoom)
@@ -232,6 +360,10 @@ export function PdfZoomController({
       if (event.documentId !== documentId) return;
       const width = availableWidth();
       if (!width || Math.abs(width - lastWidth.current) < 1) return;
+      if (maxPageWidth !== null) {
+        applyRef.current();
+        return;
+      }
       const previous = lastWidth.current;
       const level = zoom.getState().zoomLevel;
       if (
@@ -240,8 +372,6 @@ export function PdfZoomController({
         previous
       ) {
         lastWidth.current = width;
-        // Desktop exam panes center manual zoom synchronously in PdfScrollbars.
-        if (maxPageWidth !== null) return;
         const { scrollLeft, scrollTop } = event.metrics;
         const pageWidth = (contentWidth() ?? 0) * level;
         const x = scrollLeft + (Math.min(previous, pageWidth) - width) / 2;
@@ -261,13 +391,8 @@ export function PdfZoomController({
     maxPageWidth,
   ]);
 
-  const reset = useCallback(() => {
-    apply(true);
-    requestAnimationFrame(scrollToTop);
-  }, [apply, scrollToTop]);
-
   return (
-    <ResetZoomContext.Provider value={reset}>
+    <ResetZoomContext.Provider value={selectZoom}>
       {children}
     </ResetZoomContext.Provider>
   );
