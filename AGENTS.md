@@ -39,7 +39,7 @@ course study material, and user accounts.
   `src/components/shared/` contains shared app compositions.
 - **Styling:** Tailwind CSS v4 through the Vite plugin. `src/index.css` defines
   theme/color and typography tokens and base styles; `src/styles/app.css`
-  contains additional app styles. Use the system font with a sans-serif fallback
+  contains additional app styles. Use self-hosted Inter with system font fallbacks
   (`font-sans`) for UI and reading, and system monospace (`font-mono`, SF Mono on macOS)
   for code. Reserve GT Super Text (`font-logo`) for the LiU Tentor wordmark.
   Features also have local CSS where needed.

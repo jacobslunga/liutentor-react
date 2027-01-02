@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "./styles/app.css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/inter/wght-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant keyboard-focus (&:focus-visible:where([data-input-modality="keyboard"] *));
@@ -106,7 +108,9 @@
   --color-selection-border: var(--interaction-selection-border);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
-  --font-sans: system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-sans:
+    "Inter Variable", system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
   --font-mono: "SF Mono", SFMono-Regular, ui-monospace, monospace;
   --font-logo: "GT Super Text", var(--font-sans);
   --text-2xs: 0.75rem;
